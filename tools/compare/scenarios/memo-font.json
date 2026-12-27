@@ -1,0 +1,241 @@
+{
+  "app": "MemoPad (Memo2) - list, new memo with 3 lines, font std->large->bold",
+  "steps": [
+    {
+      "launch": true
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "launch"
+    },
+    {
+      "tap": [
+        21,
+        152
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "key": "F"
+    },
+    {
+      "key": "o"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "l"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": 10
+    },
+    {
+      "key": "S"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "key": "o"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "l"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": 10
+    },
+    {
+      "key": "T"
+    },
+    {
+      "key": "h"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "1"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "key": "3"
+    },
+    {
+      "checkpoint": "typed"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-dialog"
+    },
+    {
+      "tap": [
+        94,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-large"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "tap": [
+        79,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-bold"
+    },
+    {
+      "tap": [
+        24,
+        152
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "list-after"
+    }
+  ]
+}

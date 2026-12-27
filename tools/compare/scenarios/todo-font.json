@@ -1,0 +1,161 @@
+{
+  "app": "ToDo (ToDo2) - new item, list font std->large->bold",
+  "steps": [
+    {
+      "launch": true
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "launch"
+    },
+    {
+      "tap": [
+        20,
+        152
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "key": "F"
+    },
+    {
+      "key": "o"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": "a"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "k"
+    },
+    {
+      "checkpoint": "typed"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-dialog"
+    },
+    {
+      "tap": [
+        94,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-large"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "tap": [
+        79,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-bold"
+    }
+  ]
+}

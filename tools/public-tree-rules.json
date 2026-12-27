@@ -1,0 +1,182 @@
+{
+  "allowedPrc": [
+    "bundleApp/Launcher.prc",
+    "bundleApp/Preferences.prc",
+    "bundleApp/DALauncher.prc",
+    "bundleApp/AcWordCount.prc",
+    "bundleApp/System.prc"
+  ],
+  "comment": "ToDo 97-4: public-tree classification rules (allow-list). Every tracked file must match exactly one class; unclassified files fail generation/check. Priority: exact include > needsDecision > exclude > include patterns. Decisions: 97-2 initial 7 apps excluded (download only), 97-3 NotIncludedResources published as-is; System resource source and original bitmap files excluded 2026-12-27, third-party test apps and test/shots excluded, and the 18 former needs-decision files (internal design memo, candidate ledgers, user-approved registry, report template) all excluded by user decision 2026-12-26. needsDecisionPatterns stays as the mechanism for future undecided files; it is currently empty. 97-5: LICENSE/NOTICE/README.md templates at the root are included. 97-6: DEVELOPERS.md (developer document) is included. 97-8: absolute-path/personal references cleaned (test/local-specimen.js); review97_8 is empty and the leak check scans included text files for home-directory paths, e-mail and JP phone patterns (personalScanAllow lists the known-legitimate exceptions). 97-7: TEST-APPS.md (test-app list and results; third-party files themselves excluded, internal ledgers not published) is included.",
+  "excludePatterns": [
+    {
+      "pattern": "bundleApp/AddressBook.prc",
+      "reason": "97-2 initial app Address2: download only"
+    },
+    {
+      "pattern": "bundleApp/Datebook.prc",
+      "reason": "97-2 initial app Date2: download only"
+    },
+    {
+      "pattern": "bundleApp/MemoPad.prc",
+      "reason": "97-2 initial app Memo2: download only"
+    },
+    {
+      "pattern": "bundleApp/ToDo.prc",
+      "reason": "97-2 initial app ToDo2: download only"
+    },
+    {
+      "pattern": "bundleApp/AmidaDeGoColor.prc",
+      "reason": "97-2 initial app Amida de Go: download only"
+    },
+    {
+      "pattern": "bundleApp/JDocReaderJ.prc",
+      "reason": "97-2 initial app J-DOC Reader: download only"
+    },
+    {
+      "pattern": "bundleApp/Snakey.prc",
+      "reason": "97-2 initial app Snakey: download only"
+    },
+    {
+      "pattern": "test/shots/**",
+      "reason": "test screen images excluded (user decision)"
+    },
+    {
+      "pattern": "**/*.prc",
+      "reason": "no .prc beyond the bundled five: third-party apps and regenerable self-made fixtures alike"
+    },
+    {
+      "pattern": "**/*.PRC",
+      "reason": "no .PRC beyond the bundled five"
+    },
+    {
+      "pattern": "**/*.pdb",
+      "reason": "no .pdb data files in the public tree"
+    },
+    {
+      "pattern": "**/*.rom",
+      "reason": "ROM images are not ours to distribute"
+    },
+    {
+      "pattern": "bc",
+      "reason": "root unnamed PNG (screen image)"
+    },
+    {
+      "pattern": "st",
+      "reason": "root unnamed PNG (screen image)"
+    },
+    {
+      "pattern": "index.html",
+      "reason": "build product (97-9 decides Pages delivery)"
+    },
+    {
+      "pattern": "parmfont.js",
+      "reason": "build product generated from fonts/*.bdf"
+    },
+    {
+      "pattern": "rom.bin",
+      "reason": "build product"
+    },
+    {
+      "pattern": "test-progress.log",
+      "reason": "runtime log"
+    },
+    {
+      "pattern": "RESIDENT-STATE-PLAN-C.md",
+      "reason": "internal design memo; excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "testapp/palmdb-apps-*.txt",
+      "reason": "internal app-rotation candidate lists, use as 97-7 TEST-APPS.md source material only; excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "testapp/uploaded-candidates-20261225.json",
+      "reason": "uploaded-candidate ledger (metadata); excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "testapp/uploaded-candidates-20261225.md",
+      "reason": "uploaded-candidate ledger; excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "testapp/uploaded-probe-20261225.md",
+      "reason": "uploaded-candidate probe record; excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "tools/compare/user-approved.json",
+      "reason": "standing user-approved registry (internal record); excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "tools/test-report-template.md",
+      "reason": "internal test-report procedure (developer-doc rewrite, if any, is 97-6); excluded by user decision 2026-12-26 (all 18 needs-decision files excluded)"
+    },
+    {
+      "pattern": "tools/dump-*.js",
+      "reason": "local tools not needed to rebuild; not published by user decision 2026-12-27"
+    },
+    {
+      "pattern": "testapp/real/*.rcp",
+      "reason": "System resource source; not needed to rebuild (bundleApp/System.prc is embedded as-is); not published by user decision 2026-12-27"
+    },
+    {
+      "pattern": "tools/compare/probe-mem.js",
+      "reason": "unused local probe that dumps reference-emulator memory; not published by user decision 2026-12-27"
+    }
+  ],
+  "includeExact": [
+    "README.md",
+    "DEVELOPERS.md",
+    "TEST-APPS.md",
+    "NOTICE",
+    "LICENSE",
+    ".gitignore",
+    "asm68k.js",
+    "build.js",
+    "cpu68k.js",
+    "font.js",
+    "jpfont.js",
+    "parmos.js",
+    "prcloader.js",
+    "template.html",
+    "version.json",
+    "bundleApp/Launcher.prc",
+    "bundleApp/Preferences.prc",
+    "bundleApp/DALauncher.prc",
+    "bundleApp/AcWordCount.prc",
+    "bundleApp/System.prc",
+    "testapp/make-prc.js",
+    "testapp/prefs-version.json",
+    ".github/ISSUE_TEMPLATE/bug-report.md",
+    ".github/ISSUE_TEMPLATE/translation.md",
+    "testapp/real/NotIncludedResources.json"
+  ],
+  "includePatterns": [
+    {
+      "pattern": "firmware/**",
+      "reason": "firmware source"
+    },
+    {
+      "pattern": "fonts/**",
+      "reason": "font sources and their licences (misaki/shinonome/parmfont)"
+    },
+    {
+      "pattern": "tools/**",
+      "reason": "build/test/compare tooling source"
+    },
+    {
+      "pattern": "test/**",
+      "reason": "test code (97-8: local-only material resolved via test/local-specimen.js, SKIP when absent)"
+    },
+    {
+      "pattern": "testapp/*.asm",
+      "reason": "self-made test fixture sources (fixture .prc are regenerable, not shipped)"
+    }
+  ],
+  "needsDecisionPatterns": [],
+  "review97_8": [],
+  "personalScanAllow": [
+    {
+      "pattern": "fonts/**",
+      "kind": "email",
+      "reason": "third-party font licence/credit contact addresses, published with the fonts"
+    }
+  ]
+}

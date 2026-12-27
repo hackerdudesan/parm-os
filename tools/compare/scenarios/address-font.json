@@ -1,0 +1,166 @@
+{
+  "app": "AddressBook (Address2) - new contact, list font std->large->bold",
+  "steps": [
+    {
+      "launch": true
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "launch"
+    },
+    {
+      "tap": [
+        108,
+        152
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "key": "Y"
+    },
+    {
+      "key": "a"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "key": "a"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "key": "a"
+    },
+    {
+      "key": " "
+    },
+    {
+      "key": "T"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "checkpoint": "edit-typed"
+    },
+    {
+      "tap": [
+        26,
+        152
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "list-with-new"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-dialog"
+    },
+    {
+      "tap": [
+        94,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-large"
+    },
+    {
+      "tap": [
+        20,
+        5
+      ]
+    },
+    {
+      "tap": [
+        100,
+        6
+      ]
+    },
+    {
+      "tap": [
+        95,
+        22
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "tap": [
+        79,
+        124
+      ]
+    },
+    {
+      "tap": [
+        26,
+        147
+      ]
+    },
+    {
+      "waitStable": {
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "checkpoint": "font-bold"
+    }
+  ]
+}

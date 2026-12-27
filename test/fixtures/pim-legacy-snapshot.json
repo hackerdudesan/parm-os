@@ -1,0 +1,126 @@
+{
+ "v": 1,
+ "prefs": {},
+ "dbs": [
+  {
+   "name": "MemoDB",
+   "type": "DATA",
+   "creator": "memo",
+   "resourceDb": true,
+   "appInfo": "AABVbmZpbGVkAAAAAAAAAAAAQnVzaW5lc3MAAAAAAAAAAFBlcnNvbmFsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLDA0ODw8AAAAAAAEAAAA=",
+   "sortInfo": null,
+   "records": [
+    {
+     "attr": 64,
+     "uniqueID": 8,
+     "data": "TGVnYWN5IE1lbW8gT25lAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+     "attr": 64,
+     "uniqueID": 9,
+     "data": "TGVnYWN5IE1lbW8gVHdvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "name": "DatebookDB",
+   "type": "DATA",
+   "creator": "date",
+   "resourceDb": true,
+   "appInfo": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "sortInfo": null,
+   "records": [
+    {
+     "attr": 0,
+     "uniqueID": 8,
+     "data": "//////V8FABMZWdhY3kgTWVldABLZWVwTWUAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+   ]
+  },
+  {
+   "name": "AddressDB",
+   "type": "DATA",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": "AA9VbmZpbGVkAAAAAAAAAAAAQnVzaW5lc3MAAAAAAAAAAFBlcnNvbmFsAAAAAAAAAABRdWlja0xpc3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLDA0ODw8AAAAAP///TGFzdCBuYW1lAAAAAAAAAEZpcnN0IG5hbWUAAAAAAABDb21wYW55AAAAAAAAAAAAV29yawAAAAAAAAAAAAAAAEhvbWUAAAAAAAAAAAAAAABGYXgAAAAAAAAAAAAAAAAAT3RoZXIAAAAAAAAAAAAAAEUtbWFpbAAAAAAAAAAAAABBZGRyZXNzAAAAAAAAAAAAQ2l0eQAAAAAAAAAAAAAAAFN0YXRlAAAAAAAAAAAAAABaaXAgQ29kZQAAAAAAAAAAQ291bnRyeQAAAAAAAAAAAFRpdGxlAAAAAAAAAAAAAABDdXN0b20gMQAAAAAAAAAAQ3VzdG9tIDIAAAAAAAAAAEN1c3RvbSAzAAAAAAAAAABDdXN0b20gNAAAAAAAAAAATm90ZQAAAAAAAAAAAAAAAE1haW4AAAAAAAAAAAAAAABQYWdlcgAAAAAAAAAAAAAATW9iaWxlAAAAAAAAAAAAABcAAAAAAA==",
+   "sortInfo": null,
+   "records": [
+    {
+     "attr": 64,
+     "uniqueID": 8,
+     "data": "AAQyEAAAAAEAVGFuYWthAA=="
+    },
+    {
+     "attr": 64,
+     "uniqueID": 9,
+     "data": "AAQyEAAAAAEAWWFtYWRhAA=="
+    }
+   ]
+  },
+  {
+   "name": "AddressTitlesDB",
+   "type": "titl",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": []
+  },
+  {
+   "name": "AddressCompaniesDB",
+   "type": "cmpy",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": []
+  },
+  {
+   "name": "AddressCitiesDB",
+   "type": "city",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": []
+  },
+  {
+   "name": "AddressStatesDB",
+   "type": "stat",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": []
+  },
+  {
+   "name": "AddressCountriesDB",
+   "type": "cnty",
+   "creator": "addr",
+   "resourceDb": true,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": []
+  },
+  {
+   "name": "ToDoDB",
+   "type": "DATA",
+   "creator": "todo",
+   "resourceDb": false,
+   "appInfo": null,
+   "sortInfo": null,
+   "records": [
+    {
+     "attr": 0,
+     "uniqueID": 1,
+     "data": "//8BTGVnYWN5IFRhc2sgT25lAAA="
+    },
+    {
+     "attr": 0,
+     "uniqueID": 2,
+     "data": "//8CTGVnYWN5IFRhc2sgVHdvAFNlY29uZCBub3RlAAA="
+    }
+   ]
+  }
+ ]
+}

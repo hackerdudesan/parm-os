@@ -1,0 +1,39 @@
+MIT License
+
+Copyright (c) 2026 YAMADA Tatsushi a.k.a. Hacker Dude-san
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Scope of this license
+
+This MIT License applies to the Parm OS software itself (the emulator /
+compatible OS implementation, Launcher, Prefs, and the firmware), except
+where a file or component states otherwise.
+
+It does not by itself grant rights in third-party resources or in
+separately distributed applications. See the NOTICE file for:
+
+- applications by the author that are dedicated to the public domain
+  (J-DOC Reader, Snakey, DA Launcher, acWord Count);
+- the copyright notice for the PIM applications, which are not included
+  in this repository and are downloaded at startup;
+- font license conditions (Misaki fonts, Shinonome fonts, and others);
+- trademarks and non-affiliation.

@@ -1,0 +1,75 @@
+{
+  "comment": "Initial-app download catalog metadata (ToDo 97-2). The seven apps' real files are not in the public repository; they are downloaded from https://tatsushi.com/parmos/apps/ under each entry's `file` name (case-sensitive). Regenerate with node tools/update-remote-apps-manifest.js after replacing an initial app in bundleApp/.",
+  "apps": [
+    {
+      "label": "Datebook",
+      "sourceFile": "Datebook.prc",
+      "file": "Date2.prc",
+      "kind": "prc",
+      "size": 113869,
+      "displayName": "Date2",
+      "type": "appl",
+      "creator": "date"
+    },
+    {
+      "label": "MemoPad",
+      "sourceFile": "MemoPad.prc",
+      "file": "Memo2.prc",
+      "kind": "prc",
+      "size": 30121,
+      "displayName": "Memo2",
+      "type": "appl",
+      "creator": "memo"
+    },
+    {
+      "label": "ToDo",
+      "sourceFile": "ToDo.prc",
+      "file": "ToDo2.prc",
+      "kind": "prc",
+      "size": 32892,
+      "displayName": "ToDo2",
+      "type": "appl",
+      "creator": "todo"
+    },
+    {
+      "label": "AddressBook",
+      "sourceFile": "AddressBook.prc",
+      "file": "Address2.prc",
+      "kind": "prc",
+      "size": 61291,
+      "displayName": "Address2",
+      "type": "appl",
+      "creator": "addr"
+    },
+    {
+      "label": "Snakey",
+      "sourceFile": "Snakey.prc",
+      "file": "Snakey.prc",
+      "kind": "prc",
+      "size": 7757,
+      "displayName": "Snakey",
+      "type": "appl",
+      "creator": "Snak"
+    },
+    {
+      "label": "AmidaDeGoColor",
+      "sourceFile": "AmidaDeGoColor.prc",
+      "file": "AmidaDeGoColor.prc",
+      "kind": "prc",
+      "size": 99102,
+      "displayName": "AmidaDeGo",
+      "type": "appl",
+      "creator": "AmdC"
+    },
+    {
+      "label": "JDocReaderJ",
+      "sourceFile": "JDocReaderJ.prc",
+      "file": "JDocReaderJ.prc",
+      "kind": "prc",
+      "size": 24783,
+      "displayName": "J-DOC",
+      "type": "appl",
+      "creator": "JDoc"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# NOTICE
+
+Parm OS
+Copyright (c) 2026 YAMADA Tatsushi a.k.a. Hacker Dude-san
+
+This product includes software and resources under the following terms.
+The MIT License in the LICENSE file applies to the Parm OS software itself,
+except where stated otherwise below.
+
+## Applications by the author (public domain)
+
+The following applications are the author's own works and are dedicated
+to the public domain:
+
+- J-DOC Reader
+- Snakey
+- DA Launcher
+- acWord Count
+
+DA Launcher and acWord Count are bundled in this repository.
+J-DOC Reader and Snakey are not included in this repository; they are
+downloaded at startup.
+
+## Initial applications downloaded at startup (not in this repository)
+
+The following applications are not included in this repository. Parm OS
+offers to download them at startup from
+https://tatsushi.com/parmos/apps/ :
+
+- Address2, Date2, Memo2, ToDo2 (PIM applications)
+- Amida de Go (Color)
+- J-DOC Reader
+- Snakey
+
+### PIM applications
+
+The PIM applications (Address2 / Date2 / Memo2 / ToDo2) are modified
+versions of sample code from the Palm OS SDK.
+
+Portions copyright (c) 1998 3Com Corporation or its subsidiaries.
+All rights reserved.
+
+## Fonts
+
+This repository includes font sources under fonts/. Each font is subject
+to its own distribution conditions; see the licence/readme files in
+fonts/.
+
+- Misaki fonts (美咲フォント): See the original license
+- Shinonome fonts (東雲フォント): See the original license
+- Parm OS fonts (parmfont-*.bdf): MIT together with Parm OS
+
+## System resources
+
+System.prc is included as the OS resource database.
+
+## Not included
+
+- No Palm OS ROM is included.
+- No third-party test applications are included. Applications used for
+  compatibility testing are listed in TEST-APPS.md, with how to obtain
+  them.
+
+## Trademarks
+
+Palm and Palm OS are trademarks of their respective owners.
+This project is not affiliated with, sponsored by, or endorsed by them.
