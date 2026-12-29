@@ -19,6 +19,26 @@ const dir = __dirname;
 const byteLen = (s) => Buffer.byteLength(s, 'utf8');
 
 const cpuJs = fs.readFileSync(path.join(dir, 'cpu68k.js'), 'utf8');
+// ToDo 630: wasm版CPUコア（cpu68k.c → base64埋め込み＋JSラッパー）。
+// 生成物 cpu68k-wasm-bytes.js はリポジトリに置くので、clangの無い
+// 環境でもビルドできる。clangがある環境では生成物の鮮度を確認し、
+// cpu68k.c とずれていたらビルドを止める（再生成は
+// node tools/build-wasm-cpu.js）。
+const cpuWasmBytesJs = fs.readFileSync(
+  path.join(dir, 'cpu68k-wasm-bytes.js'), 'utf8');
+const cpuWasmJs = fs.readFileSync(path.join(dir, 'cpu68k-wasm.js'), 'utf8');
+try {
+  require('child_process').execFileSync(
+    process.execPath, [path.join(dir, 'tools/build-wasm-cpu.js'), '--check'],
+    { stdio: 'inherit' });
+} catch (e) {
+  if (e && e.status === 3) {
+    console.log('wasm cpu: clang not found, using committed ' +
+      'cpu68k-wasm-bytes.js as-is');
+  } else {
+    throw e;
+  }
+}
 // ToDo 435: font.js (the firmware 5x7 font) is no longer embedded;
 // the file stays for the firmware test fixture only.
 const parmFontJs = fs.readFileSync(path.join(dir, 'parmfont.js'), 'utf8');
@@ -193,6 +213,8 @@ const template = fs.readFileSync(path.join(dir, 'template.html'), 'utf8');
 // template and none may survive into the output.
 const PLACEHOLDERS = [
   ['/*__CPU68K__*/', cpuJs],
+  ['/*__CPU68K_WASM_BYTES__*/', cpuWasmBytesJs],
+  ['/*__CPU68K_WASM__*/', cpuWasmJs],
   ['/*__PARMFONT__*/', parmFontJs],
   ['__JPFONT_GZ_B64__', jpFontGzB64],
   ['/*__I18N_PACKS__*/', i18nPacksJs],

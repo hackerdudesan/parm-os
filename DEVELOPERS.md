@@ -39,7 +39,10 @@ CPU は命令セットレベルの 68000 エミュレーションであり、
 主なファイルは次のとおりです。
 
 - `parmos.js` — OS 層（トラップハンドラ、UI、データベース等）
-- `cpu68k.js` — 68000 CPU エミュレーション
+- `cpu68k.js` — 68000 CPU エミュレーション（JS版コア）
+- `cpu68k.c` / `cpu68k-wasm.js` / `cpu68k-wasm-bytes.js` —
+  WebAssembly版CPUコア（Cソース、JSラッパー、base64埋め込み
+  生成物）。JS版と切り替え可能で、意味論はJS版に一致させる
 - `prcloader.js` — .prc / .pdb の読み込み
 - `template.html` — ページの雛形。ビルドで各スクリプトと
   同梱アプリを埋め込み、単一の `index.html` になります
@@ -149,6 +152,38 @@ Prefs アプリ（版表示とビルド日時の刻印）が再生成されま�
 
 `index.html` と `parmfont.js` は生成物であり、
 Git 管理外です。
+
+### WebAssembly版CPUコア
+
+CPUコアにはJS版（`cpu68k.js`）とWebAssembly版
+（`cpu68k.c` を clang でコンパイルしたもの）があり、
+出入り口をそろえて切り替えられます。既定はwasm版で、
+JS版は明示オプションのときだけ使います。URL に
+`?cpu=js` を付けるか、localStorage の `parmos.cpu` に
+`js` を設定してください（`?cpu=wasm` / `parmos.cpu` の
+`wasm` でwasm版を明示指定もできます）。ページ起動時に
+非同期コンパイルし、使えない環境ではログを出してJS版へ
+落ちます。
+Nodeテストも既定はwasm版で、環境変数 `PARM_CPU=js` で
+既存テストをJS版で回せます。
+
+```sh
+# cpu68k.c を変えたら生成物を再生成して一緒にコミットする
+node tools/build-wasm-cpu.js
+# 生成物が現行ソースと一致するか確認する
+node tools/build-wasm-cpu.js --check
+# 同等性テスト（両版を同じ入力で突き合わせる）
+node test/todo630-wasm-cpu-test.js
+# デグレードテストをJS版で回す（指定なしはwasm版）
+PARM_CPU=js bash test/run-regression.sh
+```
+
+生成物 `cpu68k-wasm-bytes.js` はリポジトリに含めるため、
+通常の `node build.js` に clang は不要です（clangがある
+環境ではビルド時に生成物の鮮度を確認します）。Cソースと
+生成物はどちらも公開用ツリーに含めます。JS版コアへ修正が
+入ったら wasm版にも同じ修正を入れ、同等性テストで
+突き合わせてください。
 
 ## 公開用ツリー
 

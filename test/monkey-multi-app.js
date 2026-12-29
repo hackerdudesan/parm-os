@@ -619,6 +619,9 @@ function main() {
       if (!heapExhaustion && isHeapExhaustionError(e)) {
         heapExhaustion = { kind: e.kind, detail: e.detail,
           app: current, heap: heapStats() };
+        // ToDo 630: stop the chunked run() at the same point the
+        // old per-step loop stopped.
+        cpu.stopRequested = true;
       }
     };
     // Record text drawn during this visit so an exit can be
@@ -643,7 +646,16 @@ function main() {
     }
   }
   function run(n) {
-    for (let i = 0; i < n && !cpu.error && !heapExhaustion; i++) {
+    // ToDo 630: run in 8192-step blocks (cpu.run) instead of
+    // stepping from JS, so the wasm core's speed is not eaten by
+    // the per-step loop. Stop conditions match the old loop:
+    // modal suspension breaks via stopOnSuspended (then the idle
+    // fast-forward below polls once per quantum), heap
+    // exhaustion sets stopRequested from the error hook, faults
+    // halt, app exit halts. Virtual time advances 5 ms per
+    // 8192-step block, as before.
+    let done = 0;
+    while (done < n && !cpu.error && !heapExhaustion) {
       if (cpu.suspended) {
         // Idle fast-forward: a suspended step only polls for the
         // wait/modal resolution, and virtual time advances 5 ms
@@ -651,11 +663,18 @@ function main() {
         // the whole quantum reaches the same resolution without
         // burning it step by step (1000-input outcome verified
         // identical, ~9x faster -- needed for 100,000 inputs).
-        cpu.step(); vnow += 5; i += 8191; continue;
+        cpu.step(); vnow += 5; done += 8192; continue;
       }
-      try { cpu.step(); } catch (e) { cpu.error = e.message; break; }
-      if ((i & 8191) === 0) vnow += 5;
+      cpu.stopRequested = false;
+      cpu.stopOnSuspended = true;
+      let ran;
+      try {
+        ran = cpu.run(Math.min(8192, n - done));
+      } catch (e) { cpu.error = e.message; break; }
+      done += ran;
+      vnow += 5;
       if (palm.appExited) break;
+      if (ran === 0) break;
     }
     if (palm._alarmPollFrame) {
       try { palm._alarmPollFrame(); } catch (e) { /* recorded via log */ }

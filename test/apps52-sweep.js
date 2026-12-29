@@ -121,10 +121,18 @@ function makeCtx(prcBytes, opts = {}) {
   launchApp(cpu, palm, prcBytes, { systemBytes, installedApps: installed, cmd: opts.cmd || 0, cmdPBP: opts.cmdPBP || 0 });
   const ctx = { cpu, palm };
   ctx.run = (n) => {
+    // ToDo 630: chunked cpu.run (the wasm core gains nothing
+    // from a per-step JS loop). A callback sentinel breaks a
+    // chunk via stopRequested; that is only a chunk boundary
+    // here, exactly as the old step loop ran past it.
     let i = 0;
     while (i < n && !cpu.halted && !palm.appExited) {
-      try { cpu.step(); } catch (e) { if (!cpu.error) cpu.error = e.message; return false; }
-      i++;
+      cpu.stopRequested = false;
+      let ran;
+      try { ran = cpu.run(Math.min(8192, n - i)); }
+      catch (e) { if (!cpu.error) cpu.error = e.message; return false; }
+      i += ran;
+      if (ran === 0) break;
     }
     return !cpu.error;
   };

@@ -2476,6 +2476,9 @@ class PalmOS {
     // trap calls (§4-201).
     if (id === 0xFFE && opAddr >= CB_BASE && opAddr < CB_BASE + 16) { // callback-return sentinel (see call68k)
       this._cbHit = opAddr;
+      // ToDo 630: break the chunked run() in _cbRun right after
+      // this step, exactly where the old per-step loop stopped.
+      this.cpu.stopRequested = true;
       return;
     }
     if (id === 0xFFF && opAddr === 0x2000) { // app-exit sentinel (loader-placed return target)
@@ -3034,7 +3037,21 @@ class PalmOS {
     // run a long computation (Space Trader's galaxy creation needs
     // several million steps). 2M was too small and silently truncated
     // such handlers mid-computation.
-    while (this._cbHit !== pk.retAddr && !cpu.error && !cpu.suspended && !cpu.halted && steps < 33554432) { cpu.step(); steps++; }
+    // ToDo 630: run in blocks (cpu.run) instead of stepping from
+    // JS, so the wasm core's speed is not eaten by the per-step
+    // loop. The stop conditions are the old loop's, moved into
+    // the core: callback sentinel sets stopRequested in dispatch,
+    // a modal wait breaks via stopOnSuspended, faults halt.
+    const prevStopOnSuspended = cpu.stopOnSuspended;
+    cpu.stopOnSuspended = true;
+    try {
+      while (this._cbHit !== pk.retAddr && !cpu.error && !cpu.suspended && !cpu.halted && steps < 33554432) {
+        cpu.stopRequested = false;
+        steps += cpu.run(Math.min(8192, 33554432 - steps));
+      }
+    } finally {
+      cpu.stopOnSuspended = prevStopOnSuspended;
+    }
     if (cpu.suspended && this._cbHit !== pk.retAddr && !cpu.error) {
       if (pk.park && this._cbAborts === pk.abortsAtStart) {
         pk.state = { d: cpu.d.slice(), a: cpu.a.slice(), pc: cpu.pc, sr: cpu.sr };

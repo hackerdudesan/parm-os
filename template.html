@@ -514,6 +514,12 @@
 /*__CPU68K__*/
 </script>
 <script>
+/*__CPU68K_WASM_BYTES__*/
+</script>
+<script>
+/*__CPU68K_WASM__*/
+</script>
+<script>
 /*__PARMFONT__*/
 </script>
 <script>
@@ -537,7 +543,14 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
   // No firmware runtime mode (user decision 2026-12-09): the page
   // boots the embedded Launcher directly. firmware/firmware.asm
   // remains only as a CPU/assembler test fixture.
+  // ToDo 630: CPUコアはJS版/wasm版切り替え可能（createCPU68K）。
+  // 既定はwasm版。JS版は ?cpu=js 等の明示オプションの
+  // ときだけ選ばれる。wasm版は起動時の非同期コンパイル
+  // 完了後に選ばれる（bootEmbeddedが待つ）ため、ここでは
+  // プレースホルダとしてJS版を置き、startAppで作り直す。
+  // wasmが使えない環境ではJS版へ落ちる。
   var cpu = new CPU68K();
+  cpu.cpuKind = 'js';
 
   // ---- Host-side i18n (ToDo 599-3, layer C) ----
   // Display strings come from the embedded language packs
@@ -985,8 +998,18 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
       if (typeof console !== 'undefined' && console.error) console.error(msg);
     }
     if (hasDecompressionStream()) {
-      return Promise.all([gunzipB64(JP_FONT_GZ_B64), gunzipB64(EMBEDDED_APPS_GZ_B64)])
-        .then(unpack).catch(fail);
+      // ToDo 630: wasm版CPUコア（既定）の非同期コンパイルを
+      // 起動画面の裏で済ませる（メインスレッドの同期
+      // コンパイル制限回避）。JS版明示指定（?cpu=js等）では
+      // コンパイル自体を行わない。失敗してもJS版で起動する
+      // ので、結果は待つだけ。
+      return Promise.all([gunzipB64(JP_FONT_GZ_B64), gunzipB64(EMBEDDED_APPS_GZ_B64),
+        (typeof prepareCPU68KWasm === 'function' &&
+         typeof cpu68kPreference === 'function' &&
+         cpu68kPreference() === 'wasm'
+          ? prepareCPU68KWasm() : Promise.resolve(false))])
+        .then(function (parts) { unpack([parts[0], parts[1]]); })
+        .catch(fail);
     }
     // No DecompressionStream: unpack synchronously with the
     // built-in inflate, exactly as the uncompressed build booted.
@@ -2865,7 +2888,7 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
         // installed list and same-identity image replacements.
         lastInfo = launchApp(cpu, palm, bytes, { systemBytes: systemBytesCache, removedSysRes: Object.assign({}, REMOVED_SYS_RES, droppedSysRes || {}), installedApps: installedList, embeddedApps: Object.keys(embeddedBytes).map(function (k) { return embeddedBytes[k]; }), launchRequest: opts && opts.launchRequest ? opts.launchRequest : null });
       } else {
-        cpu = new CPU68K();
+        cpu = createCPU68K();
         clearInput();
         palm = new PalmOS(cpu, residentState);
         // ToDo 599-25: a recreated OS instance gets the same

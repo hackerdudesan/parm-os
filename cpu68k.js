@@ -101,6 +101,17 @@ class CPU68K {
                          // cannot march SP through low RAM overwriting
                          // the OS layer's sentinels. Set by PalmOS.
     this.cycles = 0;
+    // ToDo 630: chunked-run stop conditions, shared with the wasm
+    // core so callers (call68k's _cbRun, the monkey harness) can
+    // run in blocks instead of stepping from JS -- with the wasm
+    // core a per-step JS loop would eat the whole speed gain.
+    // stopRequested is set from inside a trap handler (callback
+    // sentinel, heap exhaustion) and breaks run() after the
+    // current step; the caller clears it before each block.
+    // stopOnSuspended breaks run() as soon as a modal wait
+    // suspends the CPU, instead of polling it step by step.
+    this.stopRequested = false;
+    this.stopOnSuspended = false;
   }
 
   // ---- memory (big-endian) ----
@@ -352,7 +363,11 @@ class CPU68K {
       typeof performance.now === 'function') ? () => performance.now() : null;
     let n = 0;
     if (!nowFn) {
-      while (!this.halted && n < maxSteps) { this.step(); n++; }
+      while (!this.halted && !this.stopRequested && n < maxSteps) {
+        this.step(); n++;
+        if (this.stopOnSuspended && this.suspended) break;
+      }
+      this.stopRequested = false; // consumed (see cpu68k.c)
       return n;
     }
     const t0 = nowFn();
@@ -362,10 +377,15 @@ class CPU68K {
       // stays small; the clock call per block is negligible.
       const block = Math.min(512, maxSteps - n);
       let i = 0;
-      while (i < block && !this.halted) { this.step(); i++; }
+      while (i < block && !this.halted && !this.stopRequested) {
+        this.step(); i++;
+        if (this.stopOnSuspended && this.suspended) break;
+      }
       n += i;
+      if (this.stopRequested) break;
       if (nowFn() - t0 >= budgetMs) break;
     }
+    this.stopRequested = false; // consumed (see cpu68k.c)
     return n;
   }
 
@@ -921,5 +941,14 @@ function countBits(x) { let n = 0; while (x) { n += x & 1; x >>= 1; } return n; 
 function carry32Add(a, b) { return ((a >>> 0) + (b >>> 0)) >= 0x100000000; }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CPU68K, CPU_FAULT_KIND, CPU_FAULT_POLICY, FB_ADDR, FB_W, FB_H, FB_SIZE, PEN_ADDR, MEM_SIZE };
+  module.exports = { CPU68K, CPU68K_JS: CPU68K, CPU_FAULT_KIND, CPU_FAULT_POLICY, FB_ADDR, FB_W, FB_H, FB_SIZE, PEN_ADDR, MEM_SIZE };
+  // ToDo 630: NodeテストのCPUコア切り替え入口。既定はwasm版
+  // （ユーザー指示 2026-12-29）で、exports.CPU68K をwasm版に
+  // 差し替える。PARM_CPU=js の明示指定でのみJS版になる。
+  // JS版クラスは CPU68K_JS として残る。同等性は
+  // test/todo630-wasm-cpu-test.js が突き合わせる。
+  if (typeof process !== 'undefined' && process.env &&
+      process.env.PARM_CPU !== 'js') {
+    module.exports.CPU68K = require('./cpu68k-wasm.js').CPU68KWasm;
+  }
 }
