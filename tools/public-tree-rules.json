@@ -4,6 +4,7 @@
     "bundleApp/Preferences.prc",
     "bundleApp/DALauncher.prc",
     "bundleApp/AcWordCount.prc",
+    "bundleApp/ClockHack.prc",
     "bundleApp/System.prc",
     "i18n/system/enUS/System.prc",
     "i18n/system/enUS/Launcher.prc",
@@ -60,11 +61,11 @@
     },
     {
       "pattern": "**/*.prc",
-      "reason": "no .prc beyond the bundled five: third-party apps and regenerable self-made fixtures alike"
+      "reason": "no .prc beyond the bundled six (ToDo 648 ClockHack): third-party apps and regenerable self-made fixtures alike"
     },
     {
       "pattern": "**/*.PRC",
-      "reason": "no .PRC beyond the bundled five"
+      "reason": "no .PRC beyond the bundled six"
     },
     {
       "pattern": "**/*.pdb",
@@ -183,6 +184,7 @@
     "bundleApp/Preferences.prc",
     "bundleApp/DALauncher.prc",
     "bundleApp/AcWordCount.prc",
+    "bundleApp/ClockHack.prc",
     "bundleApp/System.prc",
     "testapp/make-prc.js",
     "testapp/prefs-version.json",
@@ -251,6 +253,11 @@
       "pattern": "fonts/**",
       "kind": "email",
       "reason": "third-party font licence/credit contact addresses, published with the fonts"
+    },
+    {
+      "pattern": "test/todo642-644-traps-test.js",
+      "reason": "synthetic test fixture address (example.jp)",
+      "kind": "email"
     }
   ]
 }
