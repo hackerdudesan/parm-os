@@ -14,10 +14,10 @@ function check(name, cond, extra) {
   if (!cond) fails++;
 }
 const { remote, rows } = scan();
-check('catalog is the seven initial-download apps',
+check('catalog is the eight initial-download apps',
   JSON.stringify(remote) === JSON.stringify(
     ['Date2', 'Memo2', 'ToDo2', 'Address2', 'Snakey',
-     'AmidaDeGo', 'J-DOC']), remote.join(','));
+     'AmidaDeGo', 'J-DOC', 'ClockHack']), remote.join(','));
 const byFile = Object.fromEntries(rows.map(r => [r.file, r.class]));
 const un = rows.filter(r => r.class === 'unclassified');
 check('no unclassified tests', un.length === 0,
@@ -44,14 +44,14 @@ check('todo495 pins the download catalog flow',
 // the download name (Date2.prc); the scan only saw it via
 // Snakey/Amida/J-DOC, so the stale expectation shipped and
 // failed in Dudes' internal-386 degrade run. The scan must
-// surface source-name references for all seven apps.
+// surface source-name references for all eight apps.
 const todo494 = rows.find(r => r.file ===
   'test/todo494-bundleapp-scan-test.js');
-check('todo494 catalog references surface all seven apps',
+check('todo494 catalog references surface all eight apps',
   !!todo494 && todo494.class === 'catalog' &&
   JSON.stringify(todo494.apps) === JSON.stringify(
     ['Date2', 'Memo2', 'ToDo2', 'Address2', 'Snakey',
-     'AmidaDeGo', 'J-DOC']),
+     'AmidaDeGo', 'J-DOC', 'ClockHack']),
   todo494 ? todo494.class + ' [' + todo494.apps.join(',') + ']' :
     'not in scan');
 console.log(fails === 0 ? 'ALL PASS' : fails + ' FAILURES');

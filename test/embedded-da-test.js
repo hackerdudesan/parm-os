@@ -112,7 +112,8 @@ const launcherBytes = bundle.apps.find(a => a.file === 'Launcher.prc').bytes;
 
 // Launcher grid: 6 appl entries (Launcher itself and the DAcc
 // database excluded; DA Launcher preinstalled again
-// 2026-12-24), in display-name order (ToDo 508).
+// 2026-12-24; ClockHack is an initial-download app, ToDo 648,
+// not embedded), in display-name order (ToDo 508).
 const launcher = boot(launcherBytes, installed, { embedded });
 const count = launcher.cpu.r16(0x530A0);
 const names = [];

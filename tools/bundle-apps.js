@@ -22,7 +22,7 @@
  * https://tatsushi.com/parmos/apps/ (user placement,
  * 2026-12-26) at startup and from the reinstall menu item.
  *
- * ToDo 97-2 (user decision 2026-12-26): the seven initial
+ * ToDo 97-2 (user decision 2026-12-26): the initial
  * apps' real files are NOT included in the public GitHub
  * repository, so the remote catalog cannot be derived from
  * bundleApp/ alone. The catalog metadata (label/sourceFile/
@@ -69,7 +69,7 @@ const LEGACY_ORDER = [
   'AcWordCount.prc',
 ];
 
-// ToDo 495/604: initial apps fetched over the network instead
+// ToDo 495/604/648: initial apps fetched over the network instead
 // of being embedded. The startup dialog offers the undecided
 // ones, and the ⋯ menu's 初期アプリの再インストール item offers
 // the whole set again after startup. Listed in legacy
@@ -78,6 +78,9 @@ const LEGACY_ORDER = [
 const REMOTE_FILES = [
   'Datebook.prc', 'MemoPad.prc', 'ToDo.prc', 'AddressBook.prc',
   'Snakey.prc', 'AmidaDeGoColor.prc', 'JDocReaderJ.prc',
+  // ToDo 648 (user correction 2026-12-29): ClockHack joins the
+  // download set like Amida de Go, not the embedded set.
+  'ClockHack.prc',
 ];
 
 // Download file names at https://tatsushi.com/parmos/apps/
@@ -100,7 +103,7 @@ const REMOTE_DOWNLOAD_NAMES = {
 };
 
 // ToDo 97-2: the remote catalog manifest (metadata only). It
-// sits next to this file so a tree without the seven real
+// sits next to this file so a tree without the eight real
 // files (the public repository) still builds the identical
 // catalog.
 const REMOTE_MANIFEST_PATH = path.join(__dirname, 'remote-apps.json');

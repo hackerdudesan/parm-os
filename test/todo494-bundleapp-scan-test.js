@@ -119,15 +119,15 @@ check('real bundleApp/: embedded apps keep historical order',
 // remote.sourceFile keeps the historical bundleApp/ source
 // name. Pin both, and check non-embedding by sourceFile (the
 // name entries carry).
-check('real bundleApp/: seven initial apps catalogued, not embedded',
+check('real bundleApp/: eight initial apps catalogued, not embedded',
   JSON.stringify(real.remote.map(a => a.file)) ===
     JSON.stringify(['Date2.prc', 'Memo2.prc', 'ToDo2.prc',
       'Address2.prc', 'Snakey.prc', 'AmidaDeGoColor.prc',
-      'JDocReaderJ.prc']) &&
+      'JDocReaderJ.prc', 'ClockHack.prc']) &&
   JSON.stringify(real.remote.map(a => a.sourceFile)) ===
     JSON.stringify(['Datebook.prc', 'MemoPad.prc', 'ToDo.prc',
       'AddressBook.prc', 'Snakey.prc', 'AmidaDeGoColor.prc',
-      'JDocReaderJ.prc']) &&
+      'JDocReaderJ.prc', 'ClockHack.prc']) &&
   !real.entries.some(a => real.remote.some(
     r => r.sourceFile === a.file)),
   real.remote.map(a => a.file).join(', '));

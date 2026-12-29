@@ -4,7 +4,6 @@
     "bundleApp/Preferences.prc",
     "bundleApp/DALauncher.prc",
     "bundleApp/AcWordCount.prc",
-    "bundleApp/ClockHack.prc",
     "bundleApp/System.prc",
     "i18n/system/enUS/System.prc",
     "i18n/system/enUS/Launcher.prc",
@@ -25,7 +24,7 @@
     "i18n/system/esES/Launcher.prc",
     "i18n/system/esES/Preferences.prc"
   ],
-  "comment": "ToDo 97-4: public-tree classification rules (allow-list). Every tracked file must match exactly one class; unclassified files fail generation/check. Priority: exact include > needsDecision > exclude > include patterns. Decisions: 97-2 initial 7 apps excluded (download only), 97-3 System.rcp/BMP/NotIncludedResources published as-is, third-party test apps and test/shots excluded, and the 18 former needs-decision files (internal design memo, candidate ledgers, user-approved registry, report template) all excluded by user decision 2026-12-26. needsDecisionPatterns stays as the mechanism for future undecided files; it is currently empty. 97-5: LICENSE/NOTICE/README.md templates at the root are included. 97-6: DEVELOPERS.md (developer document) is included. 97-8: absolute-path/personal references cleaned (test/local-specimen.js); review97_8 is empty and the leak check scans included text files for home-directory paths, e-mail and JP phone patterns (personalScanAllow lists the known-legitimate exceptions). 97-7: TEST-APPS.md (test-app list and results; third-party files themselves excluded, internal ledgers not published) is included. 599-16: i18n files (glossaries, catalogs, language-pack code, placement/adding docs) and the translation-correction issue template are included by user decision 2026-12-27. DUDES-TEST-README*.md (test-handover docs in the archive root) are excluded. Per-language System/Launcher/Preferences .prc under i18n/system/<locale>/ are published; PIM apps remain excluded (user decision 2026-12-28).",
+  "comment": "ToDo 97-4: public-tree classification rules (allow-list). Every tracked file must match exactly one class; unclassified files fail generation/check. Priority: exact include > needsDecision > exclude > include patterns. Decisions: 97-2/648 initial 8 apps excluded (download only), 97-3 System.rcp/BMP/NotIncludedResources published as-is, third-party test apps and test/shots excluded, and the 18 former needs-decision files (internal design memo, candidate ledgers, user-approved registry, report template) all excluded by user decision 2026-12-26. needsDecisionPatterns stays as the mechanism for future undecided files; it is currently empty. 97-5: LICENSE/NOTICE/README.md templates at the root are included. 97-6: DEVELOPERS.md (developer document) is included. 97-8: absolute-path/personal references cleaned (test/local-specimen.js); review97_8 is empty and the leak check scans included text files for home-directory paths, e-mail and JP phone patterns (personalScanAllow lists the known-legitimate exceptions). 97-7: TEST-APPS.md (test-app list and results; third-party files themselves excluded, internal ledgers not published) is included. 599-16: i18n files (glossaries, catalogs, language-pack code, placement/adding docs) and the translation-correction issue template are included by user decision 2026-12-27. DUDES-TEST-README*.md (test-handover docs in the archive root) are excluded. Per-language System/Launcher/Preferences .prc under i18n/system/<locale>/ are published; PIM apps remain excluded (user decision 2026-12-28).",
   "excludePatterns": [
     {
       "pattern": "bundleApp/AddressBook.prc",
@@ -56,16 +55,20 @@
       "reason": "97-2 initial app Snakey: download only"
     },
     {
+      "pattern": "bundleApp/ClockHack.prc",
+      "reason": "648 initial app ClockHack: download only"
+    },
+    {
       "pattern": "test/shots/**",
       "reason": "test screen images excluded (user decision)"
     },
     {
       "pattern": "**/*.prc",
-      "reason": "no .prc beyond the bundled six (ToDo 648 ClockHack): third-party apps and regenerable self-made fixtures alike"
+      "reason": "no .prc beyond the bundled five: third-party apps and regenerable self-made fixtures alike"
     },
     {
       "pattern": "**/*.PRC",
-      "reason": "no .PRC beyond the bundled six"
+      "reason": "no .PRC beyond the bundled five"
     },
     {
       "pattern": "**/*.pdb",
@@ -184,7 +187,6 @@
     "bundleApp/Preferences.prc",
     "bundleApp/DALauncher.prc",
     "bundleApp/AcWordCount.prc",
-    "bundleApp/ClockHack.prc",
     "bundleApp/System.prc",
     "testapp/make-prc.js",
     "testapp/prefs-version.json",
@@ -258,6 +260,11 @@
       "pattern": "test/todo642-644-traps-test.js",
       "reason": "synthetic test fixture address (example.jp)",
       "kind": "email"
+    },
+    {
+      "pattern": "tools/make-public-bundle.js",
+      "kind": "email",
+      "reason": "public commit author email, approved for publication"
     }
   ]
 }

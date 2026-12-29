@@ -3,7 +3,7 @@
  * tools/remote-apps.json from the initial apps' real files in
  * bundleApp/.
  *
- * ToDo 97-2 (user decision 2026-12-26): the seven initial
+ * ToDo 97-2 (user decision 2026-12-26): the eight initial
  * apps (the four PIM apps, Snakey, Amida de Go, J-DOC) are
  * not included in the public GitHub repository; they are
  * downloaded at startup from
@@ -40,7 +40,7 @@ const apps = REMOTE_FILES.map((sourceFile) => {
 
 const manifest = {
   comment: 'Initial-app download catalog metadata (ToDo 97-2). ' +
-    'The seven apps\' real files are not in the public ' +
+    'The eight apps\' real files are not in the public ' +
     'repository; they are downloaded from ' +
     'https://tatsushi.com/parmos/apps/ under each entry\'s ' +
     '`file` name (case-sensitive). Regenerate with ' +

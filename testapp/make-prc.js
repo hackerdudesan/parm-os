@@ -569,7 +569,9 @@ function buildDbPrc() {
 // remove switch and the state display, Done exits. The patch body
 // (clockhack-body.asm) is carried as a 'HACK' 1000 resource so it
 // stays resident across app switches; it draws "HH:MM:SS" at the
-// top-left once a second. Test fixture, not embedded.
+// top-left once a second. Initial-download app since ToDo 648
+// (internal 402, user correction 2026-12-29: download like Amida
+// de Go, not embedded); still excluded from monkey targets.
 // UI constants shared with the tests (tap targets, object ids).
 const CLOCKHACK_UI = {
   formId: 1000,

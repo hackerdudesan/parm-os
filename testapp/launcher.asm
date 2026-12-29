@@ -1547,10 +1547,20 @@ diGeneric:
 ; Draw the entry's name under the icon (a2 = entry; cell X/Y in
 ; $53A3C/$53A3E): centered horizontally in the cell, on the fixed
 ; name line at $53A70 (cellY + 22, the 11-row name area under the
-; icon area), truncated to at most 50 px wide by dropping
+; icon area), truncated to at most 50 px wide (44 px in the right
+; column when the scrollbar is shown, ToDo 649) by dropping
 ; trailing characters until FntCharsWidth fits. Clobbers
 ; d0-d3, a0-a1.
 drawName:
+        move.w  #50, $53AB0     ; name max width / cell width
+        move.w  #53, $53AB2
+        cmpi.w  #106, $53A3C    ; right column?
+        bne     dnLimDone
+        cmpi.w  #4, $530A2      ; scrollbar shown (totalRows > 4)?
+        ble     dnLimDone
+        move.w  #44, $53AB0     ; keep the name clear of the
+        move.w  #47, $53AB2     ; scrollbar track at x=153
+dnLimDone:
         lea     12(a2), a0
         move.l  a0, -(sp)       ; StrLen(name)
         sys     #$C7
@@ -1564,14 +1574,14 @@ dnTrunc:
         move.l  a0, -(sp)
         sys     #$16B
         lea     6(sp), sp
-        cmp.w   #50, d0
+        cmp.w   $53AB0, d0
         ble     dnFit
         subq.w  #1, d3
         bra     dnTrunc
 dnZero:
         moveq   #0, d0
 dnFit:
-        move.w  #53, d1         ; x = cellX + (53 - width) / 2
+        move.w  $53AB2, d1      ; x = cellX + (cellW - width) / 2
         sub.w   d0, d1
         asr.w   #1, d1
         add.w   $53A3C, d1
@@ -1653,6 +1663,12 @@ invertCellSel:
         add.w   #20, d0
         move.w  d0, $530B2      ; y
         move.w  #53, $530B4
+        cmpi.w  #106, $530B0    ; right column + scrollbar:
+        bne     icsW            ; keep the invert clear of it
+        cmpi.w  #4, $530A2
+        ble     icsW
+        move.w  #47, $530B4
+icsW:
         move.w  #35, $530B6
         move.w  #0, -(sp)       ; WinInvertRectangle(rect, 0)
         move.l  #$530B0, -(sp)

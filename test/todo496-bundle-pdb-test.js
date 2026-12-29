@@ -78,7 +78,7 @@ try {
   const bundle = collectBundleApps(tmp);
   check('bundled .pdb collected with kind pdb',
     bundle.pdbs.length === 1 && bundle.pdbs[0].file === 'BundleData.pdb');
-  // ToDo 495/604: seven of the legacy eleven are initial
+  // ToDo 495/604: eight initial-download apps (ToDo 648 ClockHack added)
   // download apps now (DA Launcher preinstalled again
   // 2026-12-24), so the embedded legacy set is four; additions
   // still append after.
@@ -87,7 +87,7 @@ try {
       JSON.stringify(['AaaNew.prc', 'BundleData.pdb']) &&
     bundle.entries[0].file === 'Launcher.prc' &&
     bundle.entries[3].file === 'AcWordCount.prc' &&
-    bundle.remote.length === 7,
+    bundle.remote.length === 8,
     bundle.entries.map(a => a.file).join(','));
 
   // ---- build/template wiring carries the kind ----

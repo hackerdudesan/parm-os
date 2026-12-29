@@ -259,11 +259,11 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
     langShown(page) && !dialogShown(page));
   await chooseJapaneseIfShown(page);
   check('absent: startup dialog offers manual download', dialogShown(page));
-  check('absent: dialog lists the four PIM apps among the seven',
-    rows(page).length === 7 &&
+  check('absent: dialog lists the four PIM apps among the eight',
+    rows(page).length === 8 &&
     ['Date2', 'Memo2', 'ToDo2', 'Address2'].every(n =>
-      [0,1,2,3,4,5,6].some(i => rowName(page, i) === n)),
-    [0,1,2,3,4,5,6].map(i => rowName(page, i)).join(','));
+      [0,1,2,3,4,5,6,7].some(i => rowName(page, i) === n)),
+    [0,1,2,3,4,5,6,7].map(i => rowName(page, i)).join(','));
   check('absent: dialog note explains manual download choice',
     page.byId['remote-apps-note'].textContent.includes('同梱されていません') &&
     page.byId['remote-apps-note'].textContent.includes('ダウンロードするものを選んでください'),
@@ -305,8 +305,8 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
   check('declined: no startup dialog', !dialogShown(page));
   page.byId['mi-reinstall-initial'].click();
   await settle(); page.pump(5);
-  check('declined: reinstall menu offers all seven again with guidance',
-    dialogShown(page) && rows(page).length === 7 &&
+  check('declined: reinstall menu offers all eight again with guidance',
+    dialogShown(page) && rows(page).length === 8 &&
     page.byId['remote-apps-title'].textContent === '初期アプリの再インストール' &&
     page.byId['remote-apps-note'].textContent.includes('再インストールする初期アプリを選んでください'));
   page.byId['remote-apps-later'].click(); // 閉じる in reinstall mode
@@ -319,9 +319,9 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
   page.pump(40); await settle(); page.pump(5);
   await chooseJapaneseIfShown(page);
   check('seeded: boot reaches Launcher', status(page).startsWith('アプリ: Launcher'), status(page).split('\n')[0]);
-  check('seeded: PIM apps are not offered again (only the other three)',
-    dialogShown(page) && rows(page).length === 3 &&
-    [0,1,2].every(i => !['Date2','Memo2','ToDo2','Address2'].includes(rowName(page, i))),
+  check('seeded: PIM apps are not offered again (only the other four)',
+    dialogShown(page) && rows(page).length === 4 &&
+    [0,1,2,3].every(i => !['Date2','Memo2','ToDo2','Address2'].includes(rowName(page, i))),
     rows(page).map((_, i) => rowName(page, i)).join(','));
   page.byId['remote-apps-later'].click();
   pim(page, 'pim-memo');

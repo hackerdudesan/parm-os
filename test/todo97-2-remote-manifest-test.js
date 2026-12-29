@@ -1,5 +1,5 @@
 'use strict';
-/* ToDo 97-2 (user decision 2026-12-26): the seven initial
+/* ToDo 97-2 (user decision 2026-12-26): the eight initial
  * apps' real files are not included in the public GitHub
  * repository; they are downloaded at startup from
  * https://tatsushi.com/parmos/apps/. The remote catalog
@@ -8,13 +8,13 @@
  *   - with the real files present, the catalog matches the
  *     manifest and the placed download names are the exact
  *     case-sensitive names (ToDo 610)
- *   - with the seven real files absent (public-repository
+ *   - with the eight real files absent (public-repository
  *     shape), the catalog is identical and the embedded set
  *     is unchanged
  *   - a present real file that disagrees with the manifest
  *     (size altered) is a build error naming the field and
  *     the regeneration script
- *   - a manifest that does not list exactly the seven
+ *   - a manifest that does not list exactly the eight
  *     initial apps is a build error
  */
 const fs = require('fs');
@@ -37,7 +37,7 @@ check('catalog download names are the exact placed names',
   JSON.stringify(real.remote.map(a => a.file)) ===
     JSON.stringify(['Date2.prc', 'Memo2.prc', 'ToDo2.prc',
       'Address2.prc', 'Snakey.prc', 'AmidaDeGoColor.prc',
-      'JDocReaderJ.prc']),
+      'JDocReaderJ.prc', 'ClockHack.prc']),
   real.remote.map(a => a.file).join(', '));
 check('catalog equals the manifest',
   JSON.stringify(real.remote) ===
@@ -57,9 +57,9 @@ try {
       path.join(tmp, f));
   }
   const pub = collectBundleApps(tmp);
-  check('without the seven real files the catalog is identical',
+  check('without the eight real files the catalog is identical',
     JSON.stringify(pub.remote) === JSON.stringify(real.remote));
-  check('without the seven real files the embedded set is identical',
+  check('without the eight real files the embedded set is identical',
     JSON.stringify(pub.entries.map(a => a.file)) ===
       JSON.stringify(real.entries.map(a => a.file)) &&
     !!pub.system,
@@ -88,7 +88,7 @@ try {
   try {
     collectBundleApps(tmp, { manifestPath: badPath });
   } catch (e) { msg = e.message; }
-  check('manifest not listing exactly the seven is a build error',
+  check('manifest not listing exactly the eight is a build error',
     /must list exactly the initial apps/.test(msg), msg);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -6,7 +6,7 @@
  * fails. Pinned here:
  *   - every tracked file is classified (no unclassified)
  *   - the only .prc classified include are the bundled five;
- *     the seven initial apps (97-2), third-party/fixture .prc,
+ *     the eight initial apps (97-2/648), third-party/fixture .prc,
  *     test/shots and the root PNGs are exclude
  *   - NotIncludedResources is include (97-3); System resource source excluded
  *   - the 18 former needs-decision files are all exclude
@@ -57,11 +57,11 @@ check('only bundled five + per-language System/Launcher/Prefs .prc are included'
     'bundleApp/Launcher.prc', 'bundleApp/Preferences.prc',
     'bundleApp/System.prc', ...localePrc].sort()));
 
-const initial7 = ['AddressBook', 'Datebook', 'MemoPad', 'ToDo',
-  'AmidaDeGoColor', 'JDocReaderJ', 'Snakey']
+const initial8 = ['AddressBook', 'Datebook', 'MemoPad', 'ToDo',
+  'AmidaDeGoColor', 'JDocReaderJ', 'Snakey', 'ClockHack']
   .map((n) => 'bundleApp/' + n + '.prc');
-check('the seven initial apps are excluded (97-2)',
-  initial7.every((f) => classify(f).cls === 'exclude'));
+check('the eight initial apps are excluded (97-2/648)',
+  initial8.every((f) => classify(f).cls === 'exclude'));
 
 check('third-party and fixture .prc are excluded',
   ['testapp/Bang.prc', 'testapp/real/BigClock.prc',

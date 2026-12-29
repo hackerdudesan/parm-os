@@ -5,7 +5,7 @@
  * placed at https://tatsushi.com/parmos/apps/ are
  * Date2.prc / Memo2.prc / ToDo2.prc / Address2.prc and the
  * server is case-sensitive. Pin the catalog's download file
- * names byte for byte (case included) for all seven initial
+ * names byte for byte (case included) for all eight initial
  * apps, and pin each catalog size to the bundleApp/ source
  * size so the exact-URL HEAD check (status + Content-Length,
  * see tools/test-report-template.md) has a fixed expectation.
@@ -34,11 +34,12 @@ const EXPECTED = {
   'Snakey.prc': 'Snakey.prc',
   'AmidaDeGoColor.prc': 'AmidaDeGoColor.prc',
   'JDocReaderJ.prc': 'JDocReaderJ.prc',
+  'ClockHack.prc': 'ClockHack.prc',
 };
 
 const bundle = collectBundleApps(path.join(__dirname, '..', 'bundleApp'));
-check('initial-download catalog has 7 apps',
-  bundle.remote.length === 7, 'n=' + bundle.remote.length);
+check('initial-download catalog has 8 apps',
+  bundle.remote.length === 8, 'n=' + bundle.remote.length);
 
 for (const app of bundle.remote) {
   const want = EXPECTED[app.sourceFile];

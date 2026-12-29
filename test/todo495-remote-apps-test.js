@@ -1,7 +1,8 @@
 'use strict';
 /* ToDo 495 (user instruction 2026-12-21 15:24 JST) and
  * ToDo 604 (user instruction 2026-12-26): the four PIM apps,
- * Amida de Go, J-DOC and Snakey are not embedded in the HTML
+ * Amida de Go, J-DOC, Snakey and ClockHack (ToDo 648) are
+ * not embedded in the HTML
  * (DA Launcher was in that set until the user decision of
  * 2026-12-24 to preinstall it again, internal 369). At startup
  * the user selects which to download from
@@ -9,10 +10,10 @@
  * 初期アプリの再インストール item offers the whole set again.
  * Downloaded apps install like user-installed .prc files.
  * Pinned here on the BUILT page with a fetch stub:
- *   - the seven are catalogued remote, not in the embedded set
- *   - first boot shows the selection dialog with all seven;
- *     unchecking one and downloading fetches the other six,
- *     records installed x6 / declined x1, closes the dialog
+ *   - the eight are catalogued remote, not in the embedded set
+ *   - first boot shows the selection dialog with all eight;
+ *     unchecking one and downloading fetches the other seven,
+ *     records installed x7 / declined x1, closes the dialog
  *   - reload with the same storage: no dialog (installed apps
  *     come back from storage, declined stays declined)
  *   - a failed download keeps the dialog open, records
@@ -21,7 +22,7 @@
  *   - 「ダウンロードしない」 declines all; 「あとで」 records
  *     nothing and the dialog returns next startup
  *   - after startup, 初期アプリの再インストール lists all
- *     seven regardless of declined/installed state, unchecked
+ *     eight regardless of declined/installed state, unchecked
  *     items keep their state, and a failed overwrite keeps the
  *     existing installed copy
  */
@@ -39,10 +40,10 @@ const check = (name, cond, extra) => {
 };
 
 const bundle = collectBundleApps(path.join(ROOT, 'bundleApp'));
-check('seven initial apps catalogued in legacy order',
+check('eight initial apps catalogued in legacy order',
   JSON.stringify(bundle.remote.map(a => a.displayName)) ===
     JSON.stringify(['Date2', 'Memo2', 'ToDo2', 'Address2',
-      'Snakey', 'AmidaDeGo', 'J-DOC']),
+      'Snakey', 'AmidaDeGo', 'J-DOC', 'ClockHack']),
   bundle.remote.map(a => a.displayName).join(','));
 check('remote apps are not embedded',
   !bundle.entries.some(a =>
@@ -251,47 +252,49 @@ function fetchOk(urls) {
 const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
 
 (async () => {
-  // ---- first boot: select 6 of 7, download ----
+  // ---- first boot: select 7 of 8, download ----
   const storage = makeStorage();
   const urls = [];
   let page = makePage(storage, fetchOk(urls));
   page.pump(40); await settle(); page.pump(5);
   await passLanguageSelection(page);
   check('first boot shows the selection dialog', dialogShown(page));
-  check('dialog lists the seven initial apps',
-    rows(page).length === 7 &&
-    JSON.stringify([0, 1, 2, 3, 4, 5, 6].map(i => rowName(page, i))) ===
+  check('dialog lists the eight initial apps',
+    rows(page).length === 8 &&
+    JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(i => rowName(page, i))) ===
       JSON.stringify(['Date2', 'Memo2', 'ToDo2', 'Address2',
-        'Snakey', 'AmidaDeGo', 'J-DOC']),
-    [0, 1, 2, 3, 4, 5, 6].map(i => rowName(page, i)).join(','));
-  check('all seven start checked',
-    [0, 1, 2, 3, 4, 5, 6].every(i => rowBox(page, i).checked));
+        'Snakey', 'AmidaDeGo', 'J-DOC', 'ClockHack']),
+    [0, 1, 2, 3, 4, 5, 6, 7].map(i => rowName(page, i)).join(','));
+  check('all eight start checked',
+    [0, 1, 2, 3, 4, 5, 6, 7].every(i => rowBox(page, i).checked));
   rowBox(page, 4).checked = false; // decline Snakey
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(10); await settle();
-  check('download fetched the selected six from the base URL',
+  check('download fetched the selected seven from the base URL',
     JSON.stringify(prcUrls(urls)) === JSON.stringify([
       'https://tatsushi.com/parmos/apps/Date2.prc',
       'https://tatsushi.com/parmos/apps/Memo2.prc',
       'https://tatsushi.com/parmos/apps/ToDo2.prc',
       'https://tatsushi.com/parmos/apps/Address2.prc',
       'https://tatsushi.com/parmos/apps/AmidaDeGoColor.prc',
-      'https://tatsushi.com/parmos/apps/JDocReaderJ.prc']),
+      'https://tatsushi.com/parmos/apps/JDocReaderJ.prc',
+      'https://tatsushi.com/parmos/apps/ClockHack.prc']),
     urls.join(' '));
   const st = stateOf(storage);
-  check('state records installed x6 / declined x1',
+  check('state records installed x7 / declined x1',
     st['Date2.prc'] === 'installed' &&
     st['Memo2.prc'] === 'installed' &&
     st['ToDo2.prc'] === 'installed' &&
     st['Address2.prc'] === 'installed' &&
     st['AmidaDeGoColor.prc'] === 'installed' &&
     st['JDocReaderJ.prc'] === 'installed' &&
+    st['ClockHack.prc'] === 'installed' &&
     st['Snakey.prc'] === 'declined', JSON.stringify(st));
   check('dialog closes after a successful download',
     !dialogShown(page));
   const storedApps = JSON.parse(storage.getItem('parmos.apps.v1') || '{}');
   check('downloaded apps persist as user-installed apps',
-    storedApps.v === 1 && storedApps.apps.length === 6,
+    storedApps.v === 1 && storedApps.apps.length === 7,
     'apps=' + (storedApps.apps || []).length);
 
   // ---- reload: no dialog ----
@@ -314,17 +317,17 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
     page.byId['remote-apps-msg'].textContent);
   check('failed apps are recorded pending',
     Object.values(stateOf(storage2)).every(v => v === 'pending') &&
-    Object.keys(stateOf(storage2)).length === 7,
+    Object.keys(stateOf(storage2)).length === 8,
     JSON.stringify(stateOf(storage2)));
   const urls2 = [];
   page = makePage(storage2, fetchOk(urls2));
   page.pump(40); await settle(); page.pump(5);
   check('pending apps are offered again next startup (retry)',
-    dialogShown(page) && rows(page).length === 7);
+    dialogShown(page) && rows(page).length === 8);
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(10); await settle();
-  check('retry installs all seven',
-    prcUrls(urls2).length === 7 &&
+  check('retry installs all eight',
+    prcUrls(urls2).length === 8 &&
     Object.values(stateOf(storage2)).every(v => v === 'installed') &&
     !dialogShown(page), JSON.stringify(stateOf(storage2)));
 
@@ -340,7 +343,7 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5); await settle();
   check('unreachable placed directory fails with no fallback',
-    prcUrls(urls4).length === 7 &&
+    prcUrls(urls4).length === 8 &&
     urls4.every(u => u.startsWith('https://tatsushi.com/parmos/apps/')) &&
     Object.values(stateOf(storage4)).every(v => v === 'pending') &&
     dialogShown(page), urls4.join(' '));
@@ -363,9 +366,9 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
   page.pump(40); await settle(); page.pump(5);
   check('dialog returns after あとで', dialogShown(page));
   page.byId['remote-apps-decline'].click();
-  check('ダウンロードしない declines all seven',
+  check('ダウンロードしない declines all eight',
     Object.values(stateOf(storage3)).every(v => v === 'declined') &&
-    Object.keys(stateOf(storage3)).length === 7 &&
+    Object.keys(stateOf(storage3)).length === 8 &&
     !dialogShown(page), JSON.stringify(stateOf(storage3)));
   page = makePage(storage3, fetch3);
   page.pump(40); await settle(); page.pump(5);
@@ -378,13 +381,13 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
   page.byId['mi-reinstall-initial'].click();
   await settle(); page.pump(5);
   check('reinstall menu opens the dialog after startup',
-    dialogShown(page) && rows(page).length === 7 &&
+    dialogShown(page) && rows(page).length === 8 &&
     page.byId['remote-apps-title'].textContent ===
       '初期アプリの再インストール' &&
     page.byId['remote-apps-download'].textContent ===
       '再インストール' &&
     page.byId['remote-apps-decline'].style.display === 'none');
-  for (let i = 1; i < 7; i++) rowBox(page, i).checked = false;
+  for (let i = 1; i < 8; i++) rowBox(page, i).checked = false;
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(10); await settle();
   const st3 = stateOf(storage3);
@@ -406,9 +409,9 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
   page.byId['mi-reinstall-initial'].click();
   await settle(); page.pump(5);
   check('reinstall dialog lists installed and declined apps alike',
-    dialogShown(page) && rows(page).length === 7 &&
-    [0, 1, 2, 3, 4, 5, 6].every(i => rowBox(page, i).checked));
-  for (let i = 0; i < 7; i++) rowBox(page, i).checked = false;
+    dialogShown(page) && rows(page).length === 8 &&
+    [0, 1, 2, 3, 4, 5, 6, 7].every(i => rowBox(page, i).checked));
+  for (let i = 0; i < 8; i++) rowBox(page, i).checked = false;
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5);
   check('reinstall with no selection closes and changes nothing',
@@ -421,7 +424,7 @@ const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
   failFetch = true;
   page.byId['mi-reinstall-initial'].click();
   await settle(); page.pump(5);
-  for (let i = 1; i < 7; i++) rowBox(page, i).checked = false;
+  for (let i = 1; i < 8; i++) rowBox(page, i).checked = false;
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5); await settle();
   check('failed reinstall keeps the existing installed copy',

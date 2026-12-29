@@ -97,13 +97,13 @@ if (fontPayload) {
 const appsPayload = payloadFrom(joined, 'EMBEDDED_APPS_GZ_B64');
 check('apps payload present', !!appsPayload);
 if (appsPayload) {
-  // ToDo 495/604: seven initial apps in the download catalog
+  // ToDo 495/604/648: eight initial apps in the download catalog
   // (no bytes); four apps remain embedded.
   check('4 bundled apps in payload', appsPayload.meta.apps.length === 4,
     appsPayload.meta.apps.map((a) => a[0]).join(', '));
-  check('7 initial apps in catalog metadata',
+  check('8 initial apps in catalog metadata',
     Array.isArray(appsPayload.meta.remote) &&
-    appsPayload.meta.remote.length === 7,
+    appsPayload.meta.remote.length === 8,
     JSON.stringify(appsPayload.meta.remote));
   let off = 0, total = 0;
   for (const app of appsPayload.meta.apps) { off += app[1]; total += app[1]; }
