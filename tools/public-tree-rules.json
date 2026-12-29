@@ -4,9 +4,27 @@
     "bundleApp/Preferences.prc",
     "bundleApp/DALauncher.prc",
     "bundleApp/AcWordCount.prc",
-    "bundleApp/System.prc"
+    "bundleApp/System.prc",
+    "i18n/system/enUS/System.prc",
+    "i18n/system/enUS/Launcher.prc",
+    "i18n/system/enUS/Preferences.prc",
+    "i18n/system/jaJP/System.prc",
+    "i18n/system/jaJP/Launcher.prc",
+    "i18n/system/jaJP/Preferences.prc",
+    "i18n/system/deDE/System.prc",
+    "i18n/system/deDE/Launcher.prc",
+    "i18n/system/deDE/Preferences.prc",
+    "i18n/system/frFR/System.prc",
+    "i18n/system/frFR/Launcher.prc",
+    "i18n/system/frFR/Preferences.prc",
+    "i18n/system/itIT/System.prc",
+    "i18n/system/itIT/Launcher.prc",
+    "i18n/system/itIT/Preferences.prc",
+    "i18n/system/esES/System.prc",
+    "i18n/system/esES/Launcher.prc",
+    "i18n/system/esES/Preferences.prc"
   ],
-  "comment": "ToDo 97-4: public-tree classification rules (allow-list). Every tracked file must match exactly one class; unclassified files fail generation/check. Priority: exact include > needsDecision > exclude > include patterns. Decisions: 97-2 initial 7 apps excluded (download only), 97-3 NotIncludedResources published as-is; System resource source and original bitmap files excluded 2026-12-27, third-party test apps and test/shots excluded, and the 18 former needs-decision files (internal design memo, candidate ledgers, user-approved registry, report template) all excluded by user decision 2026-12-26. needsDecisionPatterns stays as the mechanism for future undecided files; it is currently empty. 97-5: LICENSE/NOTICE/README.md templates at the root are included. 97-6: DEVELOPERS.md (developer document) is included. 97-8: absolute-path/personal references cleaned (test/local-specimen.js); review97_8 is empty and the leak check scans included text files for home-directory paths, e-mail and JP phone patterns (personalScanAllow lists the known-legitimate exceptions). 97-7: TEST-APPS.md (test-app list and results; third-party files themselves excluded, internal ledgers not published) is included.",
+  "comment": "ToDo 97-4: public-tree classification rules (allow-list). Every tracked file must match exactly one class; unclassified files fail generation/check. Priority: exact include > needsDecision > exclude > include patterns. Decisions: 97-2 initial 7 apps excluded (download only), 97-3 System.rcp/BMP/NotIncludedResources published as-is, third-party test apps and test/shots excluded, and the 18 former needs-decision files (internal design memo, candidate ledgers, user-approved registry, report template) all excluded by user decision 2026-12-26. needsDecisionPatterns stays as the mechanism for future undecided files; it is currently empty. 97-5: LICENSE/NOTICE/README.md templates at the root are included. 97-6: DEVELOPERS.md (developer document) is included. 97-8: absolute-path/personal references cleaned (test/local-specimen.js); review97_8 is empty and the leak check scans included text files for home-directory paths, e-mail and JP phone patterns (personalScanAllow lists the known-legitimate exceptions). 97-7: TEST-APPS.md (test-app list and results; third-party files themselves excluded, internal ledgers not published) is included. 599-16: i18n files (glossaries, catalogs, language-pack code, placement/adding docs) and the translation-correction issue template are included by user decision 2026-12-27. DUDES-TEST-README*.md (test-handover docs in the archive root) are excluded. Per-language System/Launcher/Preferences .prc under i18n/system/<locale>/ are published; PIM apps remain excluded (user decision 2026-12-28).",
   "excludePatterns": [
     {
       "pattern": "bundleApp/AddressBook.prc",
@@ -119,6 +137,30 @@
     {
       "pattern": "tools/compare/probe-mem.js",
       "reason": "unused local probe that dumps reference-emulator memory; not published by user decision 2026-12-27"
+    },
+    {
+      "pattern": "DUDES-TEST-README*.md",
+      "reason": "Dudes test-handover README placed in the test archive root; not part of the public tree (389 retest: unclassified when the archive has no .git and files are walked)"
+    },
+    {
+      "pattern": "testapp/da-list-*.txt",
+      "reason": "internal third-party DA collection list (local only, .prc git-ignored, not redistributed); not part of the public tree (390 test: unclassified in the archive tree)"
+    },
+    {
+      "pattern": "testapp/hacks/hacks-*.txt",
+      "reason": "internal third-party Hack collection list (local only, .prc/.pdb git-ignored, not redistributed); not part of the public tree (390 test: unclassified in the archive tree)"
+    },
+    {
+      "pattern": "testapp/selectcolorprobe-build.js",
+      "reason": "local probe build script for SelectColorProbe.prc (probe .asm/.prc excluded likewise); not part of the public tree (390 test: unclassified in the archive tree)"
+    },
+    {
+      "pattern": "i18n/out/**",
+      "reason": "generated locale placement packages (pack/manifest JSON and localized .prc; gitignored, regenerated by tools/i18n-*.js, server placement is 599-13); not part of the public tree (391 test: 8 pack/manifest files unclassified in the archive tree)"
+    },
+    {
+      "pattern": "testapp/uploaded-apps-*.txt",
+      "reason": "internal app-rotation source list for user-uploaded candidates, like testapp/palmdb-apps-*.txt; not part of the public tree (391 test: unclassified in the archive tree)"
     }
   ],
   "includeExact": [
@@ -146,7 +188,39 @@
     "testapp/prefs-version.json",
     ".github/ISSUE_TEMPLATE/bug-report.md",
     ".github/ISSUE_TEMPLATE/translation.md",
-    "testapp/real/NotIncludedResources.json"
+    "testapp/real/NotIncludedResources.json",
+    ".github/ISSUE_TEMPLATE/translation-correction.md",
+    "i18n/README.md",
+    "i18n/adding-a-language.md",
+    "i18n/app-strings.json",
+    "i18n/catalog.json",
+    "i18n/deDE.txt",
+    "i18n/excluded.json",
+    "i18n/glossary.json",
+    "i18n/glossary.txt",
+    "i18n/jaJP.txt",
+    "i18n/keyboards.json",
+    "i18n/langpack.js",
+    "i18n/packs.js",
+    "i18n/placement.md",
+    "i18n/system/enUS/System.prc",
+    "i18n/system/enUS/Launcher.prc",
+    "i18n/system/enUS/Preferences.prc",
+    "i18n/system/jaJP/System.prc",
+    "i18n/system/jaJP/Launcher.prc",
+    "i18n/system/jaJP/Preferences.prc",
+    "i18n/system/deDE/System.prc",
+    "i18n/system/deDE/Launcher.prc",
+    "i18n/system/deDE/Preferences.prc",
+    "i18n/system/frFR/System.prc",
+    "i18n/system/frFR/Launcher.prc",
+    "i18n/system/frFR/Preferences.prc",
+    "i18n/system/itIT/System.prc",
+    "i18n/system/itIT/Launcher.prc",
+    "i18n/system/itIT/Preferences.prc",
+    "i18n/system/esES/System.prc",
+    "i18n/system/esES/Launcher.prc",
+    "i18n/system/esES/Preferences.prc"
   ],
   "includePatterns": [
     {

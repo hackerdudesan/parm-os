@@ -28,6 +28,18 @@
  *   - 'rloc' resources are reported, not applied.
  */
 
+// ---- i18n (ToDo 599-3): display strings are referenced by catalog
+// ID through parmT (i18n/catalog.json, layer A); i18n/packs.js
+// provides parmT / parmI18nSetLang / parmI18nGetLang and is loaded
+// before this file in the browser. Under Node (tests requiring
+// this file standalone) load it here instead.
+if (typeof parmT === 'undefined' && typeof require !== 'undefined') {
+  const _i18n = require('./i18n/packs.js');
+  globalThis.parmT = _i18n.parmT;
+  globalThis.parmI18nSetLang = _i18n.parmI18nSetLang;
+  globalThis.parmI18nGetLang = _i18n.parmI18nGetLang;
+}
+
 // Code 1 sits at APP_BASE; segments 2+ sit in the free RAM
 // between the storage arena (0x400000..0xC00000) and the
 // framebuffer (0xF00000): 48 slots of 64 KiB. Segments used to be
@@ -114,14 +126,14 @@ function parsePrc(bytes) {
   return parsed;
 }
 function parsePrcUncached(bytes) {
-  if (!bytes || bytes.length < 78) throw new Error('PRC: file too small for a database header');
+  if (!bytes || bytes.length < 78) throw new Error(parmT('os.loader.prcTooSmall'));
   const hdr = parseDbHeader(bytes);
   const name = hdr.name;
   const numResources = hdr.count;
   const entries = [];
   for (let i = 0; i < numResources; i++) {
     const o = 78 + i * 10;
-    if (o + 10 > bytes.length) throw new Error('PRC: resource entry out of bounds');
+    if (o + 10 > bytes.length) throw new Error(parmT('os.loader.prcEntryOutOfBounds'));
     entries.push({ type: fourCC(bytes, o), id: be16(bytes, o + 4), offset: be32(bytes, o + 6), size: 0 });
   }
   sizeEntriesByOffset(entries, bytes.length);
@@ -163,7 +175,7 @@ function parseDbImage(bytes) {
   return parsed;
 }
 function parseDbImageUncached(bytes) {
-  if (!bytes || bytes.length < 78) throw new Error('DB: file too small for a database header');
+  if (!bytes || bytes.length < 78) throw new Error(parmT('os.loader.dbTooSmall'));
   if ((be16(bytes, 0x20) & 0x0001) !== 0) { const prc = parsePrc(bytes); prc.pdb = false; return prc; }
   const hdr = parseDbHeader(bytes);
   const name = hdr.name;
@@ -181,7 +193,7 @@ function parseDbImageUncached(bytes) {
   // .pdb files always satisfy both bounds: their directory is in
   // the file and their records live behind it.
   if (78 + numRecords * 8 > bytes.length) {
-    throw new Error('DB: record directory out of bounds (not a Palm database file?)');
+    throw new Error(parmT('os.loader.dbRecordDirOutOfBounds'));
   }
   const records = [];
   for (let i = 0; i < numRecords; i++) {
@@ -189,7 +201,7 @@ function parseDbImageUncached(bytes) {
     if (o + 8 > bytes.length) break;
     const offset = be32(bytes, o);
     if (offset > bytes.length) {
-      throw new Error('DB: record offset out of bounds (not a Palm database file?)');
+      throw new Error(parmT('os.loader.dbRecordOffsetOutOfBounds'));
     }
     records.push({
       offset, attr: bytes[o + 4],
@@ -257,7 +269,7 @@ function registerDeviceDatabases(palm, opts = {}, warnings = []) {
         parsedInstalled.push(parsed);
         palm.registerInstalledDb(parsed, embedded.indexOf(b) >= 0);
       } catch (e) {
-        const msg = 'インストール済みファイルの登録に失敗: ' + (e && e.message ? e.message : e);
+        const msg = parmT('os.loader.registerFailed', { detail: e && e.message ? e.message : e });
         warnings.push(msg);
         if (palm.logError) palm.logError('os', msg);
       }
@@ -365,9 +377,9 @@ function beginAppSession(cpu, palm, prc, opts = {}, warnings = []) {
 function launchApp(cpu, palm, bytes, opts = {}) {
   const prc = parsePrc(bytes);
   const code1 = prc.find('code', 1);
-  if (!code1) throw new Error('PRC: no code resource #1 (not an application?)');
+  if (!code1) throw new Error(parmT('os.loader.noCodeResource'));
   const warnings = [];
-  if (prc.type !== 'appl' && prc.type !== 'panl') warnings.push(`type is '${prc.type}', not 'appl'`); // 'panl' preference panels launch the same way (§4-203)
+  if (prc.type !== 'appl' && prc.type !== 'panl') warnings.push(parmT('os.loader.wrongType', { type: prc.type })); // 'panl' preference panels launch the same way (§4-203)
   if (prc.find('rloc')) warnings.push('rloc resource present: relocations are not applied in phase 2');
   registerDeviceDatabases(palm, opts, warnings);
   return beginAppSession(cpu, palm, prc, opts, warnings);

@@ -104,7 +104,10 @@ function test(name, fn) {
   });
   test('the corrupt database is reported in the error log', () => {
     const entries = palm.exportErrorLog().entries;
-    assert.ok(entries.some(e => String(e.detail).includes('復元に失敗') && String(e.detail).includes('BadB')),
+    // ToDo 599-7: detail is a catalog template; the ja text is
+    // 「保存データの復元に失敗 ({name}): {detail}」.
+    assert.ok(entries.some(e => e.detail && e.detail.id === 'os.errorLog.restoreFailed' &&
+      e.detail.params && e.detail.params.name === 'BadB'),
       'errlog: ' + JSON.stringify(entries).slice(0, 300));
   });
 }

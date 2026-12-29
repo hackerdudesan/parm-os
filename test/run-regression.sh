@@ -68,7 +68,11 @@ HEAVY_JOBS="${REG_HEAVY_JOBS:-1}"
 # 180s cap in the Dudes degrade rerun 2026-12-25. Serial heavy
 # execution avoids the contention without extending the timeout
 # (timeout values are user-approved; not changed here).
-HEAVY_TESTS=" amida-flow-test.js date2-test.js address2-test.js note-save-test.js launcher-flow-test.js storage-wipe-page-test.js memo2-test.js prefs-test.js todo273-274-monkey-appstop-test.js "
+# todo279-err-jump joins the heavy phase (internal 391 Dudes
+# degrade): its child monkey replay (4,300 inputs, 170s child
+# timeout) timed out at 4-way parallelism; solo it passes in
+# ~66s. Same pattern as todo273-274 above.
+HEAVY_TESTS=" amida-flow-test.js date2-test.js address2-test.js note-save-test.js launcher-flow-test.js storage-wipe-page-test.js memo2-test.js prefs-test.js todo273-274-monkey-appstop-test.js todo279-err-jump-test.js "
 
 # User decision 2026-12-12: napalm-racing-test.js may be skipped
 # (heavy game rendering, ~92s even after virtual-clock work).

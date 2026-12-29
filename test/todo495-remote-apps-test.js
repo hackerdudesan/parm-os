@@ -161,6 +161,11 @@ function makePage(storage, fetchImpl) {
   mk('button', 'remote-apps-download');
   mk('button', 'remote-apps-later');
   mk('button', 'remote-apps-decline');
+  mk('div', 'lang-select-dialog').style.display = 'none';
+  mk('h2', 'lang-select-title'); mk('p', 'lang-select-note');
+  mk('div', 'lang-select-list'); mk('p', 'lang-select-msg');
+  mk('button', 'lang-select-retry');
+  mk('button', 'lang-select-close');
   const intervals = [];
   let rafCb = null;
   const docListeners = {};
@@ -211,6 +216,15 @@ const stateOf = (storage) => {
 };
 const dialogShown = (page) =>
   page.byId['remote-apps-dialog'].style.display === 'flex';
+// ToDo 599-6: a fresh boot asks for the language first; this
+// test's subject is the initial-app dialog behind it, so pick
+// Japanese (embedded pack) whenever the selection is shown.
+const passLanguageSelection = async (page) => {
+  if (page.byId['lang-select-dialog'].style.display === 'flex') {
+    page.byId['lang-select-list'].children[1].click(); // Japanese
+    await settle(); page.pump(5); await settle();
+  }
+};
 const rows = (page) => page.byId['remote-apps-list'].children;
 const rowBox = (page, i) => rows(page)[i].children[0];
 const rowName = (page, i) => rows(page)[i].children[1].textContent;
@@ -231,12 +245,18 @@ function fetchOk(urls) {
   };
 }
 
+// App (.prc) fetches only: the language index and the selected
+// language's manifest are fetched before the dialog
+// (599-25/599-28) and are not initial-app downloads.
+const prcUrls = (urls) => urls.filter(u => u.endsWith('.prc'));
+
 (async () => {
   // ---- first boot: select 6 of 7, download ----
   const storage = makeStorage();
   const urls = [];
   let page = makePage(storage, fetchOk(urls));
   page.pump(40); await settle(); page.pump(5);
+  await passLanguageSelection(page);
   check('first boot shows the selection dialog', dialogShown(page));
   check('dialog lists the seven initial apps',
     rows(page).length === 7 &&
@@ -250,7 +270,7 @@ function fetchOk(urls) {
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(10); await settle();
   check('download fetched the selected six from the base URL',
-    JSON.stringify(urls) === JSON.stringify([
+    JSON.stringify(prcUrls(urls)) === JSON.stringify([
       'https://tatsushi.com/parmos/apps/Date2.prc',
       'https://tatsushi.com/parmos/apps/Memo2.prc',
       'https://tatsushi.com/parmos/apps/ToDo2.prc',
@@ -284,6 +304,7 @@ function fetchOk(urls) {
   const storage2 = makeStorage();
   page = makePage(storage2, () => Promise.reject(new Error('offline')));
   page.pump(40); await settle(); page.pump(5);
+  await passLanguageSelection(page);
   check('failure case: dialog shown on first boot', dialogShown(page));
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5); await settle();
@@ -303,7 +324,7 @@ function fetchOk(urls) {
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(10); await settle();
   check('retry installs all seven',
-    urls2.length === 7 &&
+    prcUrls(urls2).length === 7 &&
     Object.values(stateOf(storage2)).every(v => v === 'installed') &&
     !dialogShown(page), JSON.stringify(stateOf(storage2)));
 
@@ -315,10 +336,11 @@ function fetchOk(urls) {
     return Promise.reject(new Error('file://'));
   });
   page.pump(40); await settle(); page.pump(5);
+  await passLanguageSelection(page);
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5); await settle();
   check('unreachable placed directory fails with no fallback',
-    urls4.length === 7 &&
+    prcUrls(urls4).length === 7 &&
     urls4.every(u => u.startsWith('https://tatsushi.com/parmos/apps/')) &&
     Object.values(stateOf(storage4)).every(v => v === 'pending') &&
     dialogShown(page), urls4.join(' '));
@@ -332,6 +354,7 @@ function fetchOk(urls) {
     : fetchOk(urls3)(url);
   page = makePage(storage3, fetch3);
   page.pump(40); await settle(); page.pump(5);
+  await passLanguageSelection(page);
   page.byId['remote-apps-later'].click();
   check('あとで closes without recording a decision',
     !dialogShown(page) &&
@@ -366,7 +389,7 @@ function fetchOk(urls) {
   await settle(); page.pump(10); await settle();
   const st3 = stateOf(storage3);
   check('reinstall downloads only the selected PIM app',
-    JSON.stringify(urls3) ===
+    JSON.stringify(prcUrls(urls3)) ===
       JSON.stringify(['https://tatsushi.com/parmos/apps/Date2.prc']) &&
     st3['Date2.prc'] === 'installed' &&
     st3['Memo2.prc'] === 'declined' &&
@@ -389,7 +412,7 @@ function fetchOk(urls) {
   page.byId['remote-apps-download'].click();
   await settle(); page.pump(5);
   check('reinstall with no selection closes and changes nothing',
-    !dialogShown(page) && urls3.length === 1 &&
+    !dialogShown(page) && prcUrls(urls3).length === 1 &&
     stateOf(storage3)['Date2.prc'] === 'installed' &&
     stateOf(storage3)['Memo2.prc'] === 'declined');
 

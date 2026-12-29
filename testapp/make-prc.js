@@ -331,10 +331,13 @@ function buildPrefsFormResource() {
 }
 
 // The Language panel (form 2000, ToDo 8 phase 1 + ToDo 187): the
-// language popup row, whose items are the OS language table's
-// display names in table order (parmos.js LANG_TABLE — the same
-// table the OS behavior reads; the panel stores the picked entry's
-// LanguageType through PrefSetPreference(prefLanguage)), and below
+// language popup row. Since ToDo 599-25 the items are NOT baked
+// here as the source of truth: prefs.asm replaces them at panel
+// open from the OS-owned available-language list ('Parm'
+// feature 4), and stores the picked entry's LanguageType through
+// PrefSetPreference(prefLanguage). The resource items below are
+// only the fallback shown if that feature is absent, so adding
+// a language needs no Prefs rebuild. Below
 // it the time-zone popup row: fixed UTC offsets from UTC-12:00 to
 // UTC+14:00 in 30-minute steps (53 items, 11 visible rows; the
 // popup scrolls), stored through PrefSetPreference(prefTimeZone)
@@ -364,7 +367,10 @@ function buildPrefsLangFormResource() {
   objs.push({ type: 10, bytes: linkObj(1002, 1001) });
   objs.push({ type: 8, bytes: labelObj(1202, 72 - boldW('Language:'), 19, 'Language:') });
   objs.push({ type: 1, bytes: controlObj(1200, 74, 18, 82, 13, 0xC800, 3, 0, names[0]) });
-  objs.push({ type: 2, bytes: listObj(1201, 74, 18, 82, names) });
+  // Height shows every fallback name at once (ToDo 599-29);
+  // prefs.asm re-sizes from the OS-reported count at open.
+  objs.push({ type: 2, bytes: listObj(1201, 74, 18, 82, names,
+    Math.min(names.length, 12)) });
   objs.push({ type: 10, bytes: linkObj(1200, 1201) });
   objs.push({ type: 8, bytes: labelObj(1212, 72 - boldW('Time zone:'), 41, 'Time zone:') });
   objs.push({ type: 1, bytes: controlObj(1210, 74, 40, 82, 13, 0xC800, 3, 0, 'UTC+00:00') });

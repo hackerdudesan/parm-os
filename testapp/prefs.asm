@@ -5,7 +5,8 @@
 ; right switches between the Formats panel (form 1000, six popup
 ; rows: short date, long date, time, week start, number format and
 ; units), the Language panel (form 2000, a popup row listing the
-; OS language table's entries — ToDo 8 phase 1 — and a time-zone
+; OS-owned available languages, read from 'Parm' feature 4 at
+; panel open — ToDo 599-25 — and a time-zone
 ; popup row of fixed UTC offsets, UTC-12:00..UTC+14:00 in
 ; 30-minute steps — ToDo 187), the System panel
 ; (form 3000 — ToDo 81's Version panel, renamed by ToDo 91: the
@@ -395,19 +396,89 @@ fmtmb:
         rts
 KB_SUFFIX: .dc.b " KB", 0
 MB_SUFFIX: .dc.b " MB", 0
-; ---- frmOpen, Language form: seed the one row from prefLanguage ----
+; ---- frmOpen, Language form: build the language popup from the
+; OS-owned available-language list (ToDo 599-25) and seed the row
+; from prefLanguage. 'Parm' feature 4 points at a block:
+; UInt16 count, then count 32-byte entries {UInt8 LanguageType,
+; char name[31]}. The list is never baked into this binary, so
+; adding a language needs no Prefs rebuild in any language.
+; Scratch: $52400 name-pointer array (16 entries), $52440 block
+; pointer, $52444 count, $52446 selection index, $52448 the
+; current LanguageType. If the feature is absent (an OS without
+; it), the form resource's baked items stay and index 0 shows.
 fh_open_lang:
         move.w  #$3000, -(sp)   ; PrefGetPreference(prefLanguage = 48)
         sys     #$2D1
         addq.l  #2, sp
-        lea     REVLANG, a0     ; index = REVLANG[LanguageType]
-        bsr     tblpeek
-        move.w  d0, $52076      ; index
+        move.w  d0, $52448      ; current LanguageType
+        move.w  #0, $52076      ; index (default 0)
+        move.l  #$52440, -(sp)  ; &value
+        move.w  #4, -(sp)       ; featureNum 4 = language list
+        move.l  #$5061726D, -(sp) ; creator 'Parm'
+        sys     #$27B           ; FtrGet
+        lea     10(sp), sp
+        tst.w   d0
+        bne     fhl_seed        ; no feature: baked items stay
+        move.l  $52440, d0
+        beq     fhl_seed
+        movea.l d0, a0          ; block
+        move.w  (a0), d1        ; count
+        beq     fhl_seed
+        cmp.w   #16, d1
+        ble     fhl_cntok
+        move.w  #16, d1         ; array capacity
+fhl_cntok:
+        move.w  d1, $52444      ; count
+        lea     2(a0), a1       ; first entry
+        lea     $52400, a2      ; name-pointer array cursor
+        moveq   #0, d2          ; i
+fhl_loop:
+        cmp.w   $52444, d2
+        bge     fhl_built
+        lea     1(a1), a3       ; name
+        move.l  a3, (a2)+
+        move.b  (a1), d0        ; entry LanguageType
+        cmp.b   $52449, d0      ; == current? (low byte of $52448)
+        bne     fhl_next
+        move.w  d2, $52076      ; index = i
+fhl_next:
+        lea     32(a1), a1
+        addq.w  #1, d2
+        bra     fhl_loop
+fhl_built:
         move.w  #6, -(sp)       ; FrmGetObjectPtr(formP, 6) = language list
         move.l  $52064, -(sp)
         sys     #$183
         lea     6(sp), sp
         move.l  d0, $52068      ; listP
+        move.w  $52444, -(sp)   ; LstSetListChoices(listP, names, count)
+        move.l  #$52400, -(sp)
+        move.l  $52068, -(sp)
+        sys     #$1B8
+        lea     10(sp), sp
+; Show every available language at once (ToDo 599-29): the form
+; resource's list height was authored for the languages known
+; when that Prefs binary was provided (the localized forms
+; still carry a 3-row height), so size the popup from the
+; OS-reported count instead. Capped at 12 rows: the list sits
+; at y=18 and 12*11+2 fits the 160px screen.
+        move.w  $52444, d0
+        cmp.w   #12, d0
+        ble     fhl_hok
+        move.w  #12, d0
+fhl_hok:
+        move.w  d0, -(sp)       ; LstSetHeight(listP, visibleItems)
+        move.l  $52068, -(sp)
+        sys     #$1B6
+        lea     6(sp), sp
+        bra     fhl_sel
+fhl_seed:
+        move.w  #6, -(sp)       ; FrmGetObjectPtr(formP, 6) = language list
+        move.l  $52064, -(sp)
+        sys     #$183
+        lea     6(sp), sp
+        move.l  d0, $52068      ; listP
+fhl_sel:
         move.w  $52076, -(sp)   ; LstSetSelection(listP, index)
         move.l  $52068, -(sp)
         sys     #$1B7
@@ -625,10 +696,28 @@ fh_handled:
         moveq   #1, d0
         rts
 ; ---- popSelect on the language list: store the LanguageType ----
+; The selection indexes the OS language-list block ('Parm'
+; feature 4, ToDo 599-25), re-read here so the mapping is never
+; baked into this binary.
 fh_pop_lang:
-        move.w  20(a0), d0      ; selection (index into LANG_TABLE)
-        lea     FWDLANG, a0
-        bsr     tblpeek         ; d0 = LanguageType = FWDLANG[selection]
+        move.w  20(a0), $52446  ; selection index
+        move.l  #$52440, -(sp)  ; &value
+        move.w  #4, -(sp)       ; featureNum 4 = language list
+        move.l  #$5061726D, -(sp) ; creator 'Parm'
+        sys     #$27B           ; FtrGet
+        lea     10(sp), sp
+        tst.w   d0
+        bne     fh_handled      ; no list: nothing to store
+        move.l  $52440, d0
+        beq     fh_handled
+        movea.l d0, a0          ; block
+        move.w  $52446, d0      ; selection
+        cmp.w   (a0), d0
+        bge     fh_handled      ; out of range: nothing to store
+        lea     2(a0), a0       ; first entry
+        move.w  d0, d1
+        lsl.w   #5, d1          ; selection * 32
+        move.b  0(a0,d1.w), d0  ; LanguageType
         moveq   #0, d1
         move.w  d0, d1
         move.l  d1, -(sp)       ; value (32-bit stack argument)
@@ -887,11 +976,9 @@ REV4:   .dc.b 0, 1, 2, 3, 4
 ; Units: English (measurementSystem 0), Metric (1).
 FWD5:   .dc.b 0, 1
 REV5:   .dc.b 0, 1
-; Language panel: list index <-> LanguageType, in LANG_TABLE order
-; (parmos.js): 0 = English (lEnglish 0), 1 = Japanese (lJapanese 6).
-; REVLANG is indexed by LanguageType (0..6).
-FWDLANG: .dc.b 0, 6
-REVLANG: .dc.b 0, 0, 0, 0, 0, 0, 1
+; Language panel: no baked index<->LanguageType tables remain
+; (ToDo 599-25). The popup items and the selection mapping come
+; from the OS-owned list in 'Parm' feature 4 at panel open.
 ; ---- Licences panel text (form 4000, ToDo 82) ----
 ; Set into the read-only field with FldSetTextPtr at frmOpen. Short
 ; credit + license lines only; the full license texts live in
@@ -920,5 +1007,18 @@ LIC_TEXT:
         .dc.b   "3Com Corporation or its", 10
         .dc.b   "subsidiaries.", 10
         .dc.b   "All rights reserved.", 10
+        .dc.b   10
+; ToDo 599-15: LLM-translation disclosure. The translation
+; tables are provided ones (not made here), native-speaker
+; review has not been done yet.
+        .dc.b   "Translations were made", 10
+        .dc.b   "by an LLM from provided", 10
+        .dc.b   "translation tables and", 10
+        .dc.b   "have not been reviewed", 10
+        .dc.b   "by native speakers yet.", 10
+        .dc.b   "They may contain errors.", 10
+        .dc.b   "Correction proposals:", 10
+        .dc.b   "please file a GitHub", 10
+        .dc.b   "Issue.", 10
         .dc.b   10
         .dc.b   "and Special thanks to all Palm OS related developper and users!", 0

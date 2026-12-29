@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 31 (scoped repaints) + ToDo 34 (overlay save/restore):
  * pin that OS operations which change ONE thing on a form must not
@@ -219,7 +221,7 @@ check('catselect: category popup is up', runUntil(() => !!palm.popList && palm.p
 tap(20, 42); // "All" row of the box (4,36,100,13)
 check('catselect: dismissed after selection', runUntil(() => !palm.popList));
 check('catselect: category word became 0xFF (All)', cpu.r16(0x52090) === 0xFF, 'cat=0x' + cpu.r16(0x52090).toString(16));
-check('catselect: trigger label is "All"', !!obj(1012) && obj(1012).text === 'All', obj(1012) && obj(1012).text);
+check('catselect: trigger label is "All"', !!obj(1012) && obj(1012).text === '\x82\xb7\x82\xd7\x82\xc4', obj(1012) && obj(1012).text);
 sameRect('catselect: marker MA survives completion', sMA, MA);
 sameRect('catselect: marker MB survives completion', sMB, MB);
 

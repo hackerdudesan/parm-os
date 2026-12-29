@@ -117,3 +117,5 @@ Parm OSでテスト済みのアプリと、その動作状況の一覧です（2
 | Woman | テスト済 | 未記載 |
 | WordTutor | テスト済 | http://lite.palmdb.net/file/media-books/word-tutor/WordTutor.zip |
 | WorldWar | テスト済 | http://lite.palmdb.net/file/games-board/worldwar-risk/WorldWar.patched.prc |
+
+- internal 400候補（2026-12-29）: 642 $A372/TimeKp Pro、643 $A413/QRMail、644 $A069/RsrcEdit実装。645 TakoShi No Bitmap（新規レコード残骸）修正、646 PooK番地上書き修正。デグレード324 PASS321/FAIL3（期待値更新・flake再実行ALL PASS）、スイープ45/45+7/7。モンキー合計1,000,000入力完走（異常終了/CPU fault/halt/常駐破損0、appError2=Date2のみ、TakoShi418→0・PooK2→0・実OS未実装トラップ0、残りはライブラリdispatch仕様範囲）。スマホ・実ダウンロード未実施。

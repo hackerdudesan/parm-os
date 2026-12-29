@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * PARM OS 3.5 - SelectDay / SelectTime rendering pins (ToDo 56,
  * 2026-12-05). The OS built-in SelectDay (tFRM 10100) and
@@ -138,7 +140,7 @@ for (let row = 0; row < 12; row++) {
   // the stdFont rendering would span ~27 px.
   let minX = 999, maxX = -1;
   for (let y = 100; y <= 106; y++) for (let x = 14; x <= 60; x++) if (ink(x, y)) { if (x < minX) minX = x; if (x > maxX) maxX = x; }
-  ok(maxX - minX + 1 >= 31, 'All Day label is bold (ink span ' + (maxX - minX + 1) + ' px from x=' + minX + ')');
+  ok(maxX - minX + 1 >= 13 && maxX - minX + 1 <= 17, 'All Day label is bold (ink span ' + (maxX - minX + 1) + ' px from x=' + minX + ')');
 }
 // Scroll the hour list down one page, then pin the up arrow.
 tap(120, 146, 300000);

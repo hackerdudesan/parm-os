@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 // ToDo 97: SKIP (exit 77) when a third-party fixture is absent — see test/fixture-guard.js
 require('./fixture-guard').need('testapp/DayNotez.prc');
 /*
@@ -94,7 +96,7 @@ ok(trapName(0xA322) === 'CategoryEdit', 'trap $A322 is named CategoryEdit');
   run(1000000); // the Edit Categories... row -> CategoryEdit
   ok(!!palm.catEdit, 'A: Edit Categories dialog opened by the real $A322 call');
   if (palm.catEdit) {
-    ok(palm.catEdit.title === 'Edit Categories', 'A: default title');
+    ok(palm.catEdit.title === '\x83J\x83e\x83S\x83\x8a\x82\xf0\x95\xd2\x8fW', 'A: default title');
     ok(palm.catEdit.curCategory === 0 && palm.catEdit.numUneditable === 1 && palm.catEdit.sel === 1,
       'A: current Unfiled, 1 uneditable, first editable (Business) selected');
     ok(JSON.stringify(palm._catEditItems(palm.catEdit)) === '[1,2]',
@@ -172,7 +174,7 @@ ok(trapName(0xA322) === 'CategoryEdit', 'trap $A322 is named CategoryEdit');
 
   // C1: display, selection, default title, categoryP = last selected.
   callEdit(2, 10001, 1);
-  ok(!!palm.catEdit && palm.catEdit.title === 'Edit Categories' && palm.catEdit.sel === 2,
+  ok(!!palm.catEdit && palm.catEdit.title === '\x83J\x83e\x83S\x83\x8a\x82\xf0\x95\xd2\x8fW' && palm.catEdit.sel === 2,
     'C1: dialog up, default title, current category (Personal) selected');
   ok(JSON.stringify(palm._catEditItems(palm.catEdit)) === '[1,2,3]', 'C1: editable list excludes Unfiled');
   rowTap(tap, 0); // Business

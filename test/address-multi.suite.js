@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 // ToDo 97: SKIP (exit 77) when a third-party fixture is absent — see test/fixture-guard.js
 require('./fixture-guard').need('testapp/real/DiddleBug.prc', 'testapp/real/BigClock.prc', 'testapp/real/Pyramid.prc');
 // Address Book multi-entry registration regression (2026-11-24).
@@ -109,7 +111,7 @@ function makeEnv(seed) {
 const a = makeEnv(null);
 check('boots to the list form', a.palm.activeForm && a.palm.activeForm.id === 1000);
 const trig = a.palm.activeForm.objects.find(o => o.type === 1 && o.id === 1003);
-check('category trigger shows "All" at boot', !!trig && trig.text === 'All', trig && JSON.stringify(trig.text));
+check('category trigger shows "All" at boot', !!trig && trig.text === '\x82\xb7\x82\xd7\x82\xc4', trig && JSON.stringify(trig.text));
 check('add Yamada (1st)', a.addContact('Yamada'));
 check('add Abe (2nd, sorts before 1st)', a.addContact('Abe'));
 check('add Suzuki (3rd, sorts between)', a.addContact('Suzuki'));

@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * §4-49: AbtShowAbout picked the wrong database (user report
  * 2026-11-27). The trap searched os.databases by creator only, and
@@ -61,7 +63,7 @@ function aboutCase(file, dataDbName, aboutItem, wantTitle) {
   check(wantTitle + ': About alert is up', !!a && a.id === -2, a ? 'id=' + a.id : 'no alert');
   if (a) {
     check(wantTitle + ': title is the app name, not the data DB', a.title === wantTitle, JSON.stringify(a.title));
-    check(wantTitle + ': body shows the version', JSON.stringify(a.lines) === JSON.stringify(['Version 1.0']), JSON.stringify(a.lines));
+    check(wantTitle + ': body shows the version', JSON.stringify(a.lines) === JSON.stringify(['\x83o\x81[\x83W\x83\x87\x83\x93' + ' 1.0']), JSON.stringify(a.lines));
     check(wantTitle + ': OK button present', a.buttons.length === 1 && a.buttons[0].label === 'OK', JSON.stringify(a.buttons));
     const b = a.buttons[0];
     s.tap(b.x + (b.w >> 1), b.y + (b.h >> 1), 300000); s.run(300000);

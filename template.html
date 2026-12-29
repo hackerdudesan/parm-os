@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Parm OS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Parm OS 1.0 — クリーンルーム Palm風エミュレーター</title>
+<title data-i18n="host.page.title">Parm OS 1.0 — クリーンルーム Palm風エミュレーター</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -270,23 +270,23 @@
 </style>
 </head>
 <body>
-  <div id="boot-screen">Parm OS booting....</div>
+  <div id="boot-screen" data-i18n="host.boot.starting">Parm OS booting....</div>
   <!-- All page content lives in this scroll container: the
        document itself is locked (see the html/body CSS), so this
        is the only thing that ever scrolls. #ime-input below is
        deliberately NOT in here. -->
   <div id="page-scroll">
-  <p class="sub">Parm OS(IPクリーンを目指したPalmOS互換OS)</p>
+  <p class="sub" data-i18n="host.page.heading">Parm OS(IPクリーンを目指したPalmOS互換OS)</p>
 
   <!-- ToDo 226: shown only in an ordinary iPhone/iPad Safari tab.
        The script below leaves it hidden for other browsers and for
        the standalone home-screen web app. -->
   <div class="safari-home-notice" id="safari-home-notice" role="note" aria-live="polite" hidden>
     <div class="safari-home-notice-text">
-      <strong>Safariで使っている方へ</strong>
-      Parm OSのデータはこのブラウザ内に保存されます。Safariの通常タブでは、7日間操作がないと保存データ（アプリのデータ、追加した.prc、バックアップ）が削除される場合があります。共有ボタンから「ホーム画面に追加」し、追加したアイコンから開いてください。
+      <strong data-i18n="host.safari.noticeTitle">Safariで使っている方へ</strong>
+      <span data-i18n="host.safari.noticeBody">Parm OSのデータはこのブラウザ内に保存されます。Safariの通常タブでは、7日間操作がないと保存データ（アプリのデータ、追加した.prc、バックアップ）が削除される場合があります。共有ボタンから「ホーム画面に追加」し、追加したアイコンから開いてください。</span>
     </div>
-    <button type="button" id="safari-home-notice-close">あとで</button>
+    <button type="button" id="safari-home-notice-close" data-i18n="host.remoteApps.later">あとで</button>
   </div>
 
   <div class="device">
@@ -294,51 +294,51 @@
     <div class="btn-row">
       <button id="btn-home" type="button">HOME</button>
       <button id="btn-menu" type="button">MENU</button>
-      <button id="btn-cmd" type="button" aria-label="コマンドバー">CMD</button>
+      <button id="btn-cmd" type="button" aria-label="コマンドバー" data-i18n-aria-label="host.menu.commandBar">CMD</button>
       <div class="menu-wrap">
-        <button id="btn-more" type="button" aria-haspopup="true" aria-label="その他の機能">⋯</button>
+        <button id="btn-more" type="button" aria-haspopup="true" aria-label="その他の機能" data-i18n-aria-label="host.menu.moreFeatures">⋯</button>
         <div class="dropdown" id="more-menu">
-          <button type="button" id="mi-reset">ソフトリセット</button>
-          <button type="button" id="mi-depth">画面色: カラー</button>
-          <button type="button" id="mi-speed">速度: 高速</button>
-          <button type="button" id="mi-install">インストール</button>
-          <button type="button" id="mi-backup">バックアップ...</button>
+          <button type="button" id="mi-reset" data-i18n="host.menu.softReset">ソフトリセット</button>
+          <button type="button" id="mi-depth" data-i18n="host.menu.screenColorColor">画面色: カラー</button>
+          <button type="button" id="mi-speed" data-i18n="host.menu.speedFast">速度: 高速</button>
+          <button type="button" id="mi-install" data-i18n="host.menu.install">インストール</button>
+          <button type="button" id="mi-backup" data-i18n="host.menu.backup">バックアップ...</button>
           <hr class="menu-sep">
-          <button type="button" id="mi-reinstall-initial">初期アプリの再インストール</button>
-          <button type="button" id="mi-dev">開発メニュー</button>
+          <button type="button" id="mi-reinstall-initial" data-i18n="host.remoteApps.reinstallTitle">初期アプリの再インストール</button>
+          <button type="button" id="mi-dev" data-i18n="host.menu.devMenu">開発メニュー</button>
         </div>
       </div>
-      <button id="err-badge" class="err-badge" type="button" style="display:none" aria-label="エラーログを表示"></button>
+      <button id="err-badge" class="err-badge" type="button" style="display:none" aria-label="エラーログを表示" data-i18n-aria-label="host.menu.showErrorLog"></button>
     </div>
     <div class="pim-row">
-      <button type="button" class="pim-btn" id="pim-date" aria-label="Date Book">
+      <button type="button" class="pim-btn" id="pim-date" aria-label="Date Book" data-i18n-aria-label="host.pim.dateBook">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
-        <span>Date</span>
+        <span data-i18n="host.pim.date">Date</span>
       </button>
-      <button type="button" class="pim-btn" id="pim-addr" aria-label="Address">
+      <button type="button" class="pim-btn" id="pim-addr" aria-label="Address" data-i18n-aria-label="host.pim.address">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19.5c.9-3 2.9-4.3 5.5-4.3s4.6 1.3 5.5 4.3"/></svg>
-        <span>Address</span>
+        <span data-i18n="host.pim.address">Address</span>
       </button>
       <div class="rocker">
-        <button type="button" id="rocker-up" aria-label="Page Up">▲</button>
-        <button type="button" id="rocker-down" aria-label="Page Down">▼</button>
+        <button type="button" id="rocker-up" aria-label="Page Up" data-i18n-aria-label="host.pim.pageUp">▲</button>
+        <button type="button" id="rocker-down" aria-label="Page Down" data-i18n-aria-label="host.pim.pageDown">▼</button>
       </div>
-      <button type="button" class="pim-btn" id="pim-todo" aria-label="To Do">
+      <button type="button" class="pim-btn" id="pim-todo" aria-label="To Do" data-i18n-aria-label="host.pim.todo">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>
-        <span>To Do</span>
+        <span data-i18n="host.pim.todo">To Do</span>
       </button>
-      <button type="button" class="pim-btn" id="pim-memo" aria-label="Memo Pad">
+      <button type="button" class="pim-btn" id="pim-memo" aria-label="Memo Pad" data-i18n-aria-label="host.pim.memoPad">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><line x1="9" y1="12" x2="15.5" y2="12"/><line x1="9" y1="16" x2="15.5" y2="16"/></svg>
-        <span>Memo</span>
+        <span data-i18n="host.pim.memo">Memo</span>
       </button>
     </div>
     <div class="kb" id="kb"></div>
   </div>
   <div class="panel toggleable">
-    <h2>エミュレーター操作</h2>
+    <h2 data-i18n="host.panel.emulatorControls">エミュレーター操作</h2>
     <div class="controls">
-      <button id="btn-run" type="button">一時停止</button>
-      <button id="btn-step" type="button">ステップ実行</button>
+      <button id="btn-run" type="button" data-i18n="host.status.paused">一時停止</button>
+      <button id="btn-step" type="button" data-i18n="host.panel.step">ステップ実行</button>
       <!-- The speed control moved to the ⋯ menu (ToDo 102,
            2026-12-06): the mi-speed item there cycles it and its
            label shows the current speed. -->
@@ -347,13 +347,13 @@
   </div>
 
   <div class="panel toggleable">
-    <h2>PRCアプリ（ランチャー）</h2>
+    <h2 data-i18n="host.panel.prcApp">PRCアプリ（ランチャー）</h2>
     <pre id="app-status">—</pre>
-    <h2 style="margin-top:14px;">エラーログ</h2>
+    <h2 style="margin-top:14px;" data-i18n="host.panel.errorLog">エラーログ</h2>
     <div class="controls">
-      <button id="btn-clear-errlog" type="button">エラーログを消去</button>
+      <button id="btn-clear-errlog" type="button" data-i18n="host.panel.clearErrorLog">エラーログを消去</button>
     </div>
-    <pre id="err-log">エラーは記録されていません</pre>
+    <pre id="err-log" data-i18n="host.errorLog.empty">エラーは記録されていません</pre>
   </div>
 
   <!-- The §4-72 backup slot UI used to be a .toggleable panel here;
@@ -371,14 +371,14 @@
        that opened this panel directly were removed in ToDo 94;
        the panel remains as mi-export's fallback route.) -->
   <div class="panel" id="export-panel" style="display:none">
-    <h2>ストレージExport（手動コピー用）</h2>
-    <p class="note">Export内容をパートに分けて表示しています。各パートを順番にコピーして送ってください。先頭の「//」の行も一緒にコピーしてください（パート番号とファイル名の情報で、再組み立て時に取り除きます）。</p>
+    <h2 data-i18n="host.export.panelTitle">ストレージExport（手動コピー用）</h2>
+    <p class="note" data-i18n="host.export.panelNote">Export内容をパートに分けて表示しています。各パートを順番にコピーして送ってください。先頭の「//」の行も一緒にコピーしてください（パート番号とファイル名の情報で、再組み立て時に取り除きます）。</p>
     <div class="controls">
-      <button id="export-prev" type="button">← 前のパート</button>
+      <button id="export-prev" type="button" data-i18n="host.export.prevPart">← 前のパート</button>
       <span id="export-part-label"></span>
-      <button id="export-next" type="button">次のパート →</button>
-      <button id="export-copy" type="button">このパートをコピー</button>
-      <button id="export-close" type="button">閉じる</button>
+      <button id="export-next" type="button" data-i18n="host.export.nextPart">次のパート →</button>
+      <button id="export-copy" type="button" data-i18n="host.export.copyPart">このパートをコピー</button>
+      <button id="export-close" type="button" data-i18n="host.remoteApps.close">閉じる</button>
     </div>
     <textarea id="export-text" readonly rows="12" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:11px;"></textarea>
     <p id="export-copy-msg" class="note"></p>
@@ -391,13 +391,13 @@
        screen, exactly as before. -->
   <div class="modal-overlay" id="dev-dialog" style="display:none">
     <div class="modal-box">
-      <h2>開発メニュー</h2>
+      <h2 data-i18n="host.menu.devMenu">開発メニュー</h2>
       <div class="dev-list">
-        <button type="button" id="mi-wipe">ハードリセット</button>
-        <button type="button" id="mi-panel">詳細情報表示</button>
+        <button type="button" id="mi-wipe" data-i18n="host.dev.hardReset">ハードリセット</button>
+        <button type="button" id="mi-panel" data-i18n="host.dev.detailInfo">詳細情報表示</button>
       </div>
       <div class="controls">
-        <button type="button" id="dev-close">閉じる</button>
+        <button type="button" id="dev-close" data-i18n="host.remoteApps.close">閉じる</button>
       </div>
     </div>
   </div>
@@ -405,18 +405,18 @@
        the §4-72 slot UI as this dialog instead of a page panel. -->
   <div class="modal-overlay" id="backup-dialog" style="display:none">
     <div class="modal-box">
-      <h2>バックアップ／リストア</h2>
+      <h2 data-i18n="host.dev.backupRestore">バックアップ／リストア</h2>
       <div id="backup-slots"></div>
       <p id="backup-msg" class="note"></p>
       <!-- ToDo 470 (user instruction 2026-12-20 16:13 JST):
            Export/Import live on the backup screen, side by side,
            not in the developer menu. -->
       <div class="controls">
-        <button type="button" id="mi-export">ストレージをExport（PCのみ）</button>
-        <button type="button" id="mi-import">ストレージをImport</button>
+        <button type="button" id="mi-export" data-i18n="host.dev.exportStorage">ストレージをExport（PCのみ）</button>
+        <button type="button" id="mi-import" data-i18n="host.dev.importStorage">ストレージをImport</button>
       </div>
       <div class="controls">
-        <button type="button" id="backup-close">閉じる</button>
+        <button type="button" id="backup-close" data-i18n="host.remoteApps.close">閉じる</button>
       </div>
     </div>
   </div>
@@ -429,8 +429,8 @@
     <div class="modal-box">
       <p class="confirm-text" id="confirm-msg"></p>
       <div class="controls">
-        <button type="button" id="confirm-ok">実行する</button>
-        <button type="button" id="confirm-cancel">キャンセル</button>
+        <button type="button" id="confirm-ok" data-i18n="host.confirm.run">実行する</button>
+        <button type="button" id="confirm-cancel" data-i18n="host.confirm.cancel">キャンセル</button>
       </div>
     </div>
   </div>
@@ -441,13 +441,36 @@
        the log (the badge count follows); Cancel just closes. -->
   <div class="modal-overlay" id="errlog-dialog" style="display:none">
     <div class="modal-box">
-      <h2>エラーログ</h2>
-      <pre id="errlog-text">エラーは記録されていません</pre>
+      <h2 data-i18n="host.panel.errorLog">エラーログ</h2>
+      <pre id="errlog-text" data-i18n="host.errorLog.empty">エラーは記録されていません</pre>
       <p id="errlog-msg" class="note"></p>
       <div class="controls">
-        <button type="button" id="errlog-copy">Copy</button>
-        <button type="button" id="errlog-clear">Clear</button>
-        <button type="button" id="errlog-cancel">Cancel</button>
+        <button type="button" id="errlog-copy" data-i18n="host.dialog.copy">Copy</button>
+        <button type="button" id="errlog-clear" data-i18n="host.dialog.clear">Clear</button>
+        <button type="button" id="errlog-cancel" data-i18n="host.dialog.cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <!-- First-launch language selection (ToDo 599-6, spec decision
+       2026-12-26): shown only when no language setting is saved
+       yet. Each language is listed under its own name
+       (English / Japanese / Deutsch); picking one downloads that
+       language's pack when it is not embedded (en/ja are) and
+       then proceeds to the initial-app dialog for that
+       language's set. A failed download keeps this dialog open
+       for a retry; picking another language always remains
+       possible, so the OS never becomes unbootable here. The
+       same dialog is reused when a Prefs language change cannot
+       fetch its pack (retry / keep current language). -->
+  <div class="modal-overlay" id="lang-select-dialog" style="display:none">
+    <div class="modal-box">
+      <h2 id="lang-select-title" data-i18n="host.langSelect.title">Language</h2>
+      <p class="note" id="lang-select-note" data-i18n="host.langSelect.note">Choose your language. Initial apps for the selected language will be downloaded.</p>
+      <div id="lang-select-list" class="dev-list"></div>
+      <p id="lang-select-msg" class="note"></p>
+      <div class="controls">
+        <button type="button" id="lang-select-retry" data-i18n="host.langSelect.retry" style="display:none">Retry</button>
+        <button type="button" id="lang-select-close" data-i18n="host.remoteApps.close" style="display:none">閉じる</button>
       </div>
     </div>
   </div>
@@ -461,29 +484,29 @@
        item reopens this dialog with the whole initial set. -->
   <div class="modal-overlay" id="remote-apps-dialog" style="display:none">
     <div class="modal-box">
-      <h2 id="remote-apps-title">アプリのダウンロード</h2>
-      <p class="note" id="remote-apps-note">次のアプリはParm OSに同梱されていません。ダウンロードするものを選んでください。選択しなかったものは今後表示されません。</p>
+      <h2 id="remote-apps-title" data-i18n="host.remoteApps.downloadTitle">アプリのダウンロード</h2>
+      <p class="note" id="remote-apps-note" data-i18n="host.remoteApps.downloadNote">次のアプリはParm OSに同梱されていません。ダウンロードするものを選んでください。選択しなかったものは今後表示されません。</p>
       <div id="remote-apps-list"></div>
       <p id="remote-apps-msg" class="note"></p>
       <div class="controls">
-        <button type="button" id="remote-apps-download">ダウンロード</button>
-        <button type="button" id="remote-apps-later">あとで</button>
-        <button type="button" id="remote-apps-decline">ダウンロードしない</button>
+        <button type="button" id="remote-apps-download" data-i18n="host.remoteApps.download">ダウンロード</button>
+        <button type="button" id="remote-apps-later" data-i18n="host.remoteApps.later">あとで</button>
+        <button type="button" id="remote-apps-decline" data-i18n="host.remoteApps.dontDownload">ダウンロードしない</button>
       </div>
     </div>
   </div>
   <!-- The .prc file picker lives outside every panel: installing a .prc
        is done only from the ⋯ menu's インストール item, which
        clicks this hidden input. -->
-  <input type="file" id="import-file" accept=".json,.zip,application/json,application/zip" aria-label="Importファイル" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
-  <input type="file" id="prc-file" aria-label=".prcファイル" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
+  <input type="file" id="import-file" accept=".json,.zip,application/json,application/zip" aria-label="Importファイル" data-i18n-aria-label="host.import.fileLabel" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
+  <input type="file" id="prc-file" aria-label=".prcファイル" data-i18n-aria-label="host.install.prcFileLabel" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
   </div><!-- /#page-scroll -->
   <!-- Phone-IME bridge (ToDo 8 phase 3): focused by the page while
        a Palm text field is being edited, so the phone's software
        keyboard can type into Parm (Japanese included). The script
        keeps a one-character sentinel in it and forwards only
        committed text; see the ime section of the script. -->
-  <input type="text" id="ime-input" aria-label="テキスト入力" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+  <input type="text" id="ime-input" aria-label="テキスト入力" data-i18n-aria-label="host.ime.textInput" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
 
 
 
@@ -497,6 +520,13 @@
 var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
 </script>
 <script>
+/*__I18N_PACKS__*/
+</script>
+<script>
+var PARM_OS_INTERNAL = __PARM_INTERNAL__;
+/*__I18N_LANGPACK__*/
+</script>
+<script>
 /*__PARMOS__*/
 </script>
 <script>
@@ -508,6 +538,130 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // boots the embedded Launcher directly. firmware/firmware.asm
   // remains only as a CPU/assembler test fixture.
   var cpu = new CPU68K();
+
+  // ---- Host-side i18n (ToDo 599-3, layer C) ----
+  // Display strings come from the embedded language packs
+  // (parmT, i18n/packs.js) by stable ID; the static HTML keeps
+  // the current Japanese text and carries data-i18n /
+  // data-i18n-aria-label / data-i18n-title attributes that
+  // applyHostI18n() refills in the current language. The
+  // language itself is the Parm OS setting (prefLanguage):
+  // parmos.js owns it, and the host page only follows --
+  // syncHostLang() watches palm.getLangType() (lEnglish 0,
+  // lJapanese 6; anything else falls back to English until a
+  // pack for it exists) from startApp (once, after the saved
+  // sysPrefs are restored into the new instance) and from the
+  // 700 ms autosave interval. Dynamic labels (screen color,
+  // speed, detail-info state, pause/resume, the error log, the
+  // backup slot rows, the export part label, the initial-app
+  // dialog) are redrawn after the static refill, so their
+  // data-i18n initial text never wins over the live state.
+  // Every redraw is guarded: applyHostI18n can run before the
+  // later wiring below has assigned its element variables.
+  var hostLangType = null; // last getLangType() applied to the host UI
+  function refreshRunLabel() {
+    if (typeof btnRun !== 'undefined' && btnRun)
+      btnRun.textContent = parmT(running ? 'host.status.paused' : 'host.status.resume');
+  }
+  // Live messages (ToDo 599-7): a dynamic host message that is
+  // currently on screen (confirm dialog, download failure,
+  // copy result, ...) is registered with the render function
+  // that produced it, so applyHostI18n can redraw it in the new
+  // language instead of leaving the old language's text up.
+  // setLiveMsg(el, renderFn) shows it; setLiveMsg(el, null)
+  // clears the element and its registration. One registration
+  // per element; a new message replaces the old.
+  var liveMsgs = [];
+  function setLiveMsg(el, render) {
+    if (!el) return;
+    liveMsgs = liveMsgs.filter(function (m) { return m.el !== el; });
+    if (render) {
+      liveMsgs.push({ el: el, render: render });
+      el.textContent = render();
+    } else {
+      el.textContent = '';
+    }
+  }
+  function hasLiveMsg(el) {
+    return liveMsgs.some(function (m) { return m.el === el; });
+  }
+  function refreshLiveMsgs() {
+    liveMsgs.forEach(function (m) { m.el.textContent = m.render(); });
+  }
+  function applyHostI18n() {
+    try { document.documentElement.lang = parmI18nGetLang(); } catch (e) {}
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++)
+      els[i].textContent = parmT(els[i].getAttribute('data-i18n'));
+    els = document.querySelectorAll('[data-i18n-aria-label]');
+    for (var j = 0; j < els.length; j++)
+      els[j].setAttribute('aria-label', parmT(els[j].getAttribute('data-i18n-aria-label')));
+    els = document.querySelectorAll('[data-i18n-title]');
+    for (var k = 0; k < els.length; k++)
+      els[k].setAttribute('title', parmT(els[k].getAttribute('data-i18n-title')));
+    refreshDepthLabel();
+    if (typeof refreshSpeedLabel === 'function') refreshSpeedLabel();
+    if (typeof miPanel !== 'undefined' && miPanel) setPanels(panelsOn);
+    refreshRunLabel();
+    if (typeof errLogEl !== 'undefined' && errLogEl) refreshErrLog();
+    if (typeof errlogTextEl !== 'undefined' && errlogTextEl) refreshErrDialog();
+    if (typeof backupCache !== 'undefined' && backupCache) renderBackupSlots();
+    if (typeof exportParts !== 'undefined' && exportParts) {
+      var partLabel = document.getElementById('export-part-label');
+      if (partLabel) partLabel.textContent =
+        parmT('host.export.partLabel', { n: exportPartAt + 1 }) +
+        ' / ' + exportParts.length;
+    }
+    refreshRemoteAppsLabels();
+    // Open dynamic messages and the status panel follow too
+    // (ToDo 599-7); refreshAppStatus is defined later in the
+    // page, hence the typeof guard like the redraws above.
+    refreshLiveMsgs();
+    // The on-screen keyboard layout comes from the current
+    // language's pack (ToDo 599-9); rebuild it on every apply
+    // so a pack that arrived after the language switch (or a
+    // switch back to an embedded pack) takes effect at once.
+    // buildKb/kbEl are declared further down; the guard covers
+    // an apply before the keyboard wiring has run.
+    if (typeof buildKb === 'function' &&
+        typeof kbEl !== 'undefined' && kbEl) buildKb();
+    if (typeof refreshAppStatus === 'function' &&
+        typeof appStatusEl !== 'undefined' && appStatusEl &&
+        typeof errLogEl !== 'undefined' && errLogEl &&
+        !hasLiveMsg(appStatusEl))
+      refreshAppStatus();
+  }
+  function syncHostLang() {
+    if (!palm || typeof palm.getLangType !== 'function') return;
+    var lt = palm.getLangType();
+    // ToDo 599-25: the code comes from the one language list
+    // (LANG_CHOICES below), not a hard-coded mapping here.
+    var choice = (typeof langChoiceByType === 'function')
+      ? langChoiceByType(lt) : null;
+    var code = choice ? choice.code : 'en';
+    // Re-apply not only on a language change but also when the
+    // pack language drifted from prefLanguage (an app switch
+    // used to reset it to the factory Japanese; ToDo 599-9).
+    // A drift repair is not a language change: it must not
+    // fetch packs or offer initial apps again.
+    var want = PARM_I18N_PACKS.packs[code] ? code : 'en';
+    if (lt === hostLangType && parmI18nGetLang() === want) return;
+    var prev = hostLangType;
+    hostLangType = lt;
+    parmI18nSetLang(code);
+    applyHostI18n();
+    // ToDo 599-6: a language change made in Prefs (not the first
+    // sync, and not the selection screen's own apply, which sets
+    // suppressLangChange) fetches the new language's pack and
+    // offers its initial-app set for re-download. The display
+    // language itself has already switched above (immediate);
+    // the initial apps follow once downloaded. PIM data
+    // databases are never touched by this path.
+    if (prev !== null && prev !== lt && !suppressLangChange &&
+        typeof onHostLanguageChanged === 'function')
+      onHostLanguageChanged(lt, prev);
+  }
+  var suppressLangChange = false;
 
   // ---- PRC app mode ----
   var EMBEDDED_APPS_GZ_B64 = "__EMBEDDED_APPS_GZ_B64__";
@@ -579,7 +733,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // page still boots everywhere the uncompressed build did.
   function inflateGzip(bytes) {
     if (bytes.length < 18 || bytes[0] !== 0x1F || bytes[1] !== 0x8B || bytes[2] !== 8) {
-      throw new Error('gzipヘッダが不正です');
+      throw new Error(parmT('host.error.gzipHeader'));
     }
     var pos = 10;
     var flg = bytes[3];
@@ -617,7 +771,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         var sym = h.table[len + ':' + code];
         if (sym !== undefined) return sym;
       }
-      throw new Error('deflateデータが不正です');
+      throw new Error(parmT('host.error.deflateData'));
     }
     var LEN_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
     var LEN_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
@@ -665,7 +819,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         litH = huffman(lens.slice(0, hlit));
         distH = huffman(lens.slice(hlit));
       } else {
-        throw new Error('deflateブロック種別が不正です');
+        throw new Error(parmT('host.error.deflateBlockType'));
       }
       for (;;) {
         var lit = decode(litH);
@@ -676,7 +830,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         var di = decode(distH);
         var dist = DIST_BASE[di] + bits(DIST_EXTRA[di]);
         var from = out.length - dist;
-        if (from < 0) throw new Error('deflate参照が不正です');
+        if (from < 0) throw new Error(parmT('host.error.deflateReference'));
         for (var m = 0; m < length; m++) out.push(out[from + m]);
       }
     }
@@ -696,10 +850,22 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   }
   function splitPayload(bytes) {
     var nl = bytes.indexOf(10);
-    if (nl < 0) throw new Error('起動データの形式が不正です');
-    var metaText = '';
-    for (var i = 0; i < nl; i += 0x8000) {
-      metaText += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(nl, i + 0x8000)));
+    if (nl < 0) throw new Error(parmT('host.error.bootDataFormat'));
+    // The meta JSON is UTF-8 (build.js gzPayload). It used to be
+    // ASCII-only, so a byte-per-char decode worked; the embed-all
+    // payload (ToDo 599-15) carries the ja/de language packs in
+    // the meta, and byte-per-char garbled every Japanese host
+    // string (user report 2026-12-27, ToDo 599-17). Decode UTF-8.
+    var metaBytes = bytes.subarray(0, nl);
+    var metaText;
+    if (typeof TextDecoder === 'function') {
+      metaText = new TextDecoder('utf-8').decode(metaBytes);
+    } else {
+      var bin = '';
+      for (var i = 0; i < nl; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, metaBytes.subarray(i, Math.min(nl, i + 0x8000)));
+      }
+      metaText = decodeURIComponent(escape(bin));
     }
     return { meta: JSON.parse(metaText), body: bytes.subarray(nl + 1) };
   }
@@ -736,19 +902,86 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
           embeddedBytes[app[0] + '.' + (app[2] || 'prc')] = bytes;
           if (app[2] !== 'pdb') registerAppBytes(bytes);
         });
+        // ToDo 599-15 embed-all test builds (PARM_EMBED_ALL=1,
+        // user decision 2026-12-26: embed everything while
+        // testing, download in the production release): the
+        // payload then also carries the initial-app bytes and
+        // each locale set (manifest + pack + files) from
+        // i18n/out/<locale>/, so no download is needed. The
+        // production build has no embedAll meta and keeps the
+        // download path unchanged.
+        embeddedInitialBytes = {};
+        embeddedLocales = {};
+        var embedMeta = appsPayload.meta.embedAll || null;
+        // ToDo 599-35 per-language distribution builds: the
+        // payload carries one locale set and marks it fixed;
+        // that set (plus the language-neutral initial apps)
+        // is preinstalled below and the first launch boots in
+        // that language with no selection screen and no
+        // download dialog, so the single saved HTML file just
+        // opens ready to use.
+        fixedLocale = (embedMeta && embedMeta.fixedLocale) || null;
+        if (embedMeta) {
+          (embedMeta.remoteBytes || []).forEach(function (r) {
+            embeddedInitialBytes[r[0]] =
+              appsPayload.body.slice(off, off + r[1]);
+            off += r[1];
+          });
+          (embedMeta.locales || []).forEach(function (loc) {
+            var files = {};
+            (loc.files || []).forEach(function (f) {
+              files[f[0]] = appsPayload.body.slice(off, off + f[1]);
+              off += f[1];
+            });
+            embeddedLocales[loc.locale] =
+              { manifest: loc.manifest, pack: loc.pack, files: files };
+            if (typeof parmRegisterLangPack === 'function')
+              parmRegisterLangPack(loc.pack);
+          });
+          window.parmEmbeddedLocales = embeddedLocales;
+          if (fixedLocale) preinstallFixedLocale();
+          hostLangType = null;
+          syncHostLang();
+        }
         remoteAppsCatalog = (appsPayload.meta.remote || []).map(function (r) {
           return { file: r[0], displayName: r[1], size: r[2],
-                   type: r[3], creator: r[4] };
+                   type: r[3], creator: r[4],
+                   embeddedBytes: embeddedInitialBytes[r[0]] || null };
         });
+        // ToDo 599-6: the language-neutral (en/ja) set, restored
+        // when the language changes back from a downloaded set.
+        baseRemoteAppsCatalog = remoteAppsCatalog.slice();
+        // ToDo 599-35: point the initial-app catalog at the
+        // fixed locale's set (embedded, so this resolves with
+        // no download) before anything can offer it.
+        var fixedChoice = fixedLocale
+          ? langChoiceByLocale(fixedLocale) : null;
+        if (fixedChoice) ensureLanguageSet(fixedChoice);
         rebuildInstalledList();
         if (launcherBytes) startApp(launcherBytes); else refreshAppStatus();
+        // ToDo 599-35: a fixed-locale build's first launch is
+        // already decided -- apply that language (with its
+        // time zone, like the selection screen does) and
+        // relaunch the Launcher in it, all within this boot
+        // tick, so no selection screen or download dialog
+        // ever appears. An existing user's saved language is
+        // left alone; only the preinstalled set is fixed.
+        if (fixedChoice && palm &&
+            (isFirstLaunch() || !loadSysPrefs())) {
+          applyLanguageChoice(fixedChoice, true);
+          if (launcherBytes)
+            startApp(launcherBytes, { skipFlush: true });
+        }
         maybePromptRemoteApps();
         updateErrBadge(); refreshErrLog();
         if (bootEl) bootEl.style.display = 'none';
     }
     function fail(e) {
-      var msg = 'Parm OS の起動に失敗しました: ' + (e && e.message ? e.message : e);
-      if (bootEl) bootEl.textContent = msg;
+      var detail = (e && e.message ? e.message : e);
+      var msg = parmT('host.boot.failed', { detail: detail });
+      setLiveMsg(bootEl, function () {
+        return parmT('host.boot.failed', { detail: detail });
+      });
       if (typeof console !== 'undefined' && console.error) console.error(msg);
     }
     if (hasDecompressionStream()) {
@@ -768,6 +1001,56 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // can enumerate them and request a switch; the frame loop below
   // performs the switch (or returns to the Launcher on HOME).
   var embeddedBytes = {};    // 'label.prc'/'label.pdb' -> Uint8Array (payload order)
+  // ToDo 599-15 embed-all test builds: initial-app bytes by
+  // file name, and locale sets by locale (manifest/pack/files).
+  // Both stay empty in the production (download) build.
+  var embeddedInitialBytes = {};
+  var embeddedLocales = {};
+  // ToDo 599-35 per-language distribution builds: the one
+  // locale this page is fixed to, or null in every other
+  // build. Set from the payload meta during boot unpack.
+  var fixedLocale = null;
+  // Preinstall the fixed locale's set: its files join the
+  // embedded (built-in) apps, replacing the bundled
+  // Launcher/Preferences with that language's copies, and
+  // the language-neutral initial apps (Snakey, Amida de Go,
+  // J-DOC) join them, so the Launcher grid is complete on
+  // first boot with nothing to download. Built-in apps are
+  // part of the page: they need no storage and cannot be
+  // deleted from inside the device, exactly like the
+  // bundled set in every other build. A user-installed copy
+  // of the same app still shadows the preinstalled one
+  // (rebuildInstalledList), so existing data wins.
+  function preinstallFixedLocale() {
+    var loc = embeddedLocales[fixedLocale];
+    if (!loc) return;
+    var put = function (file, bytes) {
+      embeddedBytes[file] = bytes;
+      registerAppBytes(bytes);
+    };
+    Object.keys(loc.files).forEach(function (f) {
+      put(f, loc.files[f]);
+    });
+    Object.keys(embeddedInitialBytes).forEach(function (f) {
+      if (!embeddedBytes[f]) put(f, embeddedInitialBytes[f]);
+    });
+    // Launcher grid order: the historical registration order
+    // (tools/bundle-apps.js LEGACY_ORDER, download names for
+    // the PIM apps), then anything else in payload order.
+    var order = ['Launcher.prc', 'Date2.prc', 'Memo2.prc',
+      'ToDo2.prc', 'Address2.prc', 'Snakey.prc',
+      'Preferences.prc', 'AmidaDeGoColor.prc',
+      'JDocReaderJ.prc', 'DALauncher.prc', 'AcWordCount.prc',
+      'System.prc'];
+    var reordered = {};
+    order.forEach(function (k) {
+      if (embeddedBytes[k]) reordered[k] = embeddedBytes[k];
+    });
+    Object.keys(embeddedBytes).forEach(function (k) {
+      if (!reordered[k]) reordered[k] = embeddedBytes[k];
+    });
+    embeddedBytes = reordered;
+  }
   // ToDo 386: one canonical launch registry, keyed by numeric
   // FourCCs exactly as palm.launchRequest carries them. Each
   // (type, creator) key holds a STACK of registrations: several
@@ -862,13 +1145,14 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var LS_DBS_KEY = 'parmos.dbs.v1';
   var LS_APPS_KEY = 'parmos.apps.v1'; // legacy; migrated to IndexedDB
   var IDB_NAME = 'parmos-backups';    // shared with the backup slots
-  var storageError = '';     // last save failure; shown in the PRC panel
+  var storageError = null;   // last save failure {id, params}; shown in the PRC panel, rendered in the current language (ToDo 599-7)
   var storageFatalLogged = false; // ToDo 79: one Fatal entry per storage-exhaustion episode
   function noteStorageError(e) {
     var quota = !!(e && (e.name === 'QuotaExceededError' || e.code === 22 || e.name === 'NS_ERROR_DOM_QUOTA_REACHED'));
     storageError = quota ?
-      'ブラウザの保存容量がいっぱいで保存できませんでした' :
-      '保存に失敗しました: ' + (e && e.message ? e.message : e);
+      { id: 'host.storage.quotaFull', params: {} } :
+      { id: 'host.storage.saveFailed',
+        params: { detail: (e && e.message ? e.message : e) } };
     // ToDo 79 (user order 2026-12-04): storage exhaustion is
     // recorded as a Fatal error in the unified error log. The
     // database store lives in the emulator as JS objects and only
@@ -880,29 +1164,31 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     // PalmOS._noteHeapFull under the same kind.
     if (quota && !storageFatalLogged) {
       storageFatalLogged = true;
-      if (palm) palm.logError('fatal', 'Storageを使い切りました（ブラウザの保存容量不足で保存できませんでした）');
+      if (palm) palm.logError('fatal', { id: 'host.errorLog.storageFull', params: {} });
     }
     refreshAppStatus();
   }
   function clearStorageError() {
-    if (storageError) { storageError = ''; storageFatalLogged = false; refreshAppStatus(); }
+    if (storageError) { storageError = null; storageFatalLogged = false; refreshAppStatus(); }
   }
-  // Shared IndexedDB opener (backup slots + user apps). Version 2
-  // added the 'apps' store; the upgrade creates whichever store is
-  // missing, so a v1 database (slots only) gains 'apps' in place.
+  // Shared IndexedDB opener (backup slots + user apps + language
+  // packs). Version 2 added the 'apps' store, version 3 the
+  // 'langpacks' store (ToDo 599-5); the upgrade creates whichever
+  // store is missing, so older databases gain them in place.
   function idbOpen() {
     return new Promise(function (resolve, reject) {
-      if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('IndexedDB が使えません')); return; }
+      if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error(parmT('host.storage.indexedDbUnavailable'))); return; }
       var req;
-      try { req = indexedDB.open(IDB_NAME, 2); } catch (e) { reject(e); return; }
+      try { req = indexedDB.open(IDB_NAME, 3); } catch (e) { reject(e); return; }
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db || !db.objectStoreNames) return;
         if (!db.objectStoreNames.contains('slots')) db.createObjectStore('slots', { keyPath: 'slot' });
         if (!db.objectStoreNames.contains('apps')) db.createObjectStore('apps', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('langpacks')) db.createObjectStore('langpacks', { keyPath: 'id' });
       };
       req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error || new Error('IndexedDB を開けませんでした')); };
+      req.onerror = function () { reject(req.error || new Error(parmT('host.storage.indexedDbOpenFailed'))); };
     });
   }
   function idbRequest(store, mode, makeReq) {
@@ -912,7 +1198,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         try { req = makeReq(db.transaction(store, mode).objectStore(store)); }
         catch (e) { reject(e); return; }
         req.onsuccess = function () { resolve(req.result); };
-        req.onerror = function () { reject(req.error || new Error('IndexedDB の操作に失敗しました')); };
+        req.onerror = function () { reject(req.error || new Error(parmT('host.storage.indexedDbOpFailed'))); };
       });
     });
   }
@@ -925,6 +1211,48 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     return idbRequest('apps', 'readwrite', function (s) { return s.put(rec); });
   }
   function appsIdbDelete() { return idbRequest('apps', 'readwrite', function (s) { return s.delete('userApps'); }); }
+  // ---- language packs (ToDo 599-5) ----
+  // Downloaded packs (all languages except embedded en/ja) are
+  // cached in the 'langpacks' IndexedDB store, one record per
+  // locale, and registered at boot without the network so a
+  // previously downloaded language keeps working offline. The
+  // selection UI that calls ensurePack is 599-6; until then the
+  // store is exposed as window.parmLangPacks and only the boot
+  // cache load runs. A cache failure is never fatal: the
+  // embedded en/ja packs always remain.
+  var langPackStore = (typeof parmCreateLangPackStore === 'function')
+    ? parmCreateLangPackStore({
+        fetchFn: function (url) { return fetch(url); },
+        internal: (typeof PARM_OS_INTERNAL !== 'undefined') ? PARM_OS_INTERNAL : null,
+        storage: {
+          get: function (locale) {
+            return idbRequest('langpacks', 'readonly', function (s) { return s.get(locale); })
+              .then(function (rec) { return rec || null; }, function () { return null; });
+          },
+          put: function (rec) {
+            return idbRequest('langpacks', 'readwrite', function (s) { return s.put(rec); });
+          },
+          list: function () {
+            return idbRequest('langpacks', 'readonly', function (s) { return s.getAll(); })
+              .then(function (recs) { return recs || []; }, function () { return []; });
+          }
+        }
+      })
+    : null;
+  if (langPackStore) {
+    window.parmLangPacks = langPackStore;
+    langPackStore.loadCached().then(function (r) {
+      // A cached pack for the current language may have arrived
+      // after the first host sync (which fell back to English):
+      // re-apply so the host UI follows it.
+      if (r && r.loaded && r.loaded.length) { hostLangType = null; syncHostLang(); }
+      // ToDo 599-25: report the available languages to the OS
+      // (embedded + cached + server index) for Prefs and the
+      // first-launch selection.
+      if (typeof refreshAvailableLanguages === 'function')
+        refreshAvailableLanguages();
+    });
+  }
   // Validate one stored entry the same way regardless of source:
   // parseDbImage, not parsePrc -- parsePrc reads every file as a
   // resource database and "succeeds" on a non-database file (a
@@ -1167,13 +1495,442 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var remoteAppsCatalog = [];
   var remoteAppsPrompted = false;
   var remoteAppsDialogOpen = false;
+  var remoteAppsDialogBusy = false; // download in progress
+  var remoteAppsDialogReinstall = false; // dialog mode, for label redraws
+  var remoteAppsDialogRetry = false;     // download button reads 再試行
+  // ToDo 599-30: set when the reinstall dialog was opened by a
+  // language change; a fully successful download then moves
+  // to the Launcher screen (the new language's Launcher is
+  // among the installed apps). Closing the dialog without
+  // downloading, or selecting nothing, clears it; a failed
+  // download keeps it so the retry's success still moves.
+  var languageChangeDownloadPending = false;
+  // The dialog's title/note/buttons depend on the mode
+  // (download vs reinstall vs retry), so they are redrawn from
+  // the mode -- by showRemoteAppsDialog and by applyHostI18n on
+  // a language change -- instead of only by data-i18n.
+  function refreshRemoteAppsLabels() {
+    var title = document.getElementById('remote-apps-title');
+    var note = document.getElementById('remote-apps-note');
+    var btnDl = document.getElementById('remote-apps-download');
+    var btnLater = document.getElementById('remote-apps-later');
+    if (title) title.textContent = parmT(remoteAppsDialogReinstall
+      ? 'host.remoteApps.reinstallTitle' : 'host.remoteApps.downloadTitle');
+    if (note) note.textContent = parmT(remoteAppsDialogReinstall
+      ? 'host.remoteApps.reinstallNote' : 'host.remoteApps.downloadNote');
+    if (btnDl) btnDl.textContent = parmT(remoteAppsDialogRetry
+      ? 'host.remoteApps.retry'
+      : remoteAppsDialogReinstall
+        ? 'host.remoteApps.reinstall' : 'host.remoteApps.download');
+    if (btnLater) btnLater.textContent = parmT(remoteAppsDialogReinstall
+      ? 'host.remoteApps.close' : 'host.remoteApps.later');
+  }
   var remoteAppsReinstallQueued = false;
   function fetchRemoteApp(app) {
-    return fetch(REMOTE_APPS_BASE + app.file).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.arrayBuffer();
+    // app.url is set for language-specific initial-app sets
+    // (ToDo 599-5 manifest entries); the file name in it is
+    // case-exact. app.sha256, when present, is verified before
+    // the bytes reach the installer; a mismatch follows the
+    // existing failure path (reason shown, retry offered).
+    // Embed-all test builds carry the bytes in the payload;
+    // the hash check below still runs on them.
+    var got = app.embeddedBytes
+      ? Promise.resolve(app.embeddedBytes.slice().buffer)
+      : fetch(app.url || (REMOTE_APPS_BASE + app.file)).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.arrayBuffer();
+        });
+    return got.then(function (buf) {
+      if (!app.sha256) return buf;
+      return parmSha256Hex(new Uint8Array(buf)).then(function (hex) {
+        if (hex !== app.sha256) throw new Error(parmT('host.remoteApps.hashMismatch'));
+        return buf;
+      });
     });
   }
+  // Swap the initial-app catalog to one locale's manifest set
+  // (ToDo 599-5 foundation for the 599-6 selection UI): entries
+  // from the manifest replace catalog entries with the same
+  // type+creator; apps the manifest does not carry keep their
+  // current (language-neutral) entry.
+  function setInitialAppsLocale(manifest) {
+    if (!langPackStore || !manifest) return 0;
+    var entries = langPackStore.initialAppEntries(manifest);
+    var swapped = 0;
+    entries.forEach(function (entry) {
+      var loc = embeddedLocales[manifest.locale];
+      if (loc && loc.files[entry.file])
+        entry.embeddedBytes = loc.files[entry.file];
+      var ix = -1;
+      for (var i = 0; i < remoteAppsCatalog.length; i++) {
+        if (remoteAppsCatalog[i].type === entry.type &&
+            remoteAppsCatalog[i].creator === entry.creator) { ix = i; break; }
+      }
+      if (ix >= 0) { remoteAppsCatalog[ix] = entry; swapped++; }
+      else remoteAppsCatalog.push(entry);
+    });
+    return swapped;
+  }
+  window.parmSetInitialAppsLocale = setInitialAppsLocale;
+  var baseRemoteAppsCatalog = null;
+  function resetInitialAppsLocale() {
+    if (baseRemoteAppsCatalog)
+      remoteAppsCatalog = baseRemoteAppsCatalog.slice();
+  }
+
+  // ---- first-launch language selection + language change
+  // (ToDo 599-6) ----
+  // Spec decisions (2026-12-26): the first launch asks for the
+  // language, each listed in English (Japanese garbled on the user's phone, 2026-12-27); en/ja packs are
+  // embedded, other languages download their pack on selection
+  // (ensurePack, 599-5) and then fetch that language's
+  // initial-app set through the existing dialog (manifest file
+  // names are case-exact and hash-verified before install).
+  // Existing users (a saved language setting, or any saved
+  // data) never see the selection screen. A failed pack
+  // download keeps the dialog open for a retry and changes
+  // nothing; choosing another language always remains
+  // possible, so this screen cannot make the OS unbootable.
+  // Reflection timing: the display language (OS + host UI)
+  // switches immediately on selection / Prefs change; the
+  // initial apps are replaced once their download completes,
+  // and a fully successful download after a language change
+  // then moves to the Launcher screen (ToDo 599-30). PIM data databases
+  // are separate databases and are never touched.
+  var LANG_CHOICES = [
+    { code: 'en', locale: 'enUS', langType: 0, nativeName: 'English', embedded: true },
+    { code: 'ja', locale: 'jaJP', langType: 6, nativeName: 'Japanese', embedded: true },
+    { code: 'de', locale: 'deDE', langType: 2, nativeName: 'Deutsch', embedded: false },
+    { code: 'fr', locale: 'frFR', langType: 1, nativeName: 'Fran\u00e7ais', embedded: false },
+    { code: 'it', locale: 'itIT', langType: 3, nativeName: 'Italiano', embedded: false },
+    { code: 'es', locale: 'esES', langType: 4, nativeName: 'Espa\u00f1ol', embedded: false }
+  ];
+  function langChoiceByType(lt) {
+    for (var i = 0; i < LANG_CHOICES.length; i++)
+      if (LANG_CHOICES[i].langType === lt) return LANG_CHOICES[i];
+    return null;
+  }
+  function langChoiceByLocale(locale) {
+    for (var i = 0; i < LANG_CHOICES.length; i++)
+      if (LANG_CHOICES[i].locale === locale) return LANG_CHOICES[i];
+    return null;
+  }
+  // Available languages (ToDo 599-25): the union of embedded
+  // packs (en/ja, plus every locale in an embed-all build),
+  // cached packs, and the locales listed in the server index
+  // (languages.json). Reported to the OS, which owns the list
+  // Prefs displays ('Parm' feature 4); the first-launch screen
+  // offers the same set. Until the first refresh completes the
+  // set is the embedded locales only. If the index cannot be
+  // fetched, only embedded and cached locales are offered --
+  // spec, not a silent fallback: a language whose pack cannot
+  // be downloaded must not be selectable.
+  var availableLocales = null; // null = not refreshed yet
+  function embeddedLocaleCodes() {
+    // ToDo 599-35: a per-language distribution build offers
+    // only its own language (Prefs list included) and never
+    // consults the server index, so it stays fully offline;
+    // switching language means opening that language's file.
+    if (fixedLocale) return [fixedLocale];
+    var out = ['enUS', 'jaJP'];
+    Object.keys(embeddedLocales).forEach(function (loc) {
+      if (out.indexOf(loc) < 0) out.push(loc);
+    });
+    return out;
+  }
+  function reportAvailableLanguages() {
+    if (palm && typeof palm.setAvailableLanguages === 'function')
+      palm.setAvailableLanguages(availableLocales);
+  }
+  function refreshAvailableLanguages() {
+    var base = embeddedLocaleCodes();
+    if (fixedLocale || !langPackStore) {
+      availableLocales = base;
+      reportAvailableLanguages();
+      return Promise.resolve(availableLocales);
+    }
+    return Promise.all([
+      langPackStore.cachedLocales(),
+      langPackStore.fetchIndex()
+    ]).then(function (rs) {
+      var out = base.slice();
+      rs[0].forEach(function (loc) {
+        if (out.indexOf(loc) < 0) out.push(loc);
+      });
+      if (rs[1].ok) rs[1].languages.forEach(function (l) {
+        if (out.indexOf(l.locale) < 0) out.push(l.locale);
+      });
+      availableLocales = out;
+      reportAvailableLanguages();
+      return out;
+    });
+  }
+  function langChoiceAvailable(choice) {
+    if (!availableLocales) return choice.embedded ||
+      !!embeddedLocales[choice.locale];
+    return availableLocales.indexOf(choice.locale) >= 0;
+  }
+  function isFirstLaunch() {
+    try {
+      return !localStorage.getItem(LS_SYSPREFS_KEY) &&
+        !localStorage.getItem(LS_DBS_KEY) &&
+        !localStorage.getItem(LS_REMOTE_APPS_KEY);
+    } catch (e) { return false; }
+  }
+  // Make the pack + initial-app catalog match `choice`.
+  // Resolves { ok, errors? }; on failure nothing has changed.
+  var initialAppsLocaleApplied = null;
+  function ensureLanguageSet(choice) {
+    // ToDo 599-38 (user instruction 2026-12-28): a
+    // per-language distribution build never downloads, at
+    // boot or on a language change. Only its own bundled
+    // locale set may be applied; any other language is
+    // refused here without touching the network (switching
+    // language means opening that language's file).
+    if (fixedLocale && choice.locale !== fixedLocale)
+      return Promise.resolve({ ok: false,
+        errors: ['fixed-locale:' + fixedLocale] });
+    // Embed-all test builds: the locale set is in the payload,
+    // so selection needs no download (599-15).
+    var embedded = embeddedLocales[choice.locale];
+    if (embedded) {
+      if (typeof parmRegisterLangPack === 'function')
+        parmRegisterLangPack(embedded.pack);
+      if (embedded.manifest) setInitialAppsLocale(embedded.manifest);
+      initialAppsLocaleApplied = choice.locale;
+      return Promise.resolve({ ok: true, manifest: embedded.manifest });
+    }
+    if (!langPackStore)
+      return Promise.resolve({ ok: false, errors: [parmT('host.langSelect.noStore')] });
+    // English/Japanese packs are embedded, but their initial-app
+    // sets are downloads like every other language's (599-28):
+    // resetting to the base catalog here left the previous
+    // language's Launcher/Preferences/System installed, because
+    // the base set carries none of them (user report
+    // 2026-12-28, mojibake Launcher title after a change to
+    // English). Fetch the locale manifest set (enUS/jaJP) the
+    // same way as de/fr/it.
+    var degraded = function (errors) {
+      // The pack itself is embedded, so an unreachable server
+      // must not block selecting English/Japanese: proceed
+      // with the base catalog, and leave the locale unapplied
+      // so the reinstall dialog retries the manifest fetch.
+      // For English the bundled Launcher/Preferences are the
+      // English originals, so offer them from the payload;
+      // for Japanese there is no bundled copy to offer.
+      resetInitialAppsLocale();
+      if (choice.code === 'en') {
+        [['Launcher', 'Launcher', 'appl', 'NLCH'],
+         ['Preferences', 'Prefs', 'appl', 'pref']].forEach(function (e) {
+          var bytes = embeddedBytes[e[0] + '.prc'];
+          if (bytes) remoteAppsCatalog.push({
+            file: e[0] + '.prc', displayName: e[1],
+            size: bytes.length, type: e[2], creator: e[3],
+            embeddedBytes: bytes });
+        });
+      }
+      initialAppsLocaleApplied = null;
+      return { ok: true, degraded: true, errors: errors };
+    };
+    return langPackStore.ensurePack(choice.locale).then(function (r) {
+      if (!r.ok) return choice.embedded ? degraded(r.errors) : r;
+      // Now cached: keep it offered even if the index later
+      // becomes unreachable (ToDo 599-25).
+      if (availableLocales &&
+          availableLocales.indexOf(choice.locale) < 0) {
+        availableLocales.push(choice.locale);
+        reportAvailableLanguages();
+      }
+      if (r.manifest) setInitialAppsLocale(r.manifest);
+      initialAppsLocaleApplied = choice.locale;
+      return r;
+    }).catch(function (e) {
+      var errors = ['fetch-failed:' + (e && e.message || e)];
+      return choice.embedded
+        ? degraded(errors)
+        : { ok: false, errors: errors, retryable: true };
+    });
+  }
+  function applyLanguageChoice(choice, firstLaunch) {
+    if (palm && typeof palm.setLangType === 'function')
+      // ToDo 599-26: only the first-launch selection also sets
+      // the locale time zone automatically.
+      palm.setLangType(choice.langType,
+        { applyTimeZone: !!firstLaunch });
+    // Force the sysPrefs write even when the chosen language
+    // equals the factory image (Japanese): the saved image is
+    // what marks the selection as made.
+    lastSavedSysPrefs = '';
+    saveSysPrefs();
+    suppressLangChange = true;
+    hostLangType = null;
+    syncHostLang();
+    suppressLangChange = false;
+  }
+  var langSelectOpen = false;
+  function showLangSelect(mode, pendingChoice, prevLangType, detail) {
+    var dlg = document.getElementById('lang-select-dialog');
+    var list = document.getElementById('lang-select-list');
+    var msg = document.getElementById('lang-select-msg');
+    var note = document.getElementById('lang-select-note');
+    var btnRetry = document.getElementById('lang-select-retry');
+    var btnClose = document.getElementById('lang-select-close');
+    if (!dlg || !list) return;
+    langSelectOpen = true;
+    list.innerHTML = '';
+    setLiveMsg(msg, null);
+    var busy = false;
+    function close() { dlg.style.display = 'none'; langSelectOpen = false; }
+    function setBusy(b) {
+      busy = b;
+      for (var i = 0; i < list.children.length; i++)
+        list.children[i].disabled = b;
+      if (btnRetry) btnRetry.disabled = b;
+      if (btnClose) btnClose.disabled = b;
+    }
+    if (mode === 'change-failed') {
+      // A Prefs change whose pack could not be fetched: retry
+      // the fetch, or close to revert to the previous language.
+      setLiveMsg(note, function () {
+        return parmT('host.langSelect.changeFailed', { detail: detail || '' });
+      });
+      if (btnRetry) {
+        btnRetry.style.display = '';
+        btnRetry.onclick = function () {
+          if (busy) return;
+          setBusy(true);
+          setLiveMsg(msg, function () {
+            return parmT('host.langSelect.downloading');
+          });
+          ensureLanguageSet(pendingChoice).then(function (r) {
+            setBusy(false);
+            if (r.ok) {
+              applyLanguageChoice(pendingChoice);
+              close();
+              openInitialAppsReinstall(true);
+            } else if (msg) {
+              var errs1 = (r.errors || []).join(', ');
+              setLiveMsg(msg, function () {
+                return parmT('host.langSelect.changeFailed', { detail: errs1 });
+              });
+            }
+          });
+        };
+      }
+      if (btnClose) {
+        btnClose.style.display = '';
+        btnClose.onclick = function () {
+          if (busy) return;
+          var prev = langChoiceByType(prevLangType);
+          if (prev) {
+            ensureLanguageSet(prev).then(function () {
+              applyLanguageChoice(prev);
+              close();
+            });
+          } else close();
+        };
+      }
+      dlg.style.display = 'flex';
+      return;
+    }
+    // First launch: one button per available language
+    // (ToDo 599-25), native names. If availability has not been
+    // refreshed yet, fetch the server index first so network
+    // languages are offered; the embedded set shows meanwhile
+    // only if that refresh already finished.
+    if (!availableLocales) {
+      refreshAvailableLanguages().then(function () {
+        if (langSelectOpen) showLangSelect('first');
+      });
+    }
+    setLiveMsg(note, function () { return parmT('host.langSelect.note'); });
+    if (btnRetry) btnRetry.style.display = 'none';
+    if (btnClose) btnClose.style.display = 'none';
+    LANG_CHOICES.filter(langChoiceAvailable).forEach(function (choice) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = choice.nativeName;
+      btn.onclick = function () {
+        if (busy) return;
+        setBusy(true);
+        setLiveMsg(msg, choice.embedded ? null : function () {
+          return parmT('host.langSelect.downloading');
+        });
+        ensureLanguageSet(choice).then(function (r) {
+          setBusy(false);
+          if (r.ok) {
+            applyLanguageChoice(choice, true);
+            close();
+            maybePromptRemoteApps();
+          } else if (msg) {
+            // Stay on the selection screen: tap again to retry,
+            // or pick another language. Nothing was changed.
+            var errs2 = (r.errors || []).join(', ');
+            setLiveMsg(msg, function () {
+              return parmT('host.langSelect.failed', { detail: errs2 });
+            });
+          }
+        });
+      };
+      list.appendChild(btn);
+    });
+    dlg.style.display = 'flex';
+  }
+  // Prefs language change (from syncHostLang): fetch the pack,
+  // then offer that language's initial apps for re-download.
+  function onHostLanguageChanged(lt, prev) {
+    var choice = langChoiceByType(lt);
+    if (!choice) return;
+    // ToDo 599-38: in a per-language distribution build a
+    // change to another language cannot be served from the
+    // bundle, and downloading is not allowed, so revert to
+    // the bundled language instead of fetching anything.
+    // (Prefs only offers the bundled language, so this is a
+    // guard for changes arriving by any other path.)
+    if (fixedLocale && choice.locale !== fixedLocale) {
+      var fixed = langChoiceByLocale(fixedLocale);
+      if (fixed) applyLanguageChoice(fixed);
+      return;
+    }
+    ensureLanguageSet(choice).then(function (r) {
+      if (r.ok) {
+        // The pack may have just been downloaded and registered
+        // (ToDo 599-7): syncHostLang already switched the
+        // display language before the fetch, so strings fell
+        // back to English until now. Re-apply so the pack's
+        // host strings take effect without a restart.
+        parmI18nSetLang(choice.code);
+        applyHostI18n();
+        openInitialAppsReinstall(true);
+      } else {
+        showLangSelect('change-failed', choice, prev,
+          (r.errors || []).join(', '));
+      }
+    });
+  }
+  window.parmLangSelect = {
+    isFirstLaunch: isFirstLaunch,
+    // ToDo 599-35: the per-language distribution build's
+    // fixed locale, or null in every other build.
+    fixedLocale: function () { return fixedLocale; },
+    show: function () { showLangSelect('first'); },
+    choices: LANG_CHOICES,
+    availableLocales: function () { return availableLocales; },
+    refreshAvailableLanguages: refreshAvailableLanguages,
+    reportAvailableLanguages: reportAvailableLanguages,
+    // Host-side language change through the same path a Prefs
+    // change takes (syncHostLang -> onHostLanguageChanged).
+    changeTo: function (code) {
+      var choice = null;
+      LANG_CHOICES.forEach(function (c) { if (c.code === code) choice = c; });
+      if (!choice || !palm) return false;
+      palm.setLangType(choice.langType);
+      lastSavedSysPrefs = '';
+      saveSysPrefs();
+      syncHostLang();
+      return true;
+    }
+  };
   function loadRemoteAppsState() {
     try {
       var obj = JSON.parse(localStorage.getItem(LS_REMOTE_APPS_KEY));
@@ -1188,10 +1945,27 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     } catch (e) { }
   }
   function remoteAppInstalled(app) {
-    return userApps.some(function (a) {
+    if (userApps.some(function (a) {
       if (a.creator !== app.creator) return false;
       try { return parseDbImage(a.bytes).type === app.type; }
       catch (e) { return false; }
+    })) return true;
+    // ToDo 599-35: a per-language distribution build carries
+    // the initial apps preinstalled as built-ins; those count
+    // as installed, so the startup download dialog never
+    // offers what is already in the page. ToDo 599-39: only
+    // in a fixed-locale build -- in the ordinary build the
+    // bundled Launcher/Preferences are the base-language
+    // copies, and counting them installed kept the selected
+    // language's Launcher/Preferences out of the download
+    // offer entirely (todo599-12 FAIL in internal 395).
+    if (!fixedLocale) return false;
+    return Object.keys(embeddedBytes).some(function (k) {
+      try {
+        var info = parseDbImage(embeddedBytes[k]);
+        return info.type === app.type &&
+          info.creator === app.creator;
+      } catch (e) { return false; }
     });
   }
   // Items still needing a decision (or a retry). An app already
@@ -1230,6 +2004,14 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   }
   function maybePromptRemoteApps() {
     if (remoteAppsPrompted || !remoteAppsCatalog.length) return;
+    // ToDo 599-6: the first launch asks for the language
+    // before offering initial apps; the selection's success
+    // path calls back here. Existing users skip straight to
+    // the offer below.
+    if (isFirstLaunch()) {
+      if (!langSelectOpen) showLangSelect('first');
+      return;
+    }
     remoteAppsPrompted = true;
     var show = function () {
       if (remoteAppsReinstallQueued) {
@@ -1241,25 +2023,47 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       if (offer.length) showRemoteAppsDialog(offer, false);
     };
     // Wait for the IndexedDB user-apps load so an already
-    // downloaded app is not offered again on a slow boot.
-    if (appsInitPromise) appsInitPromise.then(show, show);
+    // downloaded app is not offered again on a slow boot, and
+    // for a downloaded language's catalog swap (an existing
+    // German user re-offers the German set, from cache when
+    // offline; a failure just offers the base set).
+    var waits = [];
+    if (appsInitPromise) waits.push(appsInitPromise);
+    var cur = palm && typeof palm.getLangType === 'function'
+      ? langChoiceByType(palm.getLangType()) : null;
+    if (cur && initialAppsLocaleApplied !== cur.locale)
+      waits.push(ensureLanguageSet(cur).then(function () {}, function () {}));
+    if (waits.length) Promise.all(waits).then(show, show);
     else show();
   }
   // ToDo 604: post-startup reinstall. The catalog arrives with
   // the boot payload; if the menu is somehow reached before
   // that, queue the request and open the dialog from
   // maybePromptRemoteApps instead of silently doing nothing.
-  function openInitialAppsReinstall() {
-    if (remoteAppsDialogOpen) return;
+  function openInitialAppsReinstall(fromLanguageChange) {
+    if (fromLanguageChange) languageChangeDownloadPending = true;
+    if (remoteAppsDialogBusy) return;
     if (!remoteAppsCatalog.length) {
       remoteAppsReinstallQueued = true;
       return;
     }
+    // Re-show even when the dialog is already open (599-28):
+    // a language change while the boot offer is up must not
+    // leave the previous language's list on screen.
     var show = function () {
-      if (!remoteAppsDialogOpen)
-        showRemoteAppsDialog(remoteAppsCatalog.slice(), true);
+      showRemoteAppsDialog(remoteAppsCatalog.slice(), true);
     };
-    if (appsInitPromise) appsInitPromise.then(show, show);
+    // If the current language's set could not be fetched when
+    // it was selected (599-28 degraded en/ja), retry the
+    // manifest fetch now so its Launcher/Preferences/System
+    // are offered once the server is reachable again.
+    var cur = palm && typeof palm.getLangType === 'function'
+      ? langChoiceByType(palm.getLangType()) : null;
+    var waits = [];
+    if (appsInitPromise) waits.push(appsInitPromise);
+    if (cur && initialAppsLocaleApplied !== cur.locale)
+      waits.push(ensureLanguageSet(cur).then(function () {}, function () {}));
+    if (waits.length) Promise.all(waits).then(show, show);
     else show();
   }
   function showRemoteAppsDialog(offer, reinstall) {
@@ -1271,15 +2075,11 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     } catch (e) { }
     if (!dlg || !list) return; // page-test DOM stub: no dialog
     remoteAppsDialogOpen = true;
-    var title = document.getElementById('remote-apps-title');
-    var note = document.getElementById('remote-apps-note');
-    if (title) title.textContent = reinstall
-      ? '初期アプリの再インストール' : 'アプリのダウンロード';
-    if (note) note.textContent = reinstall
-      ? '再インストールする初期アプリを選んでください。選択したアプリはダウンロードして上書きインストールします。選択しなかったアプリはそのままです。'
-      : '次のアプリはParm OSに同梱されていません。ダウンロードするものを選んでください。選択しなかったものは今後表示されません。';
+    remoteAppsDialogReinstall = !!reinstall;
+    remoteAppsDialogRetry = false;
+    refreshRemoteAppsLabels();
     list.innerHTML = '';
-    if (msg) msg.textContent = '';
+    setLiveMsg(msg, null);
     var boxes = offer.map(function (app) {
       var row = document.createElement('label');
       row.className = 'remote-app-row';
@@ -1298,24 +2098,27 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     var btnDl = document.getElementById('remote-apps-download');
     var btnLater = document.getElementById('remote-apps-later');
     var btnDecline = document.getElementById('remote-apps-decline');
-    if (btnDl) btnDl.textContent = reinstall ? '再インストール' : 'ダウンロード';
-    if (btnLater) btnLater.textContent = reinstall ? '閉じる' : 'あとで';
     if (btnDecline) btnDecline.style.display = reinstall ? 'none' : '';
     var busy = false;
     function close() {
       dlg.style.display = 'none';
       remoteAppsDialogOpen = false;
+      remoteAppsDialogBusy = false;
     }
     function setBusy(b) {
       busy = b;
+      remoteAppsDialogBusy = b;
       [btnDl, btnLater, btnDecline].forEach(function (btn) {
         if (btn) btn.disabled = b;
       });
       boxes.forEach(function (e) { e.box.disabled = b; });
     }
-    if (btnLater) btnLater.onclick = function () { if (!busy) close(); };
+    if (btnLater) btnLater.onclick = function () {
+      if (!busy) { languageChangeDownloadPending = false; close(); }
+    };
     if (btnDecline) btnDecline.onclick = function () {
       if (busy || reinstall) return;
+      languageChangeDownloadPending = false;
       var state = loadRemoteAppsState();
       offer.forEach(function (app) { state[app.file] = 'declined'; });
       saveRemoteAppsState(state);
@@ -1333,9 +2136,13 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         // startup-declined one or erase a deleted marker.
       });
       saveRemoteAppsState(state);
-      if (!selected.length) { close(); return; }
+      if (!selected.length) {
+        languageChangeDownloadPending = false; close(); return;
+      }
       setBusy(true);
-      if (msg) msg.textContent = 'ダウンロード中…';
+      setLiveMsg(msg, function () {
+        return parmT('host.remoteApps.downloading');
+      });
       var failures = [];
       var failedFiles = {};
       var chain = Promise.resolve();
@@ -1345,7 +2152,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
             var bytes = new Uint8Array(buf);
             var info = parseDbImage(bytes);
             if (info.type !== app.type || info.creator !== app.creator)
-              throw new Error('ファイルの種類が一致しません');
+              throw new Error(parmT('host.remoteApps.typeMismatch'));
             var entry = { name: info.name, creator: info.creator, bytes: bytes };
             var ix = -1;
             for (var i = 0; i < userApps.length; i++) {
@@ -1364,17 +2171,30 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
             state[app.file] = remoteAppInstalled(app)
               ? 'installed' : 'pending';
             failedFiles[app.file] = true;
-            failures.push(app.displayName + '（' +
-              (e && e.message ? e.message : e) + '）');
+            failures.push({ name: app.displayName,
+              detail: (e && e.message ? e.message : e) });
           }).then(function () { saveRemoteAppsState(state); });
         });
       });
       chain.then(function () {
         rebuildInstalledList();
         saveUserApps();
-        if (palm && lastInfo && lastInfo.prc.creator === 'NLCH' &&
-            launcherBytes && !restorePending && !wipePending) {
-          startApp(launcherBytes, { skipFlush: true });
+        // ToDo 599-30: after a language change, a fully
+        // successful download moves to the Launcher screen
+        // (user instruction 2026-12-28), leaving Prefs behind;
+        // requestAppSwitch gives the running app its stop
+        // event first, like the HOME button. A partial failure
+        // stays here for the retry, flag kept.
+        var goLauncher = languageChangeDownloadPending &&
+          !failures.length;
+        if (!failures.length) languageChangeDownloadPending = false;
+        if (palm && launcherBytes &&
+            !restorePending && !wipePending &&
+            (goLauncher ||
+             (lastInfo && lastInfo.prc.creator === 'NLCH'))) {
+          if (lastInfo && lastInfo.prc.creator === 'NLCH')
+            startApp(launcherBytes, { skipFlush: true });
+          else requestAppSwitch(launcherBytes);
         }
         setBusy(false);
         if (failures.length) {
@@ -1384,11 +2204,17 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
           // the next startup; a failed overwrite keeps the old
           // installed copy and can be retried from this dialog
           // or the reinstall menu item.
-          if (msg) msg.textContent = 'ダウンロードできませんでした: ' +
-            failures.join('、') + (reinstall
-              ? '。この画面か、3点メニューの「初期アプリの再インストール」から再試行できます。'
-              : '。次回起動時に再試行できます。');
-          if (btnDl) btnDl.textContent = '再試行';
+          setLiveMsg(msg, function () {
+            var items = failures.map(function (f) {
+              return parmT('host.remoteApps.failureItem', f);
+            }).join(parmT('host.remoteApps.failureSeparator'));
+            return parmT('host.remoteApps.downloadFailed', { detail: items }) +
+              parmT(reinstall
+                ? 'host.remoteApps.retryFromMenu'
+                : 'host.remoteApps.retryNextBoot');
+          });
+          remoteAppsDialogRetry = true;
+          refreshRemoteAppsLabels();
           boxes.forEach(function (e) {
             e.box.checked = !!failedFiles[e.app.file];
             e.box.disabled = !failedFiles[e.app.file];
@@ -1428,7 +2254,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       if (str === lastSavedDbsStr) return; // unchanged: nothing to write
       localStorage.setItem(LS_DBS_KEY, str);
       lastSavedDbsStr = str;
-      if (storageError) { storageError = ''; storageFatalLogged = false; refreshAppStatus(); }
+      if (storageError) { storageError = null; storageFatalLogged = false; refreshAppStatus(); }
     } catch (e) { noteStorageError(e); }
   }
   // ToDo 347: write edits to an installed .pdb back to the
@@ -1499,6 +2325,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // (ToDo 347), so the snapshot carries the synced imageKey.
   var lastSavedRev = -1;
   setInterval(function () {
+    syncHostLang(); // ToDo 599-3: host UI follows prefLanguage
     if (palm && palm._dataRev !== lastSavedRev) { syncInstalledFiles(); saveDbs(); lastSavedRev = palm._dataRev; }
     if (errLogDirty) { saveErrLog(); refreshErrLog(); errLogDirty = false; }
     saveSysPrefs(); // §4-85: flush Formats-panel changes (self-comparing)
@@ -1805,24 +2632,37 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     if (n > 0) { errBadge.style.display = ''; errBadge.textContent = '⚠ ' + n; }
     else { errBadge.style.display = 'none'; errBadge.textContent = ''; }
   }
-  var ERR_KIND_LABEL = { trap: '未実装トラップ', cpu: 'CPU異常', callback: 'コールバックエラー', app: 'アプリ報告', os: 'エミュレーター', missing: '削除済みリソース', fatal: 'Fatalエラー' };
+  var ERR_KIND_LABEL_IDS = { trap: 'host.errorLog.kind.unimplementedTrap', cpu: 'host.errorLog.kind.cpuFault', callback: 'host.errorLog.kind.callbackError', app: 'host.errorLog.kind.appReport', os: 'host.errorLog.kind.emulator', missing: 'host.errorLog.kind.prunedResource', fatal: 'host.errorLog.kind.fatalError', errthrow: 'host.errorLog.kind.errThrow' };
   function fmtErrTime(t) {
     var d = new Date(t || 0);
     function p2(v) { return ('0' + v).slice(-2); }
     return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' +
            p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
   }
+  // A recorded detail is a plain string (verbatim) or a catalog
+  // template { id, params } rendered in the current language
+  // (ToDo 599-7); a param value may itself be a template.
+  function errDetailText(detail) {
+    if (!detail || typeof detail === 'string') return detail || '';
+    if (!detail.id) return '';
+    var params = {};
+    var src = detail.params || {};
+    for (var k in src)
+      params[k] = (src[k] && typeof src[k] === 'object' && src[k].id)
+        ? errDetailText(src[k]) : src[k];
+    return parmT(detail.id, params);
+  }
   // The formatted log text, shared by the details-panel list and
   // the ToDo 107 dialog (and by the dialog's Copy button).
   function errLogText() {
     var entries = currentErrEntries();
-    if (!entries.length) return 'エラーは記録されていません';
+    if (!entries.length) return parmT('host.errorLog.empty');
     var lines = [];
     for (var i = entries.length - 1; i >= 0; i--) {
       var e = entries[i];
-      var s = fmtErrTime(e.t) + ' [' + (ERR_KIND_LABEL[e.kind] || e.kind) + '] ';
+      var s = fmtErrTime(e.t) + ' [' + (ERR_KIND_LABEL_IDS[e.kind] ? parmT(ERR_KIND_LABEL_IDS[e.kind]) : e.kind) + '] ';
       if (e.app) s += e.app + (e.creator ? ' (' + e.creator + ')' : '') + ' — ';
-      s += e.detail;
+      s += errDetailText(e.detail);
       if (e.count > 1) s += ' ×' + e.count;
       lines.push(s);
     }
@@ -1859,7 +2699,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   function openErrLogDialog() {
     refreshErrLog();
     refreshErrDialog();
-    if (errlogMsgEl) errlogMsgEl.textContent = '';
+    setLiveMsg(errlogMsgEl, null);
     showOverlay(errlogDialog);
   }
   function closeErrLogDialog() { hideOverlay(errlogDialog); }
@@ -1870,7 +2710,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   if (errlogClearBtn) errlogClearBtn.addEventListener('click', function () {
     clearErrLog();
     refreshErrDialog();
-    if (errlogMsgEl) errlogMsgEl.textContent = '';
+    setLiveMsg(errlogMsgEl, null);
   });
   function errlogCopyFallback(text, done) {
     var ta = null;
@@ -1891,9 +2731,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   if (errlogCopyBtn) errlogCopyBtn.addEventListener('click', function () {
     var text = errLogText();
     function done(ok) {
-      if (errlogMsgEl) errlogMsgEl.textContent = ok
-        ? 'エラーログをクリップボードにコピーしました'
-        : 'コピーできませんでした（この環境ではクリップボードを利用できません）';
+      setLiveMsg(errlogMsgEl, function () {
+        return parmT(ok ? 'host.errorLog.copied'
+                        : 'host.errorLog.copyFailed');
+      });
     }
     try {
       if (typeof navigator !== 'undefined' && navigator && navigator.clipboard &&
@@ -1918,29 +2759,33 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var launcherQuickExits = 0; // consecutive Launcher exits within 2 frames of starting (§4-222 loop guard)
 
   function refreshAppStatus() {
+    // The periodic status redraw supersedes any one-shot
+    // message registered for the panel (ToDo 599-7).
+    if (typeof appStatusEl !== 'undefined' && appStatusEl)
+      liveMsgs = liveMsgs.filter(function (m) { return m.el !== appStatusEl; });
     refreshErrLog();
     if (!palm || !lastInfo) {
       appStatusEl.textContent = launcherBytes
-        ? 'Parm OSを起動しています。'
-        : '起動エラー: Launcherが同梱されていません。';
+        ? parmT('host.status.booting')
+        : parmT('host.status.launcherMissing');
       return;
     }
     var prc = lastInfo.prc;
-    var s = 'アプリ: ' + prc.name + ' (type=' + prc.type + ', creator=' + prc.creator + ')\n';
-    s += 'リソース: ' + prc.resources.map(function (r) { return r.type + '#' + r.id + ' ' + r.size + 'B'; }).join(' / ') + '\n';
-    lastInfo.warnings.forEach(function (w) { s += '注意: ' + w + '\n'; });
-    s += '状態: ' + (palm.appExited ? '終了 (コード ' + palm.exitCode + ')' : cpu.error ? 'エラー: ' + cpu.error : '実行中') + '\n';
-    if (palm.lastEventName) s += '最終イベント: ' + palm.lastEventName + '\n';
-    s += '保存: ' + (storageError ? storageError : '自動保存（アプリのデータはlocalStorage、追加した.prcはIndexedDBに残ります）') + '\n';
+    var s = parmT('host.status.app', { name: prc.name + ' (type=' + prc.type + ', creator=' + prc.creator + ')' }) + '\n';
+    s += parmT('host.status.resource', { detail: prc.resources.map(function (r) { return r.type + '#' + r.id + ' ' + r.size + 'B'; }).join(' / ') }) + '\n';
+    lastInfo.warnings.forEach(function (w) { s += parmT('host.status.warning', { detail: w }) + '\n'; });
+    s += parmT('host.status.state', { state: palm.appExited ? parmT('host.status.exited', { code: palm.exitCode }) : cpu.error ? parmT('host.status.error', { detail: cpu.error }) : parmT('host.status.running') }) + '\n';
+    if (palm.lastEventName) s += parmT('host.status.lastEvent', { detail: palm.lastEventName }) + '\n';
+    s += parmT('host.status.save', { detail: storageError ? parmT(storageError.id, storageError.params) : parmT('host.status.autoSaveNote') }) + '\n';
     var calls = [];
     palm.callCounts.forEach(function (n, w) { calls.push(trapName(w) + '×' + n); });
-    s += 'API呼び出し: ' + (calls.length ? calls.join(', ') : 'なし') + '\n';
+    s += parmT('host.status.apiCalls', { detail: calls.length ? calls.join(', ') : parmT('host.status.none') }) + '\n';
     if (palm.trapLog.length) {
       var agg = {};
       palm.trapLog.forEach(function (e) { var k = '$' + e.trap.toString(16).toUpperCase() + ' ' + e.name; agg[k] = (agg[k] || 0) + 1; });
-      s += '未実装トラップ: ' + Object.keys(agg).map(function (k) { return k + '×' + agg[k]; }).join(', ');
+      s += parmT('host.status.unimplementedTrap', { detail: Object.keys(agg).map(function (k) { return k + '×' + agg[k]; }).join(', ') });
     } else {
-      s += '未実装トラップ: なし';
+      s += parmT('host.status.unimplementedTrapNone');
     }
     appStatusEl.textContent = s;
   }
@@ -2023,6 +2868,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         cpu = new CPU68K();
         clearInput();
         palm = new PalmOS(cpu, residentState);
+        // ToDo 599-25: a recreated OS instance gets the same
+        // available-language list the host last reported.
+        if (typeof reportAvailableLanguages === 'function')
+          reportAvailableLanguages();
         palm._setScreenMode(depthSetting, depthSetting === 8); // ⋯-menu screen-depth setting (§4-82): the power-on depth, applied before the app boots so it comes up in the chosen mode
         var seed = loadSavedDbs();
         var seedError = null;
@@ -2033,10 +2882,11 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
           try { palm.importDataDbs(seed); } catch (e) { seedError = e; }
         }
         palm.importErrorLog(loadErrLog()); // the error log continues across apps/reloads
-        if (seedError) palm.logError('os', '保存データの復元に失敗: ' + (seedError && seedError.message ? seedError.message : seedError));
+        if (seedError) palm.logError('os', { id: 'host.status.restoreFailed', params: { detail: (seedError && seedError.message ? seedError.message : seedError) } });
         var savedSysPrefs = loadSysPrefs(); // §4-85: restore the Formats-panel settings
         if (savedSysPrefs) palm.setSysPrefsBytes(savedSysPrefs);
         lastSavedSysPrefs = JSON.stringify(palm.sysPrefsBytes());
+        syncHostLang(); // ToDo 599-3: first host-UI apply, sysPrefs restored
         palm.onError = function () { errLogDirty = true; updateErrBadge(); };
         palm.onSound = palmSound; // Sound Manager output (ToDo 78; see the audio section below)
         palm.onHostStorageRequest = ensureHostStorageSync; // Prefs > System on-demand re-measure
@@ -2057,15 +2907,17 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       lastPrc = bytes;
       exitHandled = false;
       appStartFrame = frameCount;
-      running = true; btnRun.textContent = '一時停止';
+      running = true; refreshRunLabel();
       refreshAppStatus();
     } catch (e) {
       if (palm) { // record the failed launch in the (seeded) error log
-        palm.logError('os', 'アプリ起動エラー: ' + (e && e.message ? e.message : e));
+        palm.logError('os', { id: 'host.status.appLaunchError', params: { detail: (e && e.message ? e.message : e) } });
         saveErrLog();
         refreshErrLog();
       }
-      appStatusEl.textContent = '読み込みエラー: ' + e.message;
+      setLiveMsg(appStatusEl, function () {
+        return parmT('host.status.loadError', { detail: e.message });
+      });
     }
   }
 
@@ -2204,6 +3056,34 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var KB_SYMBOLS = { q: '%', w: '\\', e: '|', r: '=', t: '[', y: ']', u: '<', i: '>', o: '{', p: '}',
                      a: '@', s: '#', d: '¥', f: '-', g: '&', h: '-', j: '+', k: '(', l: ')',
                      z: '*', x: '"', c: "'", v: ':', b: ';', n: '!', m: '?' };
+  // ToDo 599-9: the letter rows / symbol layer / shift overrides
+  // come from the current language's language pack when it
+  // carries a keyboard definition (German QWERTZ + ä/ö/ü/ß,
+  // defined in i18n/keyboards.json and copied into the pack).
+  // Embedded en/ja packs carry keyboard: null, and a language
+  // whose pack has not been downloaded yet falls back to
+  // English in parmI18nSetLang, so both keep the built-in
+  // QWERTY layout below byte-for-byte. applyHostI18n rebuilds
+  // the keyboard whenever the language (or its pack) changes.
+  var KB_DEFAULT_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  function kbLayout() {
+    try {
+      // Keyed by the host's prefLanguage mirror, not
+      // parmI18nGetLang(): the OS layer's pack language can
+      // drift across an app switch until the next sync, and
+      // the keyboard must not change layout mid-typing.
+      var choice = langChoiceByType(hostLangType);
+      var code = choice ? choice.code : 'en';
+      var pack = PARM_I18N_PACKS.packs[code];
+      var kb = pack && pack.keyboard;
+      if (kb && Array.isArray(kb.rows) && kb.rows.length)
+        return { rows: kb.rows,
+                 symbols: kb.symbols || {},
+                 shift: kb.shift || {} };
+    } catch (e) {}
+    return { rows: KB_DEFAULT_ROWS.map(function (r) { return r.split(''); }),
+             symbols: KB_SYMBOLS, shift: {} };
+  }
   function buildKb() {
     kbEl.innerHTML = '';
     function makeRow(cls) {
@@ -2230,13 +3110,19 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         addKey(div, ch, function () { sendKey(ch.charCodeAt(0)); });
       });
     }
+    var layout = kbLayout();
     function addLetters(div, row) {
-      row.split('').forEach(function (ch) {
+      row.forEach(function (ch) {
         if (kbSymbols) {
-          var sym = KB_SYMBOLS[ch];
+          // A key with no symbol in the pack's symbol layer
+          // keeps its letter, so the layer never has dead keys.
+          var sym = layout.symbols[ch] || ch;
           addKey(div, sym, function () { sendChar(sym); });
         } else {
-          var disp = kbShift ? ch.toUpperCase() : ch;
+          // Shift text comes from the pack when it overrides
+          // the plain uppercase (German ß -> SS; Ä/Ö/Ü are the
+          // plain uppercase of ä/ö/ü).
+          var disp = kbShift ? (layout.shift[ch] || ch.toUpperCase()) : ch;
           addKey(div, disp, function () { sendChar(disp); });
         }
       });
@@ -2255,16 +3141,26 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     // the same codes this page's physical-keyboard handler already
     // maps ArrowLeft / ArrowRight to. BS / Enter / Space / Shift
     // keep their existing key codes (8 / 10 / 32 / one-shot shift).
+    // Letter rows come from the layout definition (built-in
+    // QWERTY for en/ja, the pack's rows otherwise; German has
+    // 11/11/8 keys, so its flex keys are slightly narrower and
+    // the middle row drops the Gboard inset). The digit row,
+    // shift/backspace and the bottom row are the same in every
+    // language. A pack with fewer/more letter rows still maps
+    // onto rows 2-4: extra rows are appended before the bottom
+    // row, missing ones leave the shift row with just ⇧/⌫.
     var r1 = makeRow();
     addChars(r1, '1234567890');
-    var r2 = makeRow();
-    addLetters(r2, 'qwertyuiop');
-    var r3 = makeRow('ind');
-    addLetters(r3, 'asdfghjkl');
+    var letterRows = layout.rows;
+    for (var ri = 0; ri < letterRows.length - 1; ri++) {
+      var rN = makeRow(ri === 1 && letterRows[ri].length <= 9 ? 'ind' : '');
+      addLetters(rN, letterRows[ri]);
+    }
     var r4 = makeRow();
     var shiftBtn = addKey(r4, '⇧', function () { kbShift = !kbShift; buildKb(); }, 'w15');
     if (kbShift) shiftBtn.className = 'w15 on';
-    addLetters(r4, 'zxcvbnm');
+    if (letterRows.length)
+      addLetters(r4, letterRows[letterRows.length - 1]);
     addKey(r4, '⌫', function () { sendKey(8); }, 'w15');
     var r5 = makeRow();
     addKey(r5, kbSymbols ? 'ABC' : '?123', function () { kbSymbols = !kbSymbols; buildKb(); }, 'w15');
@@ -2358,10 +3254,27 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   }
   function imeSendText(str) {
     if (!str) return;
-    if (!sjisEncMap) buildSjisEnc();
+    // ToDo 599-8: committed text is encoded for the CURRENT
+    // language. Japanese mode keeps the SJIS path; other
+    // languages are Palm Latin single-byte, so a pasted or
+    // hardware-typed ä/ö/ü/ß arrives as its Palm Latin byte
+    // (the old code SJIS-encoded it in every mode). A character
+    // with no byte in the active encoding becomes '?'.
+    var latin = false;
+    try {
+      latin = !!(palm && typeof palm.getLangType === 'function' &&
+        palm.getLangType() !== 6); // lJapanese
+    } catch (e) { latin = false; }
+    if (!latin && !sjisEncMap) buildSjisEnc();
     for (var i = 0; i < str.length; i++) {
       var code = str.charCodeAt(i);
       if (code < 0x80) { sendKey(code); continue; }
+      if (latin) {
+        var b = (typeof parmUnicodeToPalmLatin === 'function')
+          ? parmUnicodeToPalmLatin(str[i]) : null;
+        sendKey(b === null || b === undefined ? 0x3F : b.charCodeAt(0));
+        continue;
+      }
       var bytes = sjisEncMap ? sjisEncMap.get(str[i]) : null;
       if (bytes) { for (var k = 0; k < bytes.length; k++) sendKey(bytes[k]); }
       else sendKey(0x3F); // '?': this character has no SJIS encoding
@@ -2482,7 +3395,9 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     var f = ev.target.files && ev.target.files[0];
     ev.target.value = '';
     if (!f) return;
-    appStatusEl.textContent = '読み込み中: ' + f.name + ' (' + f.size + ' バイト)';
+    setLiveMsg(appStatusEl, function () {
+      return parmT('host.install.loading', { name: f.name, bytes: f.size });
+    });
     function onBytes(buf) {
       var bytes = new Uint8Array(buf);
       // Only files that parse as a real Palm database (resource
@@ -2493,7 +3408,9 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       // and every Launcher icon went generic. Reject it here, with
       // a status the user can see, and save nothing.
       try { parseDbImage(bytes); } catch (e) {
-        appStatusEl.textContent = 'インストールできませんでした（Palm OS のファイルではありません）: ' + f.name;
+        setLiveMsg(appStatusEl, function () {
+          return parmT('host.install.notPalmFile', { name: f.name });
+        });
         return;
       }
       var info = registerAppBytes(bytes);
@@ -2528,7 +3445,9 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       if (info && info.type === 'panl') {
         // A preference panel is entered from Preferences, not
         // launched on install (§4-203).
-        appStatusEl.textContent = '設定パネルをインストールしました: ' + info.name;
+        setLiveMsg(appStatusEl, function () {
+          return parmT('host.install.panelInstalled', { name: info.name });
+        });
         return;
       }
       if (info && info.type !== 'appl') {
@@ -2548,14 +3467,21 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
             saveDbs();
           } catch (e) { pdbInstalled = false; }
         }
-        appStatusEl.textContent = pdbInstalled
-          ? 'データベースをインストールしました: ' + info.name
-          : 'データベースをインストールできませんでした（容量不足）: ' + info.name;
+        setLiveMsg(appStatusEl, function () {
+          return parmT(pdbInstalled ? 'host.install.dbInstalled'
+                                     : 'host.install.dbNoSpace',
+            { name: info.name });
+        });
         return;
       }
       startApp(bytes);
     }
-    function onError(e) { appStatusEl.textContent = 'ファイル読み込みエラー: ' + (e && e.message ? e.message : e); }
+    function onError(e) {
+      setLiveMsg(appStatusEl, function () {
+        return parmT('host.install.fileReadError',
+          { detail: (e && e.message ? e.message : e) });
+      });
+    }
     if (f.arrayBuffer) {
       f.arrayBuffer().then(onBytes).catch(function () {
         var r = new FileReader();
@@ -2770,9 +3696,12 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var confirmCb = null;
   function showOverlay(el) { if (el) el.style.display = ''; }
   function hideOverlay(el) { if (el) el.style.display = 'none'; }
-  function askConfirm(message, onOk) {
+  // renderMessage is a function returning the message text in
+  // the current language (ToDo 599-7), so an open confirmation
+  // follows a language change like every other host display.
+  function askConfirm(renderMessage, onOk) {
     if (!confirmDialog || !confirmMsgEl || !confirmOkBtn || !confirmCancelBtn) { onOk(); return; }
-    confirmMsgEl.textContent = message;
+    setLiveMsg(confirmMsgEl, renderMessage);
     confirmCb = onOk;
     showOverlay(confirmDialog);
   }
@@ -2875,13 +3804,14 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     pageSwitchBytes = null; // a pending PIM-button switch dies with the old OS
     if (launcherBytes) { startApp(launcherBytes, { skipFlush: true }); return; }
     refreshAppStatus(); // plain boot error: no Launcher embedded
-    running = true; btnRun.textContent = '一時停止';
+    running = true; refreshRunLabel();
   }
   document.getElementById('mi-reset').addEventListener('click', function () {
     closeMore();
     // ToDo 3: the soft reset confirms through the modal dialog
     // first; cancelling leaves the running OS exactly as it was.
-    askConfirm('ソフトリセットしますか？\n保存されていない変更は失われます。', function () { doReset(); });
+    askConfirm(function () { return parmT('host.reset.softConfirm'); },
+      function () { doReset(); });
   });
   // The panels below the device can be hidden for a clean device-only
   // view. Default: hidden; the 開発メニュー dialog's 詳細情報表示
@@ -2893,7 +3823,8 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     panelsOn = on;
     var els = document.querySelectorAll('.toggleable');
     for (var i = 0; i < els.length; i++) els[i].style.display = on ? '' : 'none';
-    miPanel.textContent = '詳細情報表示: ' + (on ? 'ON' : 'OFF');
+    if (miPanel) miPanel.textContent =
+      parmT('host.dev.detailInfoState', { state: on ? 'ON' : 'OFF' });
   }
   setPanels(false);
   miPanel.addEventListener('click', function () { setPanels(!panelsOn); closeMore(); closeDevDialog(); });
@@ -2926,7 +3857,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // menu instead.)
   var LS_DEPTH_KEY = 'parmos.depth.v1';
   var DEPTH_CYCLE = [8, 1, 4];
-  var DEPTH_LABELS = { 8: 'カラー', 4: 'グレー (4bpp)', 1: '白黒 (1bpp)' };
+  var DEPTH_LABEL_IDS = { 8: 'host.display.color', 4: 'host.display.gray4bpp', 1: 'host.display.mono1bpp' };
   var depthSetting = 8;
   try {
     var savedDepth = parseInt(localStorage.getItem(LS_DEPTH_KEY), 10);
@@ -2934,7 +3865,11 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   } catch (e) {}
   var miDepth = document.getElementById('mi-depth');
   function refreshDepthLabel() {
-    miDepth.textContent = '画面色: ' + DEPTH_LABELS[depthSetting];
+    if (typeof miDepth === 'undefined' || !miDepth ||
+        typeof DEPTH_LABEL_IDS === 'undefined' ||
+        !DEPTH_LABEL_IDS[depthSetting]) return;
+    miDepth.textContent = parmT('host.display.screenColor',
+      { mode: parmT(DEPTH_LABEL_IDS[depthSetting]) });
   }
   refreshDepthLabel();
   miDepth.addEventListener('click', function () {
@@ -2955,12 +3890,14 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   // no reboot. selSpeed keeps the select's shape ({value: string})
   // so frame()'s read is untouched.
   var SPEED_CYCLE = [20000, 80000, 400000];
-  var SPEED_LABELS = { 20000: 'ゆっくり', 80000: '標準', 400000: '高速' };
+  var SPEED_LABEL_IDS = { 20000: 'host.speed.slow', 80000: 'host.speed.normal', 400000: 'host.speed.fast' };
   var selSpeed = { value: '400000' };
   var miSpeed = document.getElementById('mi-speed');
   if (miSpeed) {
     var refreshSpeedLabel = function () {
-      miSpeed.textContent = '速度: ' + SPEED_LABELS[parseInt(selSpeed.value, 10)];
+      var id = SPEED_LABEL_IDS[parseInt(selSpeed.value, 10)];
+      if (id) miSpeed.textContent =
+        parmT('host.speed.label', { speed: parmT(id) });
     };
     refreshSpeedLabel();
     miSpeed.addEventListener('click', function () {
@@ -3009,7 +3946,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       return new Promise(function (resolve, reject) {
         var req = db.transaction('slots', 'readonly').objectStore('slots').getAll();
         req.onsuccess = function () { resolve(req.result || []); };
-        req.onerror = function () { reject(req.error || new Error('読み取りに失敗しました')); };
+        req.onerror = function () { reject(req.error || new Error(parmT('host.backup.readFailed'))); };
       });
     });
   }
@@ -3018,7 +3955,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       return new Promise(function (resolve, reject) {
         var req = db.transaction('slots', 'readwrite').objectStore('slots').put(rec);
         req.onsuccess = function () { refreshHostStorageInfo(); resolve(); };
-        req.onerror = function () { reject(req.error || new Error('書き込みに失敗しました')); };
+        req.onerror = function () { reject(req.error || new Error(parmT('host.backup.writeFailed'))); };
       });
     });
   }
@@ -3029,7 +3966,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       return new Promise(function (resolve, reject) {
         var req = db.transaction('slots', 'readwrite').objectStore('slots').delete(n);
         req.onsuccess = function () { refreshHostStorageInfo(); resolve(); };
-        req.onerror = function () { reject(req.error || new Error('削除に失敗しました')); };
+        req.onerror = function () { reject(req.error || new Error(parmT('host.backup.deleteFailed'))); };
       });
     });
   }
@@ -3040,7 +3977,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       (recs || []).forEach(function (r) { if (r && r.slot >= 1 && r.slot <= 5) backupCache[r.slot] = r; });
       renderBackupSlots();
     }).catch(function (e) {
-      if (backupMsgEl) backupMsgEl.textContent = 'バックアップ用ストレージを開けませんでした: ' + (e && e.message ? e.message : e);
+      setLiveMsg(backupMsgEl, function () {
+        return parmT('host.backup.openFailed',
+          { detail: (e && e.message ? e.message : e) });
+      });
     });
   }
   function renderBackupSlots() {
@@ -3055,25 +3995,29 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       if (rec) {
         var size = (rec.dbs || '').length + (rec.apps || '').length + (rec.evt60 || '').length +
           (rec.sysprefs || '').length + (rec.depth || '').length;
-        label.textContent = 'スロット' + n + ' — ' + fmtErrTime(rec.savedAt) + '（約' + Math.max(1, Math.round(size / 1024)) + ' KB）';
+        label.textContent = parmT('host.backup.slot', { n: n }) + ' — ' +
+          fmtErrTime(rec.savedAt) +
+          parmT('host.backup.approxSize',
+            { size: Math.max(1, Math.round(size / 1024)) + ' KB' });
       } else {
-        label.textContent = 'スロット' + n + ' — （空き）';
+        label.textContent = parmT('host.backup.slot', { n: n }) +
+          parmT('host.backup.emptySlot');
       }
       row.appendChild(label);
       var bBtn = document.createElement('button');
       bBtn.type = 'button';
-      bBtn.textContent = 'バックアップ';
+      bBtn.textContent = parmT('host.backup.backup');
       bBtn.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); onBackupClick(n); });
       row.appendChild(bBtn);
       var rBtn = document.createElement('button');
       rBtn.type = 'button';
-      rBtn.textContent = 'リストア';
+      rBtn.textContent = parmT('host.backup.restore');
       if (!rec) rBtn.disabled = true;
       rBtn.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); onRestoreClick(n); });
       row.appendChild(rBtn);
       var dBtn = document.createElement('button');
       dBtn.type = 'button';
-      dBtn.textContent = '削除';
+      dBtn.textContent = parmT('host.backup.delete');
       if (!rec) dBtn.disabled = true;
       dBtn.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); onDeleteClick(n); });
       row.appendChild(dBtn);
@@ -3086,7 +4030,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       // ToDo 87: overwriting an occupied slot confirms through the
       // shared modal dialog (it used to arm the button for a second
       // click). Cancelling leaves the slot exactly as it was.
-      askConfirm('スロット' + n + 'には既にバックアップがあります。上書きしますか？', function () { doBackup(n); });
+      askConfirm(function () {
+        return parmT('host.backup.overwriteConfirm',
+          { slot: parmT('host.backup.slot', { n: n }) });
+      }, function () { doBackup(n); });
       return;
     }
     doBackup(n);
@@ -3113,11 +4060,18 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         depth: bkRaw(LS_DEPTH_KEY),
       };
       return bkPut(snap).then(function () {
-        if (backupMsgEl) backupMsgEl.textContent = 'スロット' + n + 'にバックアップしました（' + fmtErrTime(snap.savedAt) + '）';
+        setLiveMsg(backupMsgEl, function () {
+          return parmT('host.backup.done',
+            { slot: parmT('host.backup.slot', { n: n }),
+              detail: fmtErrTime(snap.savedAt) });
+        });
         refreshBackupSlots();
       });
     }).catch(function (e) {
-      if (backupMsgEl) backupMsgEl.textContent = 'バックアップに失敗しました: ' + (e && e.message ? e.message : e);
+      setLiveMsg(backupMsgEl, function () {
+        return parmT('host.backup.failed',
+          { detail: (e && e.message ? e.message : e) });
+      });
       renderBackupSlots();
     });
   }
@@ -3127,7 +4081,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     // ToDo 3: the restore confirms through the modal dialog (it
     // used to arm the button for a second click). Cancelling
     // leaves the live storage and the slot exactly as they were.
-    askConfirm('スロット' + n + 'のバックアップをリストアしますか？\n現在のデータはバックアップの内容で上書きされます。', function () {
+    askConfirm(function () {
+      return parmT('host.backup.restoreConfirm',
+        { slot: parmT('host.backup.slot', { n: n }) });
+    }, function () {
       // Freeze the savers BEFORE writing (§4-67 pattern): pagehide
       // and the autosave timers fire during the reload and would
       // otherwise re-export the outgoing instance's state over the
@@ -3186,12 +4143,21 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     if (!rec) return; // empty slot: nothing to delete
     // ToDo 3: the delete is new with the backup dialog and confirms
     // through the same modal; only the slot record is removed.
-    askConfirm('スロット' + n + 'のバックアップを削除しますか？', function () {
+    askConfirm(function () {
+      return parmT('host.backup.deleteConfirm',
+        { slot: parmT('host.backup.slot', { n: n }) });
+    }, function () {
       bkDelete(n).then(function () {
-        if (backupMsgEl) backupMsgEl.textContent = 'スロット' + n + 'のバックアップを削除しました';
+        setLiveMsg(backupMsgEl, function () {
+          return parmT('host.backup.deleted',
+            { slot: parmT('host.backup.slot', { n: n }) });
+        });
         refreshBackupSlots();
       }).catch(function (e) {
-        if (backupMsgEl) backupMsgEl.textContent = '削除に失敗しました: ' + (e && e.message ? e.message : e);
+        setLiveMsg(backupMsgEl, function () {
+          return parmT('host.backup.deleteFailedDetail',
+            { detail: (e && e.message ? e.message : e) });
+        });
       });
     });
   }
@@ -3258,12 +4224,15 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     }).catch(function (e) {
       restorePending = false;
       wipePending = false;
-      if (appStatusEl) appStatusEl.textContent = 'ハードリセットに失敗しました（インストールしたアプリを消去できませんでした）: ' + (e && e.message ? e.message : e);
+      setLiveMsg(appStatusEl, function () {
+        return parmT('host.reset.hardFailed', { detail: (e && e.message ? e.message : e) });
+      });
     });
   }
   if (miWipe) miWipe.addEventListener('click', function () {
     closeDevDialog();
-    askConfirm('ハードリセットしますか？\nストレージ（データベース、インストールしたアプリ、設定、エラーログ）がすべて消去されます。バックアップは残り、後から復元できます。', function () { wipeStorageNow(); });
+    askConfirm(function () { return parmT('host.reset.hardConfirm'); },
+      function () { wipeStorageNow(); });
   });
   // ---- Storage export (ToDo 72, user request 2026-12-02) ----
   // The diagnostic companion to the §4-119 wipe: the wipe can
@@ -3355,7 +4324,9 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     // dead (the user's 2026-12-02 "Export does nothing"
     // report). Say the export is being built right away; the
     // delivery routes overwrite this when they finish.
-    if (appStatusEl) appStatusEl.textContent = 'Exportを作成しています…';
+    setLiveMsg(appStatusEl, function () {
+      return parmT('host.export.creating');
+    });
     // ToDo 347: flush the live state first (installed .pdb
     // edits to their file, the data snapshot, system
     // preferences) so the export is current. Best-effort only:
@@ -3456,12 +4427,16 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
             try { p = navigator.share({ files: [file] }); } catch (e) { p = null; }
             if (p && typeof p.then === 'function') {
               p.then(function () {
-                if (appStatusEl) appStatusEl.textContent = 'ストレージをExportしました（共有シートを開きました）: ' + fileName;
+                setLiveMsg(appStatusEl, function () {
+                  return parmT('host.export.shared', { name: fileName });
+                });
               }, function (e) {
                 if (e && e.name === 'AbortError') {
                   // The user dismissed the share sheet: a cancel,
                   // not a failure -- no fallback, no error wording.
-                  if (appStatusEl) appStatusEl.textContent = 'Exportの共有をキャンセルしました: ' + fileName;
+                  setLiveMsg(appStatusEl, function () {
+                    return parmT('host.export.shareCancelled', { name: fileName });
+                  });
                 } else {
                   downloadExportPayload(fileName, parts, mime, panelName, panelText);
                 }
@@ -3497,10 +4472,14 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       // The page cannot observe whether the download actually
       // began, so the status says it was started and names the
       // fallback, instead of claiming the export completed.
-      if (appStatusEl) appStatusEl.textContent = 'ダウンロードを開始しました: ' + fileName;
+      setLiveMsg(appStatusEl, function () {
+        return parmT('host.export.downloadStarted', { name: fileName });
+      });
     } catch (e) {
       if (!showExportPanel(panelName, panelText)) {
-        if (appStatusEl) appStatusEl.textContent = 'Exportに失敗しました: ' + exportErrText(e);
+        setLiveMsg(appStatusEl, function () {
+          return parmT('host.export.failed', { detail: exportErrText(e) });
+        });
       }
     }
   }
@@ -3687,10 +4666,10 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     var msg = document.getElementById('export-copy-msg');
     var n = exportParts.length;
     if (ta) ta.value = '// parmos-storage-export PART ' + (exportPartAt + 1) + '/' + n + ' OF ' + exportPartName + '\n' + exportParts[exportPartAt];
-    if (label) label.textContent = 'パート ' + (exportPartAt + 1) + ' / ' + n;
+    if (label) label.textContent = parmT('host.export.partLabel', { n: exportPartAt + 1 }) + ' / ' + n;
     if (prev) prev.disabled = exportPartAt <= 0;
     if (next) next.disabled = exportPartAt >= n - 1;
-    if (msg) msg.textContent = '';
+    setLiveMsg(msg, null);
   }
   function showExportPanel(name, text, statusText, partBytes) {
     var panel = document.getElementById('export-panel');
@@ -3704,11 +4683,15 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     // count substituted (the scoped export words its own status);
     // otherwise the standard "N parts, copy them in order"
     // suffix and the filename are appended as before.
-    if (appStatusEl) appStatusEl.textContent = statusText
-      ? (statusText.indexOf('{N}') >= 0
-          ? statusText.split('{N}').join(String(exportParts.length))
-          : statusText + '（' + exportParts.length + ' パート、順番にコピーして送ってください）: ' + name)
-      : 'Exportをファイルで渡せなかったため、下のパネルに ' + exportParts.length + ' パートで表示しました（順番にコピーして送ってください）: ' + name;
+    var partCount = exportParts.length;
+    setLiveMsg(appStatusEl, function () {
+      return statusText
+        ? (statusText.indexOf('{N}') >= 0
+            ? statusText.split('{N}').join(String(partCount))
+            : statusText + parmT('host.export.partsNote',
+                { count: partCount, name: name }))
+        : parmT('host.export.shownInPanel', { count: partCount, name: name });
+    });
     return true;
   }
   function exportCopyFallback(ta, done) {
@@ -3734,9 +4717,12 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     var ta = document.getElementById('export-text');
     var msg = document.getElementById('export-copy-msg');
     function done(ok) {
-      if (msg) msg.textContent = ok
-        ? 'パート ' + (exportPartAt + 1) + ' をコピーしました'
-        : 'コピーできませんでした。テキストを選んで手動でコピーしてください';
+      setLiveMsg(msg, function () {
+        return ok
+          ? parmT('host.export.partCopied',
+              { part: parmT('host.export.partLabel', { n: exportPartAt + 1 }) })
+          : parmT('host.export.copyManually');
+      });
     }
     if (!ta) { done(false); return; }
     try {
@@ -3759,7 +4745,9 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var miImport = document.getElementById('mi-import');
   var importFileInput = document.getElementById('import-file');
   function importFail(msg) {
-    if (appStatusEl) appStatusEl.textContent = 'Importできませんでした: ' + msg;
+    setLiveMsg(appStatusEl, function () {
+      return parmT('host.import.failed', { detail: msg });
+    });
   }
   function inflateRawBytes(bytes, done) {
     try {
@@ -3782,26 +4770,28 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
     if (bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B) {
       var u16 = function (o) { return bytes[o] | (bytes[o+1] << 8); };
       var u32 = function (o) { return (bytes[o] | (bytes[o+1] << 8) | (bytes[o+2] << 16) | (bytes[o+3] << 24)) >>> 0; };
-      if (bytes.length < 30 || u32(0) !== 0x04034b50) { done(new Error('ZIP形式が不正です')); return; }
+      if (bytes.length < 30 || u32(0) !== 0x04034b50) { done(new Error(parmT('host.import.zipInvalid'))); return; }
       var method = u16(8), crc = u32(14), compSize = u32(18);
       var nameLen = u16(26), extraLen = u16(28), start = 30 + nameLen + extraLen;
       var comp = bytes.slice(start, start + compSize);
       var finish = function (err, raw) {
         if (err) { done(err); return; }
-        if (exportCrc32(raw) !== crc) { done(new Error('CRCが一致しません')); return; }
+        if (exportCrc32(raw) !== crc) { done(new Error(parmT('host.import.crcMismatch'))); return; }
         done(null, raw);
       };
       if (method === 0) finish(null, comp);
       else if (method === 8) {
-        if (typeof DecompressionStream !== 'function') { done(new Error('この環境では圧縮ZIPを展開できません')); return; }
+        if (typeof DecompressionStream !== 'function') { done(new Error(parmT('host.import.zipUnsupportedEnv'))); return; }
         inflateRawBytes(comp, finish);
-      } else done(new Error('未対応のZIP圧縮方式です'));
+      } else done(new Error(parmT('host.import.zipUnsupportedMethod')));
       return;
     }
     done(null, bytes);
   }
   function runStorageImport(file) {
-    if (appStatusEl) appStatusEl.textContent = 'Importファイルを読み込んでいます…';
+    setLiveMsg(appStatusEl, function () {
+      return parmT('host.import.reading');
+    });
     var read = file.arrayBuffer ? file.arrayBuffer()
       : new Promise(function (res, rej) {
           var fr = new FileReader();
@@ -3814,16 +4804,16 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
         if (err) { importFail(exportErrText(err)); return; }
         var data;
         try { data = JSON.parse(new TextDecoder().decode(raw)); }
-        catch (e) { importFail('JSONとして読めません'); return; }
+        catch (e) { importFail(parmT('host.import.notJson')); return; }
         if (!data || data.format !== 'parmos-storage-export' || data.version !== 1) {
-          importFail('Parm OSのExportファイルではありません'); return;
+          importFail(parmT('host.import.notExportFile')); return;
         }
         var ls = data.localStorage;
-        if (!ls || typeof ls !== 'object' || ls.error) { importFail('本体データが含まれていません'); return; }
+        if (!ls || typeof ls !== 'object' || ls.error) { importFail(parmT('host.import.noBodyData')); return; }
         if (typeof ls[LS_DBS_KEY] === 'string') {
           try { var d = JSON.parse(ls[LS_DBS_KEY]);
             if (!d || d.v !== 1 || !Array.isArray(d.dbs)) throw new Error('bad');
-          } catch (e) { importFail('データベース情報が壊れています'); return; }
+          } catch (e) { importFail(parmT('host.import.dbInfoBroken')); return; }
         }
         var apps = [];
         if (data.userApps && Array.isArray(data.userApps.apps)) {
@@ -3837,9 +4827,13 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
           ? data.backupSlots.filter(function (r) { return r && r.slot >= 1 && r.slot <= 5; }) : [];
         var dbCount = 0;
         try { dbCount = JSON.parse(ls[LS_DBS_KEY] || '{}').dbs.length || 0; } catch (e) {}
-        askConfirm('Exportファイル（' + (data.exportedAt || '日時不明') + '）をImportしますか？\n' +
-          'データベース' + dbCount + '件、インストール済みアプリ' + apps.length +
-          '件、バックアップスロット' + slots.length + '件。現在のデータは上書きされます。', function () {
+        askConfirm(function () {
+            return parmT('host.import.confirmTitle',
+                { date: data.exportedAt || parmT('host.import.dateUnknown') }) +
+              parmT('host.import.confirmCounts',
+                { dbCount: dbCount, appCount: apps.length,
+                  slotCount: slots.length });
+          }, function () {
           restorePending = true; wipePending = true;
           var jobs = [];
           if (appsIdbAvailable) jobs.push(appsIdbPut(apps).catch(function () {}));
@@ -3911,7 +4905,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       var spins = 0;
       while (!palm.appExited && !cpu.halted && spins < 30) {
         try { cpu.run(20000); }
-        catch (e) { if (palm) palm.logError('os', '実行時例外: ' + (e && e.message ? e.message : e)); break; }
+        catch (e) { if (palm) palm.logError('os', { id: 'host.errorLog.runtimeException', params: { detail: (e && e.message ? e.message : e) } }); break; }
         if (palm) palm.checkCpuError();
         spins++;
         // Parked where the queued appStopEvent cannot reach it yet:
@@ -4015,11 +5009,11 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
   var btnRun = document.getElementById('btn-run');
   btnRun.addEventListener('click', function () {
     running = !running;
-    btnRun.textContent = running ? '一時停止' : '再開';
+    refreshRunLabel();
   });
   document.getElementById('btn-step').addEventListener('click', function () {
-    running = false; btnRun.textContent = '再開';
-    try { cpu.run(1000); } catch (e) { if (palm) palm.logError('os', '実行時例外: ' + (e && e.message ? e.message : e)); }
+    running = false; refreshRunLabel();
+    try { cpu.run(1000); } catch (e) { if (palm) palm.logError('os', { id: 'host.errorLog.runtimeException', params: { detail: (e && e.message ? e.message : e) } }); }
     if (palm) palm.checkCpuError();
     render(); showRegs();
   });
@@ -4050,7 +5044,7 @@ var JP_FONT_GZ_B64 = "__JPFONT_GZ_B64__";
       // have killed the animation loop silently; record it instead
       // and keep the page alive (the log dedupes repeats).
       try { cpu.run(parseInt(selSpeed.value, 10), FRAME_BUDGET_MS); }
-      catch (e) { if (palm) palm.logError('os', '実行時例外: ' + (e && e.message ? e.message : e)); }
+      catch (e) { if (palm) palm.logError('os', { id: 'host.errorLog.runtimeException', params: { detail: (e && e.message ? e.message : e) } }); }
     }
     if (palm && palm._cmdBarExpire) palm._cmdBarExpire(); // command-bar timeout (§4-204)
     if (palm) palm.checkCpuError(); // log a top-level CPU fault once

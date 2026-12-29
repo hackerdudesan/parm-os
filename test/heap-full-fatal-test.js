@@ -59,8 +59,9 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   check('exactly one Fatal entry for the episode', fatalEntries(palm).length === 1,
     JSON.stringify(palm.errorLog));
   check('the entry names MemPtrNew and the dynamic heap',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('MemPtrNew') && fatalEntries(palm)[0].detail.includes('DynamicHeap'),
-    fatalEntries(palm).length ? fatalEntries(palm)[0].detail : 'none');
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' &&
+      fatalEntries(palm)[0].detail.params.detail.includes('MemPtrNew'),
+    fatalEntries(palm).length ? JSON.stringify(fatalEntries(palm)[0].detail) : 'none');
   for (let i = 0; i < 10; i++) memPtrNew(palm, cpu, 60000);
   check('repeated failures while full do not flood the log', fatalEntries(palm).length === 1,
     'entries=' + fatalEntries(palm).length);
@@ -80,7 +81,7 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   while ((h = memHandleNew(palm, cpu, 60000)) !== 0) n++;
   check('MemHandleNew fills the heap then returns NULL', n >= 8 && h === 0, 'handles=' + n);
   check('one Fatal entry naming MemHandleNew',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('MemHandleNew'),
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemHandleNew'),
     JSON.stringify(palm.errorLog));
 }
 // ---------- MemHandleResize failure ----------
@@ -91,7 +92,7 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   const err = call(palm, cpu, 0xA033, () => { cpu.w32(SP, h); cpu.w32(SP + 4, 2000000); });
   check('MemHandleResize to 2 MB returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
   check('one Fatal entry naming MemHandleResize',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('MemHandleResize'),
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemHandleResize'),
     JSON.stringify(palm.errorLog));
 }
 // ---------- MemPtrResize failure ----------
@@ -102,7 +103,7 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   const err = call(palm, cpu, 0xA01C, () => { cpu.w32(SP, p); cpu.w32(SP + 4, 2000000); });
   check('MemPtrResize to 2 MB returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
   check('one Fatal entry naming MemPtrResize',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('MemPtrResize'),
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemPtrResize'),
     JSON.stringify(palm.errorLog));
 }
 // ---------- DmNewHandle failure ----------
@@ -114,7 +115,7 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   const h = call(palm, cpu, 0xA059, () => { cpu.w32(SP, 0); cpu.w32(SP + 4, 16000000); });
   check('DmNewHandle of 16 MB returns NULL', h === 0, 'h=' + h);
   check('one Fatal entry naming DmNewHandle',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('DmNewHandle'),
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('DmNewHandle'),
     JSON.stringify(palm.errorLog));
 }
 // ---------- DmNewRecord failure ----------
@@ -137,7 +138,7 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   const h = call(palm, cpu, 0xA055, () => { cpu.w32(SP, ref); cpu.w32(SP + 4, IP); cpu.w32(SP + 8, 16000000); });
   check('DmNewRecord of 16 MB returns NULL', h === 0, 'h=' + h);
   check('one Fatal entry naming DmNewRecord',
-    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.includes('DmNewRecord'),
+    fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('DmNewRecord'),
     JSON.stringify(palm.errorLog));
 }
 // ---------- no failure, no entry ----------

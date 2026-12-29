@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 // Parm OS text-rendering regression test (2026-11-25, status doc
 // SS4-29): pins the pixel-level behaviors measured against the ROM
 // reference emulator (Cloudpilot + the user's 3.5 ROM) at 2bpp --
@@ -138,6 +140,8 @@ const strBytes = (s) => { const o = []; for (let i = 0; i < s.length; i++) o.pus
   };
   check('TimeToAscii(13,0,fmt 0) = "1:00"', tta(13, 0, 0) === '1:00', tta(13, 0, 0));
   check('TimeToAscii(13,0,fmt 2) = "13:00"', tta(13, 0, 2) === '13:00', tta(13, 0, 2));
+  // 599-19: AM/PM stays 2-byte in every language (SDK
+  // timeStrLength 9 incl. NUL; SJIS 午前/午後 overflowed buffers).
   check('TimeToAscii(13,0,fmt 1) = "1:00 PM"', tta(13, 0, 1) === '1:00 PM', tta(13, 0, 1));
   // PrefGetPreference(sysPrefTimeFormat) defaults to tfColonAMPM.
   cpu.a[7] = scratch; cpu.w8(scratch, 5); palm.traps[0xA2D1](palm);

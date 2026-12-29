@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 233: host IME raised over Date Book's Event Details dialog.
  *
@@ -131,7 +133,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   form.focusObj.selFirst = 0; form.focusObj.selLast = 1;
   palm.cmdBar = null;
   palm._cmdBarFieldButtons(form, false);
-  ok(palm.cmdBar && palm.cmdBar.buttons.some(b => b && b.name === 'Paste'),
+  ok(palm.cmdBar && palm.cmdBar.buttons.some(b => b && b.name === '\x93\x5c\x82\xe8\x95t\x82\xaf'),
     'shown editable field: Paste button still offered');
 }
 

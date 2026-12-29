@@ -56,8 +56,8 @@ function writeStr(cpu, p, s) {
 }
 
 { const { palm } = makeOs();
-  check('trap count 764', EXPECTED_TRAP_COUNT === 764 &&
-    implementedTrapCount(palm) === 764, EXPECTED_TRAP_COUNT);
+  check('trap count derived', implementedTrapCount(palm) ===
+    EXPECTED_TRAP_COUNT, EXPECTED_TRAP_COUNT);
   const names = { 0xA00A: 'MemHeapPtr', 0xA038: 'MemHeapScramble',
     0xA074: 'DmMoveCategory', 0xA0B5: 'SysSetPerformance',
     0xA0BE: 'SysLaunchConsole', 0xA202: 'WinEnableWindow',

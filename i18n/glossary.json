@@ -1,0 +1,694 @@
+{
+  "format": "parmos-i18n-glossary/1",
+  "languages": {
+    "de": {
+      "terms": [
+        {
+          "basis": "Product name (Palm HotSync); not translated in localized Palm OS versions.",
+          "de": "HotSync",
+          "en": "HotSync",
+          "status": "keep"
+        },
+        {
+          "basis": "Product name (Palm handwriting recognition). Parm OS does not implement it, but the word can appear in strings.",
+          "de": "Graffiti",
+          "en": "Graffiti",
+          "status": "keep"
+        },
+        {
+          "basis": "Product name.",
+          "de": "Palm OS",
+          "en": "Palm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Product name of this project.",
+          "de": "Parm OS",
+          "en": "Parm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Palm OS technical term; kept in English in developer-facing text.",
+          "de": "Creator ID",
+          "en": "Creator ID",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard German UI wording for Cancel (general software convention; not measured on a German Palm ROM). Narrow buttons (35-40px) cannot fit Abbrechen (43px measured); the short noun form Abbruch (33px) is used there (599-12 screen-width decision). One 30px button (Address Lookup) fits neither; Abbr. is used there.",
+          "de": "Abbrechen",
+          "deStems": [
+            "abbrech",
+            "abbruch",
+            "abbr"
+          ],
+          "en": "Cancel",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Delete (general software convention; not measured on a German Palm ROM).",
+          "de": "Löschen",
+          "deStems": [
+            "lösch"
+          ],
+          "en": "Delete",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Done (general software convention; not measured on a German Palm ROM).",
+          "de": "Fertig",
+          "en": "Done",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for New (general software convention; not measured on a German Palm ROM).",
+          "de": "Neu",
+          "en": "New",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Edit (general software convention; not measured on a German Palm ROM). A 35px button cannot fit Bearbeiten (45px); Ändern (29px) is used there (599-12).",
+          "de": "Bearbeiten",
+          "deStems": [
+            "bearbeit",
+            "änder"
+          ],
+          "en": "Edit",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Save (general software convention; not measured on a German Palm ROM).",
+          "de": "Speichern",
+          "deStems": [
+            "speicher"
+          ],
+          "en": "Save",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German word for Category; Palm OS categories are a core concept in every PIM app (not measured on a German Palm ROM).",
+          "de": "Kategorie",
+          "deStems": [
+            "kategori"
+          ],
+          "en": "Category",
+          "status": "standard"
+        },
+        {
+          "basis": "Plural of Kategorie (see Category).",
+          "de": "Kategorien",
+          "deStems": [
+            "kategori"
+          ],
+          "en": "Categories",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Preferences/Settings (general software convention; not measured on a German Palm ROM).",
+          "de": "Einstellungen",
+          "deStems": [
+            "einstellung"
+          ],
+          "en": "Preferences",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German word for Note (general software convention; not measured on a German Palm ROM).",
+          "de": "Notiz",
+          "en": "Note",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German word for Address (not measured on a German Palm ROM).",
+          "de": "Adresse",
+          "deStems": [
+            "adress"
+          ],
+          "en": "Address",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German UI wording for Find/Search (general software convention; not measured on a German Palm ROM).",
+          "de": "Suchen",
+          "deStems": [
+            "such"
+          ],
+          "en": "Find",
+          "status": "standard"
+        },
+        {
+          "basis": "Same word in German.",
+          "de": "Alarm",
+          "en": "Alarm",
+          "status": "standard"
+        },
+        {
+          "basis": "Same word in German UI usage.",
+          "de": "Details",
+          "en": "Details",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German word for Private (Palm record privacy flag; not measured on a German Palm ROM).",
+          "de": "Privat",
+          "en": "Private",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard German word for All (category 'All'; not measured on a German Palm ROM). All Day is Ganztägig, which does not contain Alle (599-12).",
+          "de": "Alle",
+          "deStems": [
+            "alle",
+            "ganztäg"
+          ],
+          "en": "All",
+          "status": "standard"
+        },
+        {
+          "basis": "Unconfirmed candidate for the IrDA beam action; not measured on a German Palm ROM. Parm OS has no IrDA, so this only affects labels.",
+          "de": "Übertragen",
+          "deStems": [
+            "übertrag"
+          ],
+          "en": "Beam",
+          "status": "proposed"
+        },
+        {
+          "basis": "Unconfirmed candidate for a database record in PIM menus; not measured on a German Palm ROM.",
+          "de": "Eintrag",
+          "deStems": [
+            "eintrag",
+            "einträg"
+          ],
+          "en": "Record",
+          "status": "proposed"
+        },
+        {
+          "basis": "Unconfirmed candidate for the default Unfiled category name; not measured on a German Palm ROM. Shortened from Nicht zugeordnet in 599-12: the category trigger clipped the longer form on screen.",
+          "de": "Unzugeordnet",
+          "deStems": [
+            "zugeordnet"
+          ],
+          "en": "Unfiled",
+          "status": "proposed"
+        },
+        {
+          "basis": "Unconfirmed candidate for the Go To button; not measured on a German Palm ROM.",
+          "de": "Gehe zu",
+          "deStems": [
+            "gehe zu"
+          ],
+          "en": "Go To",
+          "status": "proposed"
+        },
+        {
+          "basis": "Standard German word for Date, but Datebook app-name contexts may differ; confirm with the German pack (599-12).",
+          "de": "Datum",
+          "en": "Date",
+          "status": "proposed"
+        },
+        {
+          "basis": "Zeit vs Uhrzeit depends on context (clock time vs duration); confirm per string in 599-12.",
+          "de": "Zeit",
+          "deStems": [
+            "zeit",
+            "uhrzeit"
+          ],
+          "en": "Time",
+          "status": "proposed"
+        }
+      ],
+      "translationNotice": "Die deutsche Übersetzung wurde mit einem LLM aus bereitgestellten Übersetzungstabellen erstellt, ist noch nicht von Muttersprachlern geprüft und kann Fehler enthalten. Korrekturvorschläge bitte als GitHub Issue einreichen."
+    },
+    "fr": {
+      "terms": [
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "HotSync",
+          "fr": "HotSync",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Graffiti",
+          "fr": "Graffiti",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Palm OS",
+          "fr": "Palm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Parm OS",
+          "fr": "Parm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Creator ID",
+          "fr": "Creator ID",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Cancel",
+          "fr": "Annuler",
+          "frStems": [
+            "annul"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Delete",
+          "fr": "Supprimer",
+          "frStems": [
+            "suppr"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Done",
+          "fr": "Terminé",
+          "frStems": [
+            "termin"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "New",
+          "fr": "Nouveau",
+          "frStems": [
+            "nouv"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Edit",
+          "fr": "Modifier",
+          "frStems": [
+            "modif"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Save",
+          "fr": "Enregistrer",
+          "frStems": [
+            "enregistr"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Category",
+          "fr": "Catégorie",
+          "frStems": [
+            "catégor"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Preferences",
+          "fr": "Préférences",
+          "frStems": [
+            "préférenc"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Note",
+          "fr": "Note",
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Address",
+          "fr": "Adresse",
+          "frStems": [
+            "adress"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Find",
+          "fr": "Rechercher",
+          "frStems": [
+            "recherch",
+            "trouv"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Private",
+          "fr": "Privé",
+          "frStems": [
+            "priv"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard fr UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "All",
+          "fr": "Tous",
+          "frStems": [
+            "tout",
+            "jour entier"
+          ],
+          "status": "standard"
+        }
+      ],
+      "translationNotice": "La traduction française a été réalisée avec un LLM, n'a pas encore été relue par des locuteurs natifs et peut contenir des erreurs. Merci de proposer vos corrections sous forme d'issue GitHub."
+    },
+    "it": {
+      "terms": [
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "HotSync",
+          "it": "HotSync",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Graffiti",
+          "it": "Graffiti",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Palm OS",
+          "it": "Palm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Parm OS",
+          "it": "Parm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Creator ID",
+          "it": "Creator ID",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Cancel",
+          "it": "Annulla",
+          "itStems": [
+            "annull"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Delete",
+          "it": "Elimina",
+          "itStems": [
+            "elimin",
+            "cancell"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Done",
+          "it": "Fine",
+          "itStems": [
+            "fine",
+            "fatt"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "New",
+          "it": "Nuovo",
+          "itStems": [
+            "nuov"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Edit",
+          "it": "Modifica",
+          "itStems": [
+            "modific",
+            "modif"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Save",
+          "it": "Salva",
+          "itStems": [
+            "salv"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Category",
+          "it": "Categoria",
+          "itStems": [
+            "categori"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Preferences",
+          "it": "Preferenze",
+          "itStems": [
+            "preferenz"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Note",
+          "it": "Nota",
+          "itStems": [
+            "not"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Address",
+          "it": "Indirizzo",
+          "itStems": [
+            "indirizz",
+            "rubrica"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Find",
+          "it": "Cerca",
+          "itStems": [
+            "cerc",
+            "trov"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Private",
+          "it": "Privato",
+          "itStems": [
+            "privat"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard it UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "All",
+          "it": "Tutti",
+          "itStems": [
+            "tutt",
+            "giorno int"
+          ],
+          "status": "standard"
+        }
+      ],
+      "translationNotice": "La traduzione italiana è stata realizzata con un LLM, non è ancora stata rivista da madrelingua e può contenere errori. Le proposte di correzione possono essere inviate come issue su GitHub."
+    },
+    "es": {
+      "terms": [
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "HotSync",
+          "es": "HotSync",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Graffiti",
+          "es": "Graffiti",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Palm OS",
+          "es": "Palm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Parm OS",
+          "es": "Parm OS",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Creator ID",
+          "es": "Creator ID",
+          "status": "keep"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Cancel",
+          "es": "Cancelar",
+          "esStems": [
+            "cancel"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Delete",
+          "es": "Eliminar",
+          "esStems": [
+            "elimin"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Done",
+          "es": "Hecho",
+          "esStems": [
+            "hech"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "New",
+          "es": "Nuevo",
+          "esStems": [
+            "nuev"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Edit",
+          "es": "Editar",
+          "esStems": [
+            "edit"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Save",
+          "es": "Guardar",
+          "esStems": [
+            "guard"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Category",
+          "es": "Categoría",
+          "esStems": [
+            "categor"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Preferences",
+          "es": "Preferencias",
+          "esStems": [
+            "preferenc"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Note",
+          "es": "Nota",
+          "esStems": [
+            "nota"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Address",
+          "es": "Dirección",
+          "esStems": [
+            "direcc"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Find",
+          "es": "Buscar",
+          "esStems": [
+            "busc"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "Private",
+          "es": "Privado",
+          "esStems": [
+            "privad"
+          ],
+          "status": "standard"
+        },
+        {
+          "basis": "Standard es UI wording (general software convention; not measured on a localized Palm ROM).",
+          "en": "All",
+          "es": "Todos",
+          "esStems": [
+            "tod"
+          ],
+          "status": "standard"
+        }
+      ],
+      "translationNotice": "La traducción al español se ha realizado con un LLM, aún no ha sido revisada por hablantes nativos y puede contener errores. Las propuestas de corrección pueden enviarse como incidencias (issues) en GitHub."
+    }
+  },
+  "note": "Translation glossary and policy (ToDo 599-11). English is the original. A term's status says how firmly its translation is established: 'keep' = do not translate (proper noun / product name), 'standard' = established general UI wording in the target language (basis recorded; not measured on a localized Palm ROM), 'proposed' = a candidate that is NOT confirmed; the validator reports proposed-term mismatches as warnings only, never as rejections. Do not promote a proposed term without a recorded basis. Version 2 (599-12): narrow-button short forms Abbruch/Ändern and Ganztägig stems added after measured-width validation; German app display names recorded as provisional.",
+  "policy": {
+    "abbreviations": "AM/PM are kept as-is (the deDE locale uses 24-hour time, so they are rarely shown). Storage units (KB/MB) and file-format names (PRC/PDB) are kept as-is.",
+    "appDisplayNames": "Initial-app display names (tAIN) are translated (spec decision 2026-12-26); database names never change. Third-party app names are out of scope. German names (599-12, provisional pending user decision): Adresse2 / Kalender2 / Aufgaben2 / Merkzettel2 - the trailing '2' is kept until the user decides.",
+    "ellipsis": "A trailing ellipsis in the original (… or ...) stays an ellipsis in the translation; do not replace it with a period.",
+    "placeholders": "Named placeholders {name} (catalog) and Palm caret placeholders ^0r/^1/^4s etc. (app strings) must appear in the translation exactly as in the English original, including the suffix letter. Control characters (CR/LF/TAB) must match in count.",
+    "tone": "Buttons and menu items are short imperative or noun forms, matching Palm OS style. No trailing period on buttons/labels unless the original has one.",
+    "unitsAndCurrency": "deDE is metric (locale definition, 599-4). Currency stays Deutsche Mark/DM from the Palm OS 3.5 cnty values until the user decides on the euro (undecided, recorded in i18n/README.md 599-4)."
+  },
+  "version": 2
+}

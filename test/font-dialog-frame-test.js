@@ -99,7 +99,7 @@ check('largeBold "A" glyph shifted +15 with its button (x 102)', ink(108, 125) &
 
 // --- OK / Cancel: standard button frame 1px outside the 37x12 rect
 check('OK frame outset extent (39x14)', ink(6, 146) && ink(44, 146) && ink(9, 140) && ink(25, 153) && !ink(6, 140));
-check('Cancel label at the reference x', ink(56, 145) && !ink(55, 145));
+check('Cancel label ink inside its button (599-3: label is now the Japanese two-char form, centered)', [50,52,54,56,58,60,62].some(x => ink(x, 145)));
 
 // --- whole-dialog ink: the three-button reference measures exactly
 // 3319 px in rows 95..159 in every PIM; the old drawing landed at

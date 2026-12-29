@@ -27,12 +27,12 @@ const a2 = heap.alloc(44);
 check('reused dynamic block zeroed', a2 === a1 && allZero(a2, 44),
   'a1=' + a1.toString(16) + ' a2=' + a2.toString(16));
 
-// Storage arena is NOT zeroed (database/resource paths own it).
+// Storage arena IS zeroed too (ToDo 645: TakoShi DmNewRecord residue).
 const s1 = heap.allocStorage(44);
 cpu.mem.fill(0xFF, s1, s1 + 44);
 heap.free(s1);
 const s2 = heap.allocStorage(44);
-check('storage block not zeroed', s2 === s1 && cpu.mem[s2] === 0xFF);
+check('storage block zeroed (645)', s2 === s1 && cpu.mem[s2] === 0);
 
 // In-place grow: extension zeroed, old content kept.
 const g1 = heap.alloc(16);

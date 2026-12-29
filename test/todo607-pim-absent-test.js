@@ -120,6 +120,11 @@ function makePage(storage, fetchImpl) {
   mk('button', 'btn-clear-errlog'); mk('pre', 'err-log');
   mk('button', 'btn-reset-address');
   mk('input', 'prc-file'); mk('input', 'import-file');
+  mk('div', 'lang-select-dialog').style.display = 'none';
+  mk('h2', 'lang-select-title'); mk('p', 'lang-select-note');
+  mk('div', 'lang-select-list'); mk('p', 'lang-select-msg');
+  mk('button', 'lang-select-retry');
+  mk('button', 'lang-select-close');
   mk('div', 'remote-apps-dialog').style.display = 'none';
   mk('h2', 'remote-apps-title'); mk('p', 'remote-apps-note');
   mk('div', 'remote-apps-list'); mk('p', 'remote-apps-msg');
@@ -176,6 +181,19 @@ const stateOf = (storage) => {
 };
 const dialogShown = (page) =>
   page.byId['remote-apps-dialog'].style.display === 'flex';
+const langShown = (page) =>
+  page.byId['lang-select-dialog'].style.display === 'flex';
+// Fresh storage: language selection first (599-6); choosing
+// Japanese (embedded pack, no fetch) then brings the
+// initial-app download offer.
+async function chooseJapaneseIfShown(page) {
+  if (!langShown(page)) return false;
+  const btns = page.byId['lang-select-list'].children;
+  const ja = btns.find(b => b.textContent === 'Japanese') || btns[1];
+  ja.click();
+  await settle(); page.pump(5);
+  return true;
+}
 const rows = (page) => page.byId['remote-apps-list'].children;
 const rowBox = (page, i) => rows(page)[i].children[0];
 const rowName = (page, i) => rows(page)[i].children[1].textContent;
@@ -227,12 +245,19 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
 (async () => {
   // ---- absent: fresh storage, download not done ----
   const storage = makeStorage();
+  // Count app (.prc) fetches only: the language index and the
+  // selected language's manifest are fetched before the dialog
+  // (599-25/599-28), but no app bytes move before the choice.
   let fetches = 0;
-  let page = makePage(storage, () => {
-    fetches++; return Promise.reject(new Error('offline'));
+  let page = makePage(storage, (url) => {
+    if (String(url).endsWith('.prc')) fetches++;
+    return Promise.reject(new Error('offline'));
   });
   page.pump(40); await settle(); page.pump(5);
   check('absent: boot reaches Launcher', status(page).startsWith('アプリ: Launcher'), status(page).split('\n')[0]);
+  check('absent: language selection precedes the download offer',
+    langShown(page) && !dialogShown(page));
+  await chooseJapaneseIfShown(page);
   check('absent: startup dialog offers manual download', dialogShown(page));
   check('absent: dialog lists the four PIM apps among the seven',
     rows(page).length === 7 &&
@@ -243,7 +268,7 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
     page.byId['remote-apps-note'].textContent.includes('同梱されていません') &&
     page.byId['remote-apps-note'].textContent.includes('ダウンロードするものを選んでください'),
     page.byId['remote-apps-note'].textContent);
-  check('absent: nothing fetched before the user chooses', fetches === 0, 'fetches=' + fetches);
+  check('absent: no app fetched before the user chooses', fetches === 0, 'fetches=' + fetches);
   page.byId['remote-apps-later'].click();
   check('absent: あとで closes and records no decision',
     !dialogShown(page) && Object.keys(stateOf(storage)).length === 0);
@@ -292,6 +317,7 @@ const PIM_IDS = ['pim-date', 'pim-addr', 'pim-todo', 'pim-memo'];
   require('./downloaded-pim-seed').seedDownloadedPim(storage2);
   page = makePage(storage2, () => Promise.reject(new Error('offline')));
   page.pump(40); await settle(); page.pump(5);
+  await chooseJapaneseIfShown(page);
   check('seeded: boot reaches Launcher', status(page).startsWith('アプリ: Launcher'), status(page).split('\n')[0]);
   check('seeded: PIM apps are not offered again (only the other three)',
     dialogShown(page) && rows(page).length === 3 &&

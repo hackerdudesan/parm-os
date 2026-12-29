@@ -1,0 +1,320 @@
+{
+ "meta": {
+  "format": "parmos-i18n-excluded/1",
+  "note": "Source string candidates reviewed and decided out of translation scope, with reasons. Reasons: code, identifier, database-name, database-content, proper-noun, debug-log, file-format."
+ },
+ "entries": [
+  {
+   "file": "parmos.js",
+   "text": "use strict",
+   "reason": "code",
+   "note": "directive"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Deutsch",
+   "reason": "proper-noun",
+   "note": "LANG_TABLE nativeName (language name in the language itself, ToDo 599-4); not translated"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Italiano",
+   "reason": "proper-noun",
+   "note": "LANG_TABLE nativeName (language name in the language itself, ToDo 599-22); not translated"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Español",
+   "reason": "proper-noun",
+   "note": "LANG_TABLE nativeName (language name in the language itself, ToDo 599-32); not translated"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Pts",
+   "reason": "identifier",
+   "note": "LANG_TABLE esES currencySymbol/currencyUniqueSymbol (cnty value, ToDo 599-32); not translated"
+  },
+  {
+   "file": "parmos.js",
+   "text": "registry records keep; enumRef/_savedA5/resCache follow the registry lifetimes in the plan",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "session-owned refs close, resident-owned refs (incl. enumRef tokens) keep, untracked refs are reported",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "owner records follow their refs",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "session chunks free, resident/storage/system/host-scratch keep; launch-bound system provenances free",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "counts follow their chunk; counts whose chunk is gone are stale and clear",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "per-lock owner stack follows its chunk; outgoing-session locks on kept chunks release, resident/system locks keep",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "resource-copy cells are registry-resident storage; cleared when their database is deleted",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "current session ends; _sessionSeq keeps counting",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "ordinary FileOpen streams close at session end (temporary stream DBs are deleted); fileModeLeaveOpen streams keep resident",
+   "reason": "debug-log",
+   "note": "resident-state audit descriptions, developer only"
+  },
+  {
+   "file": "parmos.js",
+   "text": "callback address not code: 0x",
+   "reason": "debug-log",
+   "note": "error log entry"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Tbmp",
+   "reason": "identifier",
+   "note": "resource type FourCC"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Talt",
+   "reason": "identifier",
+   "note": "resource type FourCC"
+  },
+  {
+   "file": "parmos.js",
+   "text": "System",
+   "reason": "database-name",
+   "note": "System database name"
+  },
+  {
+   "file": "parmos.js",
+   "text": "chunk size limit",
+   "reason": "debug-log",
+   "note": "heap diagnostic label"
+  },
+  {
+   "file": "parmos.js",
+   "text": "storage heap",
+   "reason": "debug-log",
+   "note": "heap diagnostic label"
+  },
+  {
+   "file": "parmos.js",
+   "text": "dynamic heap",
+   "reason": "debug-log",
+   "note": "heap diagnostic label"
+  },
+  {
+   "file": "parmos.js",
+   "text": "handle cell arena",
+   "reason": "debug-log",
+   "note": "heap diagnostic label"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Saved Preferences",
+   "reason": "database-name",
+   "note": "preference database name"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Unsaved Preferences",
+   "reason": "database-name",
+   "note": "preference database name"
+  },
+  {
+   "file": "parmos.js",
+   "text": "System MIDI Sounds",
+   "reason": "database-name",
+   "note": "sound database name"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Alarm",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Alert",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Bird",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Concerto",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Phone",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Wake up",
+   "reason": "database-content",
+   "note": "System MIDI Sounds record name (data, shown as-is)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Palm Computing",
+   "reason": "proper-noun",
+   "note": "MemCardInfo manufacturer string reported to apps"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Uncaught exception 0x",
+   "reason": "debug-log",
+   "note": "error log entry"
+  },
+  {
+   "file": "prcloader.js",
+   "text": "use strict",
+   "reason": "code",
+   "note": "directive"
+  },
+  {
+   "file": "prcloader.js",
+   "text": "rloc resource present: relocations are not applied in phase 2",
+   "reason": "debug-log",
+   "note": "loader diagnostic, not shown in UI"
+  },
+  {
+   "file": "template.html",
+   "text": "Talt",
+   "reason": "identifier",
+   "note": "resource type FourCC"
+  },
+  {
+   "file": "template.html",
+   "text": "PRC: no code resource #1 (not an application?)",
+   "reason": "debug-log",
+   "note": "internal launch check; not shown (same text catalogued for prcloader.js)"
+  },
+  {
+   "file": "template.html",
+   "text": "resetAppSession blocked: ",
+   "reason": "debug-log",
+   "note": "internal error, not shown in UI"
+  },
+  {
+   "file": "template.html",
+   "text": "Backspace",
+   "reason": "identifier",
+   "note": "KeyboardEvent.key value"
+  },
+  {
+   "file": "template.html",
+   "text": "Enter",
+   "reason": "identifier",
+   "note": "KeyboardEvent.key value"
+  },
+  {
+   "file": "template.html",
+   "text": "Delete",
+   "reason": "identifier",
+   "note": "KeyboardEvent.key value"
+  },
+  {
+   "file": "template.html",
+   "text": "// parmos-storage-export PART ",
+   "reason": "file-format",
+   "note": "export file part header marker"
+  },
+  {
+   "file": "template.html",
+   "text": "English",
+   "reason": "proper-noun",
+   "note": "LANG_CHOICES nativeName (language name in the language itself, ToDo 599-6); not translated"
+  },
+  {
+   "file": "template.html",
+   "text": "Japanese",
+   "reason": "proper-noun",
+   "note": "LANG_CHOICES nativeName (English name per user instruction 2026-12-27, ToDo 599-17; Japanese label garbled on phone); not translated"
+  },
+  {
+   "file": "template.html",
+   "text": "Deutsch",
+   "reason": "proper-noun",
+   "note": "LANG_CHOICES nativeName (language name in the language itself, ToDo 599-6); not translated"
+  },
+  {
+   "file": "template.html",
+   "text": "Italiano",
+   "reason": "proper-noun",
+   "note": "LANG_CHOICES nativeName (language name in the language itself, ToDo 599-22); not translated"
+  },
+  {
+   "file": "template.html",
+   "text": "Español",
+   "reason": "proper-noun",
+   "note": "LANG_CHOICES nativeName (language name in the language itself, ToDo 599-32); not translated"
+  },
+  {
+   "file": "parmos.js",
+   "text": "MemMove refused: dst=0x",
+   "reason": "debug-log",
+   "note": "ToDo 612 wrap/sentinel refusal diagnostic in the error log; developer-facing, not translated (599-31)"
+  },
+  {
+   "file": "parmos.js",
+   "text": "MemSet refused: dst=0x",
+   "reason": "debug-log",
+   "note": "ToDo 612 wrap/sentinel refusal diagnostic in the error log; developer-facing, not translated (599-31)"
+  },
+  {
+   "file": "template.html",
+   "text": "Launcher",
+   "reason": "database-name",
+   "note": "embedded Launcher.prc file/display name in the degraded English catalog (599-28); not translated (599-31)"
+  },
+  {
+   "file": "template.html",
+   "text": "Preferences",
+   "reason": "database-name",
+   "note": "embedded Preferences.prc file name in the degraded English catalog (599-28); not translated (599-31)"
+  },
+  {
+   "file": "template.html",
+   "text": "Prefs",
+   "reason": "database-name",
+   "note": "Prefs database/display name in the degraded English catalog (599-28); not translated (599-31)"
+  }
+ ]
+}

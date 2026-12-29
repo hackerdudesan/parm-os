@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 228 residual (81 app errors left after internal 254):
  * deterministic replay of the Date2 100,000-input monkey test
@@ -125,7 +127,7 @@ check('no app errors after Details date-change OK',
   palm.errorLog.length === 0,
   JSON.stringify(palm.errorLog.map((e) => e.detail + ' x' + e.count)));
 check('day view shows the new date',
-  palm._formById(1000).titleText === 'Jul 27, 27',
+  palm._formById(1000).titleText === '7\x8c\x8e' + ' 27, 27',
   palm._formById(1000).titleText);
 check('moved record retained',
   texts.some((t) => t.includes('Bravo')), texts.length + ' live records');

@@ -167,7 +167,43 @@ function parseBdf(text, filename) {
       }
     }
   }
-  return { name, meta, offsets, widths, stripB64: strip.toString('base64') };
+  return { name, meta, offsets, widths, strip, stripB64: strip.toString('base64') };
+}
+
+// ToDo 599-8: build-time glyph-coverage gate. Every defined
+// Palm Latin byte (tools/latin1-repertoire.js) must have an inked
+// glyph in each of the four Latin text fonts, so a language pack
+// can never ship a character that renders blank. NBSP is the
+// one defined-but-blank byte. The symbol/led fonts carry no
+// Latin range and are exempt.
+const { palmLatinDefined, PALM_LATIN_BLANK_OK } =
+  require('./latin1-repertoire.js');
+const TEXT_FONTS = ['std', 'bold', 'large', 'largeBold'];
+function checkLatin1Coverage(fonts) {
+  const problems = [];
+  for (const name of TEXT_FONTS) {
+    const f = fonts[name];
+    if (!f) { problems.push('missing font ' + name); continue; }
+    const rowBytes = f.meta.rowWords * 2;
+    for (let code = 0x80; code <= 0xFF; code++) {
+      if (!palmLatinDefined(code) || PALM_LATIN_BLANK_OK.includes(code))
+        continue;
+      const i = code - f.meta.firstChar;
+      if (f.widths[i] < 0) {
+        problems.push(`${name}: 0x${code.toString(16)} has no advance`);
+        continue;
+      }
+      let ink = false;
+      for (let r = 0; r < f.meta.height && !ink; r++)
+        for (let b = f.offsets[i]; b < f.offsets[i + 1]; b++)
+          if ((f.strip[r * rowBytes + (b >> 3)] >> (7 - (b & 7))) & 1) {
+            ink = true; break;
+          }
+      if (!ink)
+        problems.push(`${name}: 0x${code.toString(16)} glyph is blank`);
+    }
+  }
+  return problems;
 }
 
 function serializeParmFonts(fonts) {
@@ -188,6 +224,10 @@ function buildFonts() {
     if (f.name !== name) throw new Error(`${path.basename(file)}: X_PALM_FONT_NAME is ${JSON.stringify(f.name)}, expected ${JSON.stringify(name)}`);
     fonts[name] = f;
   }
+  const coverage = checkLatin1Coverage(fonts);
+  if (coverage.length)
+    throw new Error('Latin-1 glyph coverage failed (ToDo 599-8):\n' +
+      coverage.join('\n'));
   const out = serializeParmFonts(fonts);
   const target = path.join(ROOT, 'parmfont.js');
   fs.writeFileSync(target, out);
@@ -196,4 +236,4 @@ function buildFonts() {
 }
 
 if (require.main === module) buildFonts();
-module.exports = { buildFonts, parseBdf, serializeParmFonts };
+module.exports = { buildFonts, parseBdf, serializeParmFonts, checkLatin1Coverage };

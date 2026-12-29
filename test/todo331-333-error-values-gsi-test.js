@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /* ToDo 331 (Dm error-code audit) + ToDo 333 (Graffiti Shift
  * Indicator not displayed), 2026-12-20.
  *
@@ -110,13 +112,13 @@ function errString(err) {
   return s;
 }
 check('SysErrString(0x0C02) names the Feature Manager',
-  /Feature/.test(errString(0x0C02)), errString(0x0C02));
+  errString(0x0C02).includes('\x83t\x83B\x81[\x83`\x83\x83\x83}\x83l\x81[\x83W\x83\x83'), errString(0x0C02));
 check('SysErrString(0x0102) is memory-out-of-space',
-  /Memory out of space/.test(errString(0x0102)), errString(0x0102));
+  errString(0x0102).includes('\x83\x81\x83\x82\x83\x8a\x82\xcc\x8b\xf3\x82\xab\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1'), errString(0x0102));
 check('SysErrString(0x0502) names the System Manager',
-  /System/.test(errString(0x0502)), errString(0x0502));
+  errString(0x0502).includes('\x83V\x83X\x83e\x83\x80\x83}\x83l\x81[\x83W\x83\x83'), errString(0x0502));
 check('SysErrString(0x0207) names the Data Manager',
-  /Data Manager/.test(errString(0x0207)), errString(0x0207));
+  errString(0x0207).includes('\x83f\x81[\x83^\x83}\x83l\x81[\x83W\x83\x83'), errString(0x0207));
 
 // ToDo 333: shift state internal, glyph not drawn.
 // The memo list form carries no GSI object; use a synthetic form

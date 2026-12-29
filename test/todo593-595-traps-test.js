@@ -41,8 +41,8 @@ function readStr(cpu, p) {
   return s;
 }
 { const { palm } = makeOs();
-  check('trap count 764', EXPECTED_TRAP_COUNT === 764 &&
-    implementedTrapCount(palm) === 764, EXPECTED_TRAP_COUNT);
+  check('trap count derived', implementedTrapCount(palm) ===
+    EXPECTED_TRAP_COUNT, EXPECTED_TRAP_COUNT);
   check('names', trapName(0xA367) === 'SerialDispatch' &&
     trapName(0xA2AA) === 'DlkSetLogEntry' &&
     trapName(0xA3F2) === 'EvtWakeupWithoutNilEvent');

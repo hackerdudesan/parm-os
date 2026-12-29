@@ -62,7 +62,13 @@ class ParmDriver {
   get dead() { return !!(this.cpu.halted || this.cpu.error || this.palm.appExited); }
 
   async launch() {
-    launchApp(this.cpu, this.palm, this.prcBytes, { systemBytes: this.systemBytes });
+    // ToDo 611: hand over the pruned-System resource list exactly as
+    // template.html does, so generic system alerts (Talt 10024 etc.)
+    // show their placeholder instead of silently returning 0.
+    const removedSysRes = JSON.parse(fs.readFileSync(
+      path.join(ROOT, 'testapp', 'real', 'NotIncludedResources.json'), 'utf8'));
+    launchApp(this.cpu, this.palm, this.prcBytes,
+      { systemBytes: this.systemBytes, removedSysRes });
     this.launched = true;
     this.run(1000000); // let the app reach its first event loop / draw
   }

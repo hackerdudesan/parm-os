@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 235: Date2 app-error cluster left after ToDo 234
  * (internal 260 PIM monkey, 100,000 inputs: 27 errors --
@@ -145,7 +147,7 @@ check('back on day view with no app errors',
   palm.errorLog.length === 0,
   'form=' + (palm.activeForm && palm.activeForm.id) + ' err=' + errText());
 check('day view shows the moved record\'s new day, uncorrupted',
-  palm._formById(1000).titleText === 'Jul 27, 27',
+  palm._formById(1000).titleText === '7\x8c\x8e' + ' 27, 27',
   palm._formById(1000).titleText);
 
 tap(94, 71); // row taps like the monkey's afterwards
@@ -155,7 +157,7 @@ check('row taps afterwards raise no app errors',
 
 key(0x0C); // pageDown with no modal up still reaches the day view
 check('pageDown after the alert advances the day',
-  palm._formById(1000).titleText === 'Jul 28, 27' &&
+  palm._formById(1000).titleText === '7\x8c\x8e' + ' 28, 27' &&
   palm.errorLog.length === 0,
   palm._formById(1000).titleText + ' err=' + errText());
 

@@ -233,9 +233,11 @@ const fatalOf = (storage) => {
   let fat = fatalOf(storage);
   check('quota failure on the database save records one Fatal entry', fat.length === 1,
     JSON.stringify(fat));
+  // ToDo 599-7: detail is a catalog template (ja text
+  // 「Storageを使い切りました（…）」).
   check('the entry says storage was exhausted',
-    fat.length === 1 && fat[0].detail.includes('Storageを使い切りました'),
-    fat.length ? fat[0].detail : 'none');
+    fat.length === 1 && fat[0].detail && fat[0].detail.id === 'host.errorLog.storageFull',
+    fat.length ? JSON.stringify(fat[0].detail) : 'none');
   check('the panel shows it with the Fatalエラー label',
     page.byId['err-log'].textContent.includes('Fatalエラー'),
     page.byId['err-log'].textContent.split('\n')[0]);

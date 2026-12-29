@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 const { EXPECTED_TRAP_COUNT } = require('./trap-count.js');
 /* Audit batch 391-400 + 471 FtrGetByIndex + 472 UIColor table
  * (measured on CloudpilotEmu + Palm IIIc ROM) + 473 WinDrawChar
@@ -81,13 +83,13 @@ check('393 list row height follows list font',
 
 // 395 date formats (shared implementation + prefs)
 check('395 dfMDYWithSlashes', palm._dateToAsciiStr(12, 20, 2026, 0) === '12/20/26');
-check('395 dfMDYLongWithComma', palm._dateToAsciiStr(12, 20, 2026, 7) === 'Dec 20, 2026');
-check('395 dfDMYLongNoDay', palm._dateToAsciiStr(12, 20, 2026, 10) === 'Dec 2026');
+check('395 dfMDYLongWithComma', palm._dateToAsciiStr(12, 20, 2026, 7) === '12\x8c\x8e' + ' 20, 2026');
+check('395 dfDMYLongNoDay', palm._dateToAsciiStr(12, 20, 2026, 10) === '12\x8c\x8e' + ' 2026');
 check('395 long formats fit 15 with NUL',
   [7, 8, 9, 10, 11, 12, 13].every(f => palm._dateToAsciiStr(9, 30, 2026, f).length <= 14));
 cpu.a[7] = SP; cpu.w8(SP, 12); cpu.w8(SP + 2, 20); cpu.w16(SP + 4, 2026); cpu.w8(SP + 6, 7); cpu.w32(SP + 8, OUT);
 palm.traps[0xA266](palm); // DateToAscii
-check('395 DateToAscii trap uses shared core', readStr(OUT) === 'Dec 20, 2026', readStr(OUT));
+check('395 DateToAscii trap uses shared core', readStr(OUT) === '12\x8c\x8e' + ' 20, 2026', readStr(OUT));
 
 // 396 menu state + title rect / FrmPointInTitle
 const form = { bounds: { x: 0, y: 0, w: 160, h: 160 }, modal: false,

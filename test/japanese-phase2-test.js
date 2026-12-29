@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 8 phase 2 (§4-172) — Japanese EDITING semantics. Phase 1
  * (display) and phase 3 (input) shipped earlier; this file pins
@@ -29,7 +31,8 @@
  *     character — never across a double-byte boundary.
  *  4. Lm/Om: the locale follows the active language (ja/JP in
  *     Japanese mode, en/US in English mode) instead of the
- *     hard-coded enUS stub; LmGetNumLocales counts both locales.
+ *     hard-coded enUS stub; LmGetNumLocales counts all locales
+ *     (enUS/jaJP/deDE since ToDo 599-4, +frFR/itIT since 599-21/22).
  *  5. Kinsoku (JIS X 4051): a wrapped line may not start with a
  *     closing/prohibited character (、。・）」 small kana, ー …)
  *     nor end with an opening bracket; checked through the wrap
@@ -197,7 +200,7 @@ function strAddr(palm, cpu, s) {
     return cpu.d[0] | 0;
   };
   const readLoc = (cpu, p) => String.fromCharCode(cpu.r8(p), cpu.r8(p + 1), cpu.r8(p + 2), cpu.r8(p + 3));
-  for (const [lang, want, country, tz] of [[6, 'jaJP', 'Japan', 540], [0, 'enUS', 'United States', -480]]) {
+  for (const [lang, want, country, tz] of [[6, 'jaJP', '\x93\xfa\x96{', 540], [0, 'enUS', 'United States', -300]]) {
     const { cpu, palm } = makeOs(lang);
     const buf = palm.heap.alloc(32);
     call(palm, cpu, 0xA3AF, 4, () => cpu.w32(SP, buf)); // OmGetCurrentLocale
@@ -205,7 +208,7 @@ function strAddr(palm, cpu, s) {
     call(palm, cpu, 0xA3AF, 6, () => cpu.w32(SP, buf)); // OmGetSystemLocale
     chk(`OmGetSystemLocale (${want})`, readLoc(cpu, buf) === want, readLoc(cpu, buf));
     const n = call(palm, cpu, 0xA40A, 1, () => {}); // LmGetNumLocales
-    chk('LmGetNumLocales = 2 (enUS + jaJP)', n === 2, n);
+    chk('LmGetNumLocales = 6 (enUS + jaJP + deDE + frFR + itIT + esES, ToDo 599-32)', n === 6, n);
     // LmLocaleToIndex for both locales
     const locP = strAddr(palm, cpu, ''); const idxP = palm.heap.alloc(4);
     cpu.w8(locP, want.charCodeAt(0)); cpu.w8(locP + 1, want.charCodeAt(1)); cpu.w8(locP + 2, want.charCodeAt(2)); cpu.w8(locP + 3, want.charCodeAt(3)); cpu.w8(locP + 4, 0);

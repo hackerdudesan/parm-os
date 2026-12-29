@@ -130,8 +130,10 @@ const lossDb = palm2.databases.find(d => d.name === 'LossDB');
 check('unmaterialized archived record kept with bytes',
   !!lossDb && lossDb.records.length === 1 &&
   lossDb.records[0]._pendingDataB64 === dataB64);
+// ToDo 599-7: detail is a catalog template {id, params}.
 check('import failure logged',
-  palm2.errorLog.some(e => e.detail.includes('LossDB')));
+  palm2.errorLog.some(e => e.detail && e.detail.id === 'os.errorLog.restoreRecordFailed' &&
+    e.detail.params && e.detail.params.name === 'LossDB' && e.detail.params.uid === 42));
 const snap = palm2.exportDataDbs();
 const outDb = snap.dbs.find(d => d.name === 'LossDB');
 check('export writes preserved bytes back',

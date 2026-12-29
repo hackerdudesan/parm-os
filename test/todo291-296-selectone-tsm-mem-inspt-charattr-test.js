@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 const { EXPECTED_TRAP_COUNT } = require('./trap-count.js');
 /*
  * ToDos 291-296 (internal 294 pre-test):
@@ -114,7 +116,7 @@ check('implemented trap count matches source definitions',
   const args = () => { cpu.w32(SP, HOUR); cpu.w32(SP + 4, MIN); cpu.w32(SP + 8, 0); };
   call(0xA34F, args);
   check('NULL title uses the default dialog title',
-    palm.selTime.title === 'Set Time', palm.selTime.title);
+    palm.selTime.title === '\x8e\x9e\x8d\x8f\x82\xf0\x90\xdd\x92\xe8', palm.selTime.title);
   tap(105, 20); // change working hour to hourTop row
   tap(68, 146); // Cancel
   const ret = call(0xA34F, args);

@@ -89,7 +89,13 @@ function firstUnimplemented(palm) {
   check('callback fault isolated into lastCbError', !!palm.lastCbError && palm.lastCbError.includes('CHK'), String(palm.lastCbError));
   check('caller cpu.error restored after callback fault', cpu.error === null);
   const e = palm.errorLog.find(x => x.kind === 'callback');
-  check('callback fault logged', !!e && e.detail.includes('CHK'), JSON.stringify(palm.errorLog));
+  // 599-19: core-gap faults log a catalog template detail
+  // { id, params } (rendered by the host in the display
+  // language), not a plain string.
+  check('callback fault logged', !!e && e.coreGap === true &&
+    e.detail.id === 'os.errorLog.cpuCoreGap' &&
+    e.detail.params.detail.includes('CHK'),
+    JSON.stringify(palm.errorLog));
 }
 
 // ---------- 4. top-level CPU fault via checkCpuError ----------

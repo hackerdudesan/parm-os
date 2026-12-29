@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 434/435/437 size batch (2026-12-20):
  *  434 script comments stripped from the final build only
@@ -51,7 +53,7 @@ for (const f of ['cpu68k.js', 'parmfont.js', 'parmos.js', 'prcloader.js']) {
 // ---- built page ----
 const html = fs.readFileSync(BASE + 'index.html', 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-check('boot screen present', html.includes('<div id="boot-screen">Parm OS booting....</div>'));
+check('boot screen present', html.includes('id="boot-screen" data-i18n="host.boot.starting">Parm OS booting....'));
 check('435: firmware font not embedded',
   !html.includes('buildFont') && !html.includes('__FONT__'));
 check('434: known script comments absent from build',

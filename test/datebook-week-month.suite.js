@@ -47,7 +47,7 @@ const FB = 0xF00000;
 let fails = 0;
 function check(name, cond, extra) { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? ' — ' + extra : '')); if (!cond) fails++; }
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MON = ['1\x8c\x8e', '2\x8c\x8e', '3\x8c\x8e', '4\x8c\x8e', '5\x8c\x8e', '6\x8c\x8e', '7\x8c\x8e', '8\x8c\x8e', '9\x8c\x8e', '10\x8c\x8e', '11\x8c\x8e', '12\x8c\x8e']; // 599-3: Japanese mode month names (SJIS byte strings)
 const DAY = 86400000;
 function sundayOf(d) { return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay())); }
 function piece(d) { return MON[d.getUTCMonth()] + " '" + String(d.getUTCFullYear() % 100).padStart(2, '0'); }

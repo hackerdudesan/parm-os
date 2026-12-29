@@ -25,6 +25,27 @@ const parmFontJs = fs.readFileSync(path.join(dir, 'parmfont.js'), 'utf8');
 const jpFontJs = fs.readFileSync(path.join(dir, 'jpfont.js'), 'utf8');
 const palmJs = fs.readFileSync(path.join(dir, 'parmos.js'), 'utf8');
 const prcJs = fs.readFileSync(path.join(dir, 'prcloader.js'), 'utf8');
+// ToDo 599-3: embedded en/ja language packs, generated from
+// i18n/catalog.json by tools/i18n-build-packs.js. The build
+// refuses a stale packs.js so the shipped strings always match
+// the catalog.
+require('child_process').execFileSync(
+  process.execPath, [path.join(dir, 'tools/i18n-build-packs.js'), '--check'],
+  { stdio: 'inherit' });
+// ToDo 599-10: layer-B translation table (initial-app PRC
+// resources) must match the source PRCs in bundleApp/, so a
+// changed PIM/Prefs/Launcher/System resource cannot silently
+// drift away from i18n/app-strings.json.
+require('child_process').execFileSync(
+  process.execPath, [path.join(dir, 'tools/i18n-prc.js'), 'check'],
+  { stdio: 'inherit' });
+const i18nPacksJs = fs.readFileSync(path.join(dir, 'i18n/packs.js'), 'utf8');
+// ToDo 599-5: language-pack format / manifest / download+cache
+// machinery, plus the current internal number packs check their
+// supported range against (version.json is the source of truth).
+const i18nLangpackJs = fs.readFileSync(path.join(dir, 'i18n/langpack.js'), 'utf8');
+const parmInternal = JSON.parse(
+  fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).internal;
 const { syncPrefsBuild } = require('./testapp/make-prc.js');
 // ToDo 387: the old __SAMPLEPRC_B64__ placeholder no longer
 // exists in template.html; its generation was dead work.
@@ -87,6 +108,66 @@ for (const [name, set] of Object.entries(JP_FONT_DATA)) {
   jpBuffers.push(raw);
 }
 const jpFontGzB64 = gzPayload({ sets: jpSets }, jpBuffers);
+// ToDo 599-15 embed-all test builds (user decision
+// 2026-12-26: embed everything while testing, download in
+// the production release). PARM_EMBED_ALL=1 additionally
+// embeds the initial-app bytes and every locale set staged
+// under i18n/out/<locale>/ (manifest + pack + files, as
+// placed for production download), so the test page needs
+// no download. The production build (no env) is unchanged.
+// ToDo 599-35 per-language distribution builds (user
+// instruction 2026-12-28): PARM_LOCALE=<locale> embeds only
+// that locale's set plus the language-neutral initial apps,
+// and marks the payload fixedLocale so the page boots in
+// that language with the set preinstalled -- no first-launch
+// language selection, no download dialog -- for saving and
+// running the single HTML file locally.
+const fixedLocale = process.env.PARM_LOCALE || null;
+if (fixedLocale && !/^[a-z]{2}[A-Z]{2}$/.test(fixedLocale))
+  throw new Error('PARM_LOCALE must be a locale code like enUS/jaJP: ' +
+    fixedLocale);
+const embedAll = process.env.PARM_EMBED_ALL === '1' || !!fixedLocale;
+const embedBuffers = [];
+let embedMeta = null;
+if (embedAll) {
+  const remoteBytes = bundle.remote.map((a) => {
+    const bytes = fs.readFileSync(path.join(dir, 'bundleApp', a.sourceFile));
+    embedBuffers.push(bytes);
+    return [a.file, bytes.length];
+  });
+  const locales = [];
+  const outRoot = path.join(dir, 'i18n/out');
+  for (const locale of fs.readdirSync(outRoot).sort()) {
+    if (fixedLocale && locale !== fixedLocale) continue;
+    const locDir = path.join(outRoot, locale);
+    const manifestPath = path.join(locDir, 'manifest.json');
+    if (!fs.statSync(locDir).isDirectory() ||
+        !fs.existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const packEntry = manifest.files.find((f) => f.role === 'pack');
+    const pack = JSON.parse(
+      fs.readFileSync(path.join(locDir, packEntry.file), 'utf8'));
+    const files = manifest.files
+      .filter((f) => f.role === 'initialApp')
+      .map((f) => {
+        const bytes = fs.readFileSync(path.join(locDir, f.file));
+        if (bytes.length !== f.size)
+          throw new Error('embed-all size mismatch: ' + locale + '/' + f.file);
+        embedBuffers.push(bytes);
+        return [f.file, bytes.length];
+      });
+    locales.push({ locale, manifest, pack, files });
+    console.log('embed-all locale: ' + locale + ' (' + files.length +
+      ' initial apps + pack, from i18n/out/' + locale + '/)');
+  }
+  if (!locales.length)
+    throw new Error(fixedLocale
+      ? 'PARM_LOCALE=' + fixedLocale +
+        ' but no locale set under i18n/out/' + fixedLocale + '/'
+      : 'PARM_EMBED_ALL=1 but no locale set under i18n/out/');
+  embedMeta = { remoteBytes, locales,
+    ...(fixedLocale ? { fixedLocale } : {}) };
+}
 const appsGzB64 = gzPayload(
   { apps: appsList.map((a) => [a.label, a.bytes.length, a.kind]),
     // ToDo 495/604: initial-app catalog (no bytes): the page
@@ -94,8 +175,9 @@ const appsGzB64 = gzPayload(
     // directory at startup and
     // again from the post-startup reinstall menu item.
     remote: bundle.remote.map((a) =>
-      [a.file, a.displayName, a.size, a.type, a.creator]) },
-  appsList.map((a) => a.bytes));
+      [a.file, a.displayName, a.size, a.type, a.creator]),
+    ...(embedMeta ? { embedAll: embedMeta } : {}) },
+  [...appsList.map((a) => a.bytes), ...embedBuffers]);
 // Size accounting per measure (ToDo 434/435/437), against the
 // previous embedding forms.
 const appsObjB64Json = JSON.stringify(Object.fromEntries(
@@ -113,6 +195,9 @@ const PLACEHOLDERS = [
   ['/*__CPU68K__*/', cpuJs],
   ['/*__PARMFONT__*/', parmFontJs],
   ['__JPFONT_GZ_B64__', jpFontGzB64],
+  ['/*__I18N_PACKS__*/', i18nPacksJs],
+  ['__PARM_INTERNAL__', String(parmInternal)],
+  ['/*__I18N_LANGPACK__*/', i18nLangpackJs],
   ['/*__PARMOS__*/', palmJs],
   ['/*__PRCLOADER__*/', prcJs],
   ['__EMBEDDED_APPS_GZ_B64__', appsGzB64],
@@ -150,5 +235,13 @@ for (const [idx, body] of scriptBlocks.entries()) {
 }
 new vm.Script(scriptBlocks.join('\n'), { filename: 'index.html all scripts' });
 console.log('script compile check: ' + scriptBlocks.length + ' blocks OK');
-fs.writeFileSync(path.join(dir, 'index.html'), html);
-console.log('index.html: ' + byteLen(html) + ' bytes');
+// ToDo 599-35: PARM_OUT writes the build to a chosen file
+// (per-language distribution HTML) instead of index.html, so
+// a locale build never clobbers the candidate index.html.
+const outPath = process.env.PARM_OUT
+  ? path.resolve(process.env.PARM_OUT)
+  : path.join(dir, 'index.html');
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
+fs.writeFileSync(outPath, html);
+console.log(outPath + ': ' + byteLen(html) + ' bytes' +
+  (fixedLocale ? ' (fixed locale ' + fixedLocale + ')' : ''));

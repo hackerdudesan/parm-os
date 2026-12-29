@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDo 237: the last Date2 app error after ToDo 236
  * (internal 262 PIM monkey, 100,000 inputs: DateDay.c:4448
@@ -125,17 +127,17 @@ function scenario(iconEntry) {
 
 const icon = scenario(true);
 check('icon entry: Details shows the Dec 6 occurrence',
-  icon.detailsDate === 'Sun, 12/6/26', icon.detailsDate);
+  icon.detailsDate === '\x93\xfa' + ', 12/6/26', icon.detailsDate);
 check('icon entry: app bug reproduces (Record not on day, ' +
   'display date stays Dec 6) — Fatal Alert on the reference',
-  icon.form === 1000 && icon.title === 'Dec 6, 26' &&
+  icon.form === 1000 && icon.title === '12\x8c\x8e' + ' 6, 26' &&
   icon.errors.some(e => e.includes('Record not on day')),
   JSON.stringify(icon));
 
 const btn = scenario(false);
 check('Details-button entry: clean, display date follows ' +
   'the saved record to Dec 1',
-  btn.form === 1000 && btn.title === 'Dec 1, 26' &&
+  btn.form === 1000 && btn.title === '12\x8c\x8e' + ' 1, 26' &&
   btn.errors.length === 0,
   JSON.stringify(btn));
 

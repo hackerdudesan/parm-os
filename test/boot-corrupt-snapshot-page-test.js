@@ -182,8 +182,11 @@ const status = (page) => page.byId['app-status'].textContent;
   check('HOME returns to the Launcher', status(page).startsWith('アプリ: Launcher'), status(page).split('\n')[0]);
 
   const errRaw = storage.getItem('parmos.errlog.v1') || '';
+  // ToDo 599-7: the saved detail is a catalog template (ja text
+  // 「保存データの復元に失敗 ({name}): {detail}」), not rendered text.
   check('restore failure was recorded in the saved error log',
-    errRaw.includes('復元に失敗') && errRaw.includes('BadB'), errRaw.slice(0, 200));
+    errRaw.includes('"id":"os.errorLog.restoreFailed"') && errRaw.includes('"name":"BadB"'),
+    errRaw.slice(0, 200));
   const dbsRaw = storage.getItem('parmos.dbs.v1') || '';
   check('good databases survived the round trip',
     dbsRaw.includes('GoodA') && dbsRaw.includes('GoodC'), dbsRaw.slice(0, 120));

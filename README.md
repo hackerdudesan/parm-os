@@ -13,7 +13,7 @@ Parm OSは、ブラウザで動くPalm OS 3.5互換の環境です。Palm OSのR
 - Palm IIIc相当（160×160カラー、Palm OS 3.5）をソフトウェアレベルで再現
 - Palm OSのROMは不要で、すぐに利用することができます。
 - 単一HTMLで動作するため、PC、スマホなどに保存しても動作します。
-- 日本語表示に対応しています。
+- 国際化に対応しています。現在、英語、日本語、ドイツ語、イタリア語、フランス語、スペイン語に対応しています。
 - APIレベルでの互換性確保を目指していますが、互換性は発展途上です。
 
 ## 使い方
@@ -101,7 +101,7 @@ Public page: <https://tatsushi.com/parmos/>
 - Reproduces a Palm IIIc-class environment (160×160 color, Palm OS 3.5) at the software level
 - No Palm OS ROM is required, so you can start using it right away.
 - Runs as a single HTML file, so it also works when saved on a PC, smartphone, or other device.
-- Japanese display support
+- Internationalization support: currently English, Japanese, German, Italian, French, and Spanish
 - Aims for API-level compatibility, though compatibility is still a work in progress.
 
 ## How to use

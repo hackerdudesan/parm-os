@@ -114,7 +114,11 @@ function probeOne(entry, inputs, seed) {
     palm.traps[0xA11D] = (os) => { orig(os); if (!cpu.suspended) evtReturns++; };
     palm.onError = (e) => {
       if (e.kind !== 'trap')
-        errors.push({ kind: e.kind, detail: String(e.detail || '').slice(0, 200), app: current });
+        errors.push({ kind: e.kind, app: current,
+          // Callback details are objects; String() made them
+          // "[object Object]" and hid the fault kind/entry.
+          detail: (typeof e.detail === 'object' && e.detail !== null
+            ? JSON.stringify(e.detail) : String(e.detail || '')).slice(0, 300) });
     };
     for (const m of ['_drawText', '_drawTextColor']) {
       if (typeof palm[m] !== 'function' || palm[m]._probeHook) continue;
@@ -184,7 +188,16 @@ function probeOne(entry, inputs, seed) {
     runIdle(900000, 60000);
   }
   function modalUp() {
+    // ToDo 622: every OS modal that consumes input itself, not
+    // just alert/doDialog/menu/cmdBar. MathU, MobileWrite and
+    // MEIRecogPad RakuHira were counted as hang suspects while
+    // a FrmHelp dialog (helpDlg) was up and correctly consuming
+    // taps; the same false positive applies to the selector
+    // dialogs and popups below.
     return !!(palm && (palm.alert || palm.doDialog || palm.menuUI ||
+      palm.helpDlg || palm.popList || palm.selDay || palm.selTime ||
+      palm.selFont || palm.selSec || palm.selColor ||
+      palm.phoneLookup || palm.catEdit ||
       (palm.cmdBar && palm.cmdBar.pendingAction)));
   }
 
@@ -279,8 +292,13 @@ function probeOne(entry, inputs, seed) {
       // A modal (alert/dialog/menu/feedback) legitimately parks
       // outside EvtGetEvent; only a non-modal no-return streak
       // is a hang suspect.
+      // ToDo 635: SysTaskDelay/timed waits park outside
+      // EvtGetEvent legitimately (pToolSetZapper 2s notices);
+      // suspended/timedWait is not a hang suspect (monkey side
+      // already excludes cpu.suspended).
       if (evtReturns === before && !palm.appExited && !cpu.error &&
-          !modalUp()) {
+          !modalUp() && !cpu.suspended &&
+          !(palm.timedWait && !palm.timedWait.done)) {
         if (++noEvtStreak >= 20) rec.hangSuspectInputs++;
       } else noEvtStreak = 0;
       if (palm.appExited) { rec.exitedAtInput = i; break; }
@@ -307,10 +325,19 @@ function probeOne(entry, inputs, seed) {
     .test(text);
   rec.specText = specText;
   const exited = rec.exitedAtLaunch || rec.exitedAtInput != null;
+  // ToDo 635: allocation failure returned as NULL is documented
+  // behaviour; apps that probe memory size (PilOth halving its
+  // hash table, TK Memory Checker filling storage) handle it
+  // and complete. Heap-full-only errors with all inputs done
+  // and no halt/fault/hang are notice, not fail.
+  const heapOnly = rec.errorCount > 0 && errors.every(e =>
+    e.kind === 'fatal' && /heapFull/.test(e.detail));
+  rec.heapFullOnly = heapOnly;
   if (rec.launchError || rec.cpuError || (rec.halted && !exited) ||
-      rec.errorCount > 0 || rec.unimplemented.length > 0 ||
+      (rec.errorCount > 0 && !heapOnly) || rec.unimplemented.length > 0 ||
       rec.hangSuspectInputs > 0)
     rec.verdict = 'fail';
+  else if (heapOnly && !exited) rec.verdict = 'notice';
   else if (exited)
     rec.verdict = specText ? 'spec-exit' : 'exited';
   else if (rec.modalAtEnd) rec.verdict = 'notice';

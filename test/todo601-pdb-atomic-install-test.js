@@ -35,8 +35,10 @@ check('oversized pdb not registered',
   !palm.databases.some(d => d.name === 'BigDict'));
 check('storage heap untouched after failed install', freeBytes() === free0,
   freeBytes() + ' vs ' + free0);
+// ToDo 599-7: detail is a catalog template {id, params}.
 check('install failure logged once',
-  palm.errorLog.filter(e => e.detail.includes('BigDict')).length === 1,
+  palm.errorLog.filter(e => e.detail && e.detail.id === 'os.errorLog.dbInstallNoSpace' &&
+    e.detail.params && e.detail.params.name === 'BigDict').length === 1,
   JSON.stringify(palm.errorLog.map(e => e.detail)));
 
 // Fitting database installs normally.

@@ -34,7 +34,7 @@ ok(palm._daysInMonth(2026, 2) === 28 && palm._daysInMonth(2024, 2) === 29, 'days
 // compute tap coordinates from the dialog layout (month buttons:
 // x=11+(m-1)%6*23, y=33+floor((m-1)/6)*14, 22x13; day cells:
 // x=9+col*20, y=75+row*10, 20x10, cell = weekdayOf(y,m,1)+day-1).
-const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MN = ['1\x8c\x8e', '2\x8c\x8e', '3\x8c\x8e', '4\x8c\x8e', '5\x8c\x8e', '6\x8c\x8e', '7\x8c\x8e', '8\x8c\x8e', '9\x8c\x8e', '10\x8c\x8e', '11\x8c\x8e', '12\x8c\x8e']; // 599-3: Japanese mode month names (SJIS byte strings)
 const today = palm._todayYMD();
 const titleOf = (y, m, d) => MN[m - 1] + ' ' + d + ', ' + String(y % 100).padStart(2, '0');
 const tapDay = (y, m, d) => {

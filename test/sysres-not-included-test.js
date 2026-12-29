@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * §4-96 (ToDo 23): the embedded System.prc contains only the
  * resources actually used; the ones not included are listed in
@@ -113,10 +115,10 @@ function boot(opts) {
 
   // Placeholder alert for Talt 10002 (list entry: 1 button, label "OK").
   const a1 = s.palm.alert;
-  check('A: FrmAlert(10002) shows the placeholder alert', !!a1 && a1.id === 10002 && a1.title === '削除済みアラート',
+  check('A: FrmAlert(10002) shows the placeholder alert', !!a1 && a1.id === 10002 && a1.title === '\x8d\xed\x8f\x9c\x8d\xcf\x82\xdd\x83A\x83\x89\x81[\x83g',
     a1 && (a1.id + ' / ' + a1.title));
   check('A: placeholder message names the not-included alert',
-    !!a1 && a1.lines.join(' ').includes('Talt 10002(Low Batteries)') && a1.lines.join(' ').includes('削除されています'),
+    !!a1 && a1.lines.join(' ').includes('Talt 10002(Low Batteries)') && a1.lines.join(' ').includes('\x8d\xed\x8f\x9c\x82\xb3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7'),
     a1 && a1.lines.join(' '));
   check('A: placeholder buttons come from the list labels',
     !!a1 && JSON.stringify(a1.buttons.map(b => b.label)) === JSON.stringify(['OK']),
@@ -130,7 +132,7 @@ function boot(opts) {
 
   // Placeholder alert for Talt 10001 (list entry: 3 labeled buttons).
   const a2 = s.palm.alert;
-  check('A: FrmAlert(10001) shows its placeholder', !!a2 && a2.id === 10001 && a2.title === '削除済みアラート',
+  check('A: FrmAlert(10001) shows its placeholder', !!a2 && a2.id === 10001 && a2.title === '\x8d\xed\x8f\x9c\x8d\xcf\x82\xdd\x83A\x83\x89\x81[\x83g',
     a2 && (a2.id + ' / ' + a2.title));
   check('A: placeholder buttons use the list labels',
     !!a2 && JSON.stringify(a2.buttons.map(b => b.label)) === JSON.stringify(['Records', 'Name Only', 'Cancel']),
@@ -211,10 +213,10 @@ function boot(opts) {
   const s = boot({ removedSysRes: synth });
   s.runUntil(() => !!s.palm.alert, 4000000);
   const a = s.palm.alert;
-  check('C: placeholder appears for the synthetic entry', !!a && a.id === 10002 && a.title === '削除済みアラート',
+  check('C: placeholder appears for the synthetic entry', !!a && a.id === 10002 && a.title === '\x8d\xed\x8f\x9c\x8d\xcf\x82\xdd\x83A\x83\x89\x81[\x83g',
     a && (a.id + ' / ' + a.title));
   check('C: unlabeled buttons fall back to ボタン1/ボタン2',
-    !!a && JSON.stringify(a.buttons.map(b => b.label)) === JSON.stringify(['ボタン1', 'ボタン2']),
+    !!a && JSON.stringify(a.buttons.map(b => b.label)) === JSON.stringify(['\x83{\x83^\x83\x93' + '1', '\x83{\x83^\x83\x93' + '2']),
     a && JSON.stringify(a.buttons.map(b => b.label)));
   if (a) {
     s.tapAlertButton(1);

@@ -32,6 +32,24 @@ check('Weasel unavailable library',
     'PalmZlib. Weasel requires this library.') ===
     'library-unavailable');
 
+check('Cool Curling language refusal (599-37)',
+  classifyNormalExit('Language Error\nThis device is not\n' +
+    'implemented the\nJapanese feature set.\n' +
+    'Please install Cool Curling\nEnglish version.', 3074) ===
+    'unsupported-language');
+
+// ToDo 629: HyperDia Japanese missing-database notice, as it
+// arrives (Shift_JIS bytes in a latin1 string), exit 1.
+check('HyperDia missing database (629)',
+  classifyNormalExit(String.fromCharCode(
+    0x83,0x66,0x81,0x5b,0x83,0x5e,0x83,0x78,0x81,0x5b,0x83,0x58,0x82,0xaa,0x83,0x43,0x83,0x93,0x83,0x58,0x83,0x67,0x81,0x5b,0x83,0x8b,0x82,0xb3,0x82,0xea,0x82,0xc4,0x82,0xa2,0x82,0xdc,0x82,0xb9,0x82,0xf1,0x81,0x42), 1) === 'missing-data');
+check('Greeting agreement declined (629)',
+  classifyNormalExit('Agreement\nTHIS SOFTWARE AND\n' +
+    'DOCUMENT ARE\nPROVIDED "AS IS"\nI Accept\n' +
+    'I Do Not Accept', 1) === 'license-declined');
+check('agreement text with other exit code stays abnormal (629)',
+  classifyNormalExit('Agreement\nI Do Not Accept', 2) === null);
+
 check('generic app error stays abnormal',
   classifyNormalExit('Main.c:1295 error') === null);
 check('record-not-found stays abnormal',

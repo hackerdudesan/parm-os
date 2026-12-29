@@ -233,7 +233,10 @@ check('busy+dirty cleared, secret+category kept', stateDb.records[0].attr === 0x
   palm2.traps[0xA0AD](palm2);
   check('SysFatalAlert sets the fatal stop', !!palm2.fatalStop && palm2.fatalStop.includes('Test fatal message'), palm2.fatalStop);
   check('SysFatalAlert halts the CPU', cpu2.halted === true);
-  check('SysFatalAlert is in the error log', palm2.errorLog.some(e => e.kind === 'app' && e.detail.includes('Test fatal message')));
+  // ToDo 599-7: the detail is a catalog template {id, params}.
+  check('SysFatalAlert is in the error log', palm2.errorLog.some(e => e.kind === 'app' &&
+    e.detail && e.detail.id === 'os.errorLog.sysFatalAlert' &&
+    e.detail.params && e.detail.params.detail === 'Test fatal message'));
 
   // SysGetTrapAddress (§4-97, ToDo 25 -- reverses the §4-61 policy):
   // a registered trap; dispatch returns the synthetic address of the
@@ -247,7 +250,7 @@ check('busy+dirty cleared, secret+category kept', stateDb.records[0].attr === 0x
   check('$A093 dispatch returns the trap address', (cpu3.a[0] >>> 0) === 0x10000000 + (0xA0CF - 0xA000) * 4, (cpu3.a[0] >>> 0).toString(16));
   check('$A093 dispatch does NOT fatal-stop (§4-97)', !palm3.fatalStop);
   check('$A093 dispatch does NOT halt the CPU (§4-97)', cpu3.halted === false);
-  check('$A093 is NOT recorded in the error log (§4-97)', !palm3.errorLog.some(e => e.detail.includes('SysGetTrapAddress')));
+  check('$A093 is NOT recorded in the error log (§4-97)', !palm3.errorLog.some(e => JSON.stringify(e.detail).includes('SysGetTrapAddress')));
 }
 console.log(fails ? ('FAILURES: ' + fails) : 'ALL PASS');
 process.exit(fails ? 1 : 0);

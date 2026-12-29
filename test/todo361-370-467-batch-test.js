@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /* Audit batch ToDos 361-370 + 467 (internal 322).
  *
  * 361 clipboard/field editing unified through _fldEditReplace
@@ -187,6 +189,8 @@ function makeField(ctx, text, opts) {
 // ---- 365: time format enum / migration / SelectDay / SelectTime ----
 {
   const { palm, call } = makeOs();
+  // 599-19: AM/PM suffix is 2-byte in every language (SDK
+  // timeStrLength budget); Japanese mode shows PM, not 午後.
   const cases = [[0, '1:00'], [1, '1:00 PM'], [2, '13:00'], [3, '1.00'],
     [4, '1.00 PM'], [5, '13.00'], [6, '1 PM'], [7, '13'], [8, '13,00']];
   for (const [fmt, want] of cases)

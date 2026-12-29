@@ -78,8 +78,14 @@ function scan() {
     if (/PIM-absent|PIM不在|not-downloaded|absent state/.test(
           fs.readFileSync(path.join(testDir, f), 'utf8'))) cls = 'absent';
     else if (/seedDownloadedPim/.test(src)) cls = 'seed';
-    else if (/collectBundleApps|remoteApps|REMOTE_/.test(src) &&
-             /download|再インストール|catalog/.test(src)) cls = 'catalog';
+    else if ((/collectBundleApps|remoteApps|REMOTE_/.test(src) &&
+             /download|再インストール|catalog/.test(src)) ||
+             // ToDo 599-5: the language-pack manifest carries the
+             // per-locale initial-app entries (file/type/creator/
+             // hash) for the same download path; a test pinning
+             // those entries is catalog surface, not an app driver.
+             (/parmLangPack|initialApp/.test(src) &&
+              /manifest/.test(src))) cls = 'catalog';
     else if ((/bundleApp|testapp\/real|fixture-guard/.test(src) ||
               (/\.prc/.test(src) && /readFileSync/.test(src)) ||
               /spawnSync|execFileSync|BUNDLED/.test(src)) &&

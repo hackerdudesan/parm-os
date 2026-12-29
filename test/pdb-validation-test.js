@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 // ToDo 97: SKIP (exit 77) when a third-party fixture is absent — see test/fixture-guard.js
 require('./fixture-guard').need('testapp/doc-ascii24.prc', 'testapp/doc-mplug-bbs.prc', 'testapp/Hanoi.prc');
 /*
@@ -61,12 +63,12 @@ function throwsWith(bytes, re) {
 // --- the two directory-inconsistency rejections ---
 {
   const dirOverflow = fakeRecordDb(4096, 12544, 0); // directory alone needs 100,430 B
-  const err = throwsWith(dirOverflow, /record directory out of bounds/);
+  const err = throwsWith(dirOverflow, /レコードディレクトリが範囲外/);
   check('record count whose directory cannot fit in the file is rejected', !!err && !String(err).startsWith('wrong'), err || 'no throw');
 }
 {
   const offBeyond = fakeRecordDb(200000, 12544, 0x02000000); // directory fits, offsets do not
-  const err = throwsWith(offBeyond, /record offset out of bounds/);
+  const err = throwsWith(offBeyond, /レコードオフセットが範囲外/);
   check('record offset beyond the file length is rejected', !!err && !String(err).startsWith('wrong'), err || 'no throw');
 }
 
@@ -78,7 +80,7 @@ if (EXPORT && fs.existsSync(EXPORT)) {
   const appsObj = JSON.parse(expFile.localStorage['parmos.apps.v1']);
   specPng = new Uint8Array(Buffer.from(appsObj.apps[0].b64, 'base64'));
   specBig = new Uint8Array(Buffer.from(appsObj.apps[1].b64, 'base64'));
-  const err = throwsWith(specPng, /out of bounds/);
+  const err = throwsWith(specPng, /範囲外です/);
   check('the specimen PNG itself is rejected', !!err && !String(err).startsWith('wrong'), err || 'no throw');
   const big = parseDbImage(specBig);
   check('the specimen BigClock still parses as a resource DB', big.pdb === false && big.resources.length === 104,

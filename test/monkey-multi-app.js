@@ -66,6 +66,10 @@ const PEN = 0xFF0000;
 const BTN = 0xFF0006; // HOME button register (bit0)
 const SYS = new Uint8Array(
   fs.readFileSync(path.join(ROOT, 'bundleApp/System.prc')));
+// ToDo 611: pruned-System resource list, as template.html passes it,
+// so generic system alerts show instead of silently returning 0.
+const REMOVED_SYS_RES = JSON.parse(fs.readFileSync(
+  path.join(ROOT, 'testapp/real/NotIncludedResources.json'), 'utf8'));
 
 // Bundled apps (bundleApp/, build.js scans that directory). acWord Count is a
 // DAcc database (launched as a DA, not from the grid).
@@ -226,11 +230,11 @@ const MONKEY_EXCLUDED = new RegExp(
   '|minehunt|subhunt|snood|bubblet|book ?worm|tetris' +
   '|palm ?sokoban|chuzzle|mobiledblite' +
   '|pactrial|pacman|piledcard' +
-  '|benchmark|^elite$|dispchar|display chars' +
+  '|^elite$|dispchar|display chars' +
   '|insider|kylesquest|^quest$|lemmings|picturelogic|palmmj' +
-  '|spacetrader|star soldier|stasol|zudodonpae|tapstepmusic' +
+  '|spacetrader|star soldier|stasol|tapstepmusic' +
   '|pyramid|diddlebug|zap2000|zap!2000|zanac|pbill|bigclock' +
-  '|acid ?free ?cell|bejeweled|palmlife|chromagames|weasel' +
+  '|acid ?free ?cell|palmlife|chromagames|weasel' +
   '|astroids|rocketmania|connect4|atomica|booty|enigma|bigmoney' +
   '|texttwist|crazydaisy|checkers|invaders|backgammon|bgammon' +
   '|dopewars|koikoi|parens' +
@@ -310,7 +314,7 @@ const MONKEY_EXCLUDED = new RegExp(
   // Woman). Short names anchored (^balls$, ^kye$, ^lost$, ^mulg$,
   // ^jedi$, ^torte$) so new apps are not caught by substring.
   '|^balls$|balls\\.prc|battleship|bestbuy|binaryclock|chemtable' +
-  '|citytime|^cryptos$|cryptos\\.prc|eurocoins|fototimer|fretboard' +
+  '|^cryptos$|cryptos\\.prc|eurocoins|fototimer|fretboard' +
   '|giraffe|graypaint|gray paint|^jedi$|jedi\\.prc|kmovecolor' +
   '|kingdom|^kye$|kye\\.prc|^lost$|lost\\.prc|mathpad|medcalc' +
   '|mendeleev|^metro$|metro\\.prc|moonphase|moon phase|^mulg$' +
@@ -353,7 +357,69 @@ const MONKEY_EXCLUDED = new RegExp(
   '|pda_check|noah lite|noah_lite|wordtutor|md titler|md_titler' +
   '|mcecho|blinken|lcdanalyzer|michau' +
   '|billiards|cardtxt|microquad|^lpp$|lpp\\.prc|solfree|solebon' +
-  '|cooties|plucker|ptoolboxlib|batterytime',
+  '|cooties|plucker|ptoolboxlib|batterytime' +
+  // rotation40 2026-12-27 (user instruction: quality improvement
+  // resumes after GitHub publication; swap about 40 apps including
+  // McFile/Filez/DateBk5, Japanese mode): 40 apps out (31 older
+  // pool + Matches/Next/pullpom/Swizzle/Lemonade/Quotes/1Hor/
+  // Angles/centipede/SF52RDK), 40 uploaded-zip apps in (probe
+  // 300-input pass at internal 390, Japanese). Kept: bundled 11 +
+  // 19 rotation29 apps. Old exclusions for Benchmark/Bejeweled/
+  // CityTime/ZuDoDonPae/Bang! removed as they re-enter.
+  '|abpa|astro|automobil|chordpad|cityzen|datebk5|daynotez' +
+  '|easyaddress|filez|freewrite|handbase|happydays|how ?long' +
+  '|labaidpc|leonardo|lexspell|lock.?em|mcfile|minimusic|neocal' +
+  '|oligocalc|progect|project ?planner|shadow|sied|smartlist' +
+  '|sugarmemo|vehiclelog|wikidb|^woman$|woman\\.prc' +
+  '|matches|^next$|next\\.prc|pullpom|swizzle|lemonade' +
+  '|quotes|1hor|angles|centipede|sf52rdk' +
+  // rotation40 2026-12-28 (user instruction: next app swap after
+  // internal 394 formal release, Japanese mode): 40 problem-free
+  // apps out, 40 uploaded-zip apps in (probe 300-input pass/notice
+  // from 109 candidates; see
+  // testapp/uploaded-apps-20261228-rotation40.txt). Benchmark-it
+  // is out by user decision 2026-12-28 (its temporary-DB residual
+  // "Out of Memory" halts bury other errors); Benchmark (Bnch)
+  // stays. Kept error-suspect: ABPb_fivejive, Drop X, PiFrac,
+  // WordMagician, DblTrouble2, P-Jongg, Richman, Starship,
+  // StarCommand, Autopond, Battle City, DragonBane, BoneMan,
+  // BUNKO Viewer, CodeDiver, Crash, FlexButton, Benchmark,
+  // CityTime. Monkey runs are capped at 1 hour from this cycle
+  // (user decision 2026-12-28); report reached count/denominator.
+  '|benchmark-it|sun ?compass|^piano$|piano\\.prc|borkovdb' +
+  '|revertris|^valence$|valence\\.prc|^hunting$|hunting\\.prc' +
+  '|^monopoly$|monopoly\\.prc|eventinspector|iutap|zudodonpae' +
+  '|addrex|afro|alchemicpb|an-first|animalp|^ap3$|ap3\\.prc' +
+  '|aven-nex|battery ?bench|bejeweled|bical|bikeordie' +
+  '|bubble ?p|capsize|collect ?in|comictime2|cool ?curling' +
+  '|crabomber|crazyballoon|danmaku|dataviztech|date@glance' +
+  '|defaultdirectory|dekoboko|detectmachine|diceq|fun2' +
+  '|gamecalcex' +
+  // rotation40 2026-12-29 (formal internal 398, Japanese mode):
+  // 40 problem-free apps out, 40 uploaded-zip apps in (probe
+  // 300-input pass/notice from 120 candidates NYMaJ..VFSMark;
+  // see testapp/uploaded-apps-20261229-rotation.txt). Kept:
+  // bundled 11, 16 retained verification apps (ABPb_fivejive,
+  // Drop X, PiFrac, WordMagician, DblTrouble2, P-Jongg, Richman,
+  // StarCommand, Autopond, DragonBane, Benchmark, BUNKO Viewer,
+  // CityTime, CodeDiver, Crash, FlexButton) and the internal 398
+  // monkey error suspects GetDialy / GetReport / mpuz (Date2 /
+  // Todo2 are bundled). budgie was still in the actual pool
+  // (rotated out 2026-12-28 but never excluded) and MineHunter
+  // was out via the 'minehunt' substring; both are now explicit.
+  // Short names anchored (^mee$, ^isilo$, ^ispin$, ^lefty$,
+  // ^liberty$, ^mywb$, ^starship$, ^budgie$, ^greeting$,
+  // ^jfile$) so new apps (Sketch, StarWarsAscii, Sample) stay in.
+  '|battle ?city|boneman|getbooks|graffitirush|^greeting$|guru2' +
+  '|handtime|holidaymaker|hpnv|hyperdia|icondbsplitter' +
+  '|importtobonsai|j-mate|^jfile$|jacksafe|kblightsoff' +
+  '|kb lightsoff|kpilo|kidsketch|lupincolour|magesmaze' +
+  "|mage's maze|mathphilia|matrixnine|mctransfer|memourl" +
+  '|minicalc|miniwrite|mobilezip|mylibjogtester|nreditor' +
+  '|nr editor|newpen|^starship$|starship\\.prc|^budgie$' +
+  '|budgie\\.prc|^isilo$|isilo\\.prc|^ispin$|ispin\\.prc' +
+  '|^lefty$|^liberty$|lightnzip|^mee$|mee\\.prc|^mywb$' +
+  '|minehunter',
   'i');
 // --focus-apps a.prc,b.prc,... (2026-12-15, user instruction:
 // monkey-test centred on the newly added apps): switch actions
@@ -496,7 +562,7 @@ function main() {
     cpuFaults: [], halts: [], suspectedHangs: [], abnormalExits: [],
     normalExits: [], normalExitCounts: {}, sysResets: 0,
     unimplementedTraps: {}, appErrors: {}, knownAppErrors: {}, otherErrors: {},
-    appErrorEvents: [],
+    appErrorEvents: [], appErrorFirstEvidence: {},
     residentIssues: [],
     termination: null, // set on dynamic-heap exhaustion
     finalApp: null, finalForm: null, databases: {},
@@ -641,6 +707,13 @@ function main() {
     lastTrapLen = palm.trapLog.length;
     for (const { e, app } of pendingErrors) {
       if (e.kind === 'trap') continue;
+      // ToDo 614: logError detail may be a catalog template
+      // object; String() collapsed Benchmark-it's Fatal Alert
+      // to '[object Object]'. Keep id + params readable.
+      const detailText = typeof e.detail === 'string' ? e.detail
+        : e.detail && e.detail.id
+          ? e.detail.id + ' ' + JSON.stringify(e.detail.params || {})
+          : JSON.stringify(e.detail);
       // ToDo 304/328-330: exact known app-side errors are counted
       // separately so they do not masquerade as Parm faults.
       // Each entry is an (app name, detail) pair verified by
@@ -664,24 +737,42 @@ function main() {
         ['Date2', /DateDB\.c:2509 Error Querying record/],
       ];
       const knownApp = KNOWN_APP_ERRORS.some(([name, re]) =>
-        app === name && re.test(e.detail || ''));
+        app === name && re.test(detailText));
       const bucket = knownApp ? result.knownAppErrors
         : e.kind === 'app' ? result.appErrors
         : result.otherErrors;
-      const key = e.kind + '|' + e.detail;
+      const key = e.kind + '|' + detailText;
       const rec = bucket[key] ||
         (bucket[key] = {
-          kind: e.kind, detail: e.detail, count: 0,
+          kind: e.kind, detail: detailText, count: 0,
           firstInput: atInput, firstApp: app, apps: {},
           transitions: recentTransitions(),
         });
       rec.count++;
       const appName = app || '(unknown)';
       rec.apps[appName] = (rec.apps[appName] || 0) + 1;
-      // ToDo 215: keep every occurrence, not just the aggregate.
-      if (result.appErrorEvents.length < 100000) {
+      // ToDo 616: first PIM integrity/calculation error keeps
+      // database counts + recent actions, so a later flood
+      // (Date2 633,000 in 391) can be traced to its origin.
+      if (rec.count === 1 && /DB integrity error|Calculation error|Empty field/.test(detailText) &&
+          !result.appErrorFirstEvidence[key]) {
+        const dbs = {};
+        for (const d of palm.databases || []) {
+          dbs[d.name] = { records: d.records ? d.records.length : null,
+            deleted: d.records ? d.records.filter(x => x.attr & 0x80).length : null,
+            openCount: d.openCount };
+        }
+        result.appErrorFirstEvidence[key] = {
+          atInput, app: appName, detail: detailText, databases: dbs,
+          transitions: recentTransitions(),
+          recentActions: result.actionStream.slice(-8),
+        };
+      }
+      // ToDo 215/616: keep occurrences, but cap repeats of one
+      // detail so a flood cannot evict later first occurrences.
+      if (result.appErrorEvents.length < 100000 && rec.count <= 20) {
         result.appErrorEvents.push({
-          atInput, app: appName, kind: e.kind, detail: e.detail,
+          atInput, app: appName, kind: e.kind, detail: detailText,
           transitions: recentTransitions(),
         });
       }
@@ -784,6 +875,21 @@ function main() {
     // reset/recreate as before. Apps that already exited (the
     // processExited path) and faulted CPUs skip this.
     if (palm && cpu && !cpu.error && !palm.appExited && from) {
+      // ToDo 615: a modal alert blocks the HOME/appStop path on
+      // hardware until answered; force-switching past it left
+      // Benchmark-it's temporary NSBasic database behind and
+      // every later visit Fatal-Alerted 'Out of Memory 2'.
+      // Answer the alert with its default button first, as a
+      // user must, then deliver appStop.
+      for (let guard = 0; guard < 4 && palm.alert &&
+           palm.alert.buttons && palm.alert.buttons.length &&
+           !palm.appExited && !cpu.error; guard++) {
+        const b = palm.alert.buttons[palm.alert.defaultButton || 0] ||
+          palm.alert.buttons[0];
+        tap(b.x + (b.w >> 1), b.y + (b.h >> 1), 400000);
+        result.switches.alertDismissed =
+          (result.switches.alertDismissed || 0) + 1;
+      }
       cpu.mem[BTN] = 1;
       runIdle(400000, 30000);
       cpu.mem[BTN] = 0;
@@ -822,7 +928,7 @@ function main() {
     if (persistent) {
       result.switches.persistent++;
       launchApp(cpu, palm, app.bytes, {
-        systemBytes: SYS, installedApps: EMBEDDED,
+        systemBytes: SYS, removedSysRes: REMOVED_SYS_RES, installedApps: EMBEDDED,
         embeddedApps: EMBEDDED, launchRequest: launchRequest || null,
       });
     } else {
@@ -848,7 +954,7 @@ function main() {
       if (sysPrefs) palm.setSysPrefsBytes(sysPrefs);
       palm.importResidentStateBeforeLaunch();
       launchApp(cpu, palm, app.bytes, {
-        systemBytes: SYS, installedApps: EMBEDDED,
+        systemBytes: SYS, removedSysRes: REMOVED_SYS_RES, installedApps: EMBEDDED,
         embeddedApps: EMBEDDED, launchRequest: launchRequest || null,
       });
       palm.importResidentStateAfterLaunch();
@@ -898,6 +1004,7 @@ function main() {
           (result.normalExitCounts['sys-reset'] || 0) + 1;
         startApp(byLabel.get('Launcher'), route, null,
           { dropResident: true });
+        rearmResidentAfterReset();
         continue;
       }
       const req = palm.launchRequest;
@@ -970,6 +1077,11 @@ function main() {
           result.abnormalExits.push({
             atInput, app: current, exitCode,
             launchRequest: req ? { cmd: req.cmd } : null,
+            // ToDo 629: keep the displayed notice so an
+            // unclassified exit can be classified from the
+            // result file alone (395's HyperDia/Greeting
+            // exits carried no text).
+            notice: noticeText.slice(0, 400),
             transitions: recentTransitions(),
           });
         }
@@ -1276,6 +1388,11 @@ function main() {
     return { type: 'longpress', x, y };
   }
 
+  // ToDo 619: record each resident issue once when it first
+  // appears, not at every 100-input check. A single loss that
+  // persists (internal 393: feature sentinel after sys-reset)
+  // was counted 1,631 times, burying the actual event count.
+  const residentIssueActive = new Set();
   function residentCheck(atInput) {
     const issues = [];
     if (palm.features.get(SENTINEL_KEY) !== SENTINEL_VALUE) {
@@ -1296,11 +1413,38 @@ function main() {
       if (d.openCount < 0) issues.push('negative openCount ' + id);
     }
     for (const issue of issues) {
+      if (residentIssueActive.has(issue)) continue;
+      residentIssueActive.add(issue);
       result.residentIssues.push({
         atInput, app: current, issue,
         transitions: recentTransitions(),
       });
     }
+    for (const issue of [...residentIssueActive]) {
+      if (!issues.includes(issue)) residentIssueActive.delete(issue);
+    }
+  }
+
+  // ToDo 619: a soft reset (SysReset) drops resident state by
+  // design (ToDo 243) -- feature table, notification
+  // registrations and clipboard do not survive a reboot on
+  // hardware either. The harness sentinel/DA expectation must
+  // therefore be re-armed after the reboot, exactly as at
+  // setup; without this, every later residentCheck reported
+  // 'feature sentinel lost' (internal 393: 1,631 records from
+  // the first Crash Soft Reset at chunk0 shard3 input 5,399,
+  // plus 2 'notification registrations lost'). ToDo 614's new
+  // halt-without-appExited sys-reset path is what first
+  // exercised this: in 391 the same reset went through
+  // halt-recovery without dropping resident state.
+  function rearmResidentAfterReset() {
+    palm.features.set(SENTINEL_KEY, SENTINEL_VALUE);
+    if (!palm.clipboard) palm.clipboard = new Map();
+    palm.clipboard.set(0, Array.from('MONKEY').map(c => c.charCodeAt(0)));
+    // DA Launcher is OFF after a reboot until switched on
+    // again; do not expect its registrations.
+    daExpectedOn = false;
+    residentIssueActive.clear();
   }
 
   // ToDo 313: PIM database setup. PIM-replacement apps assume
@@ -1432,9 +1576,25 @@ function main() {
       cpu.error = null;
       startApp(byLabel.get('Launcher'), 'fault-recovery');
       collect(i);
+    } else if (cpu.halted && !palm.appExited && palm.resetRequested) {
+      // ToDo 614: SysReset halts without appExited (Crash's
+      // Soft Reset menu); that is a normal sys-reset, not a halt.
+      result.sysResets++;
+      result.normalExits.push({
+        atInput: i, app: current, exitCode: 0, reason: 'sys-reset',
+        notice: 'SysReset',
+      });
+      result.normalExitCounts['sys-reset'] =
+        (result.normalExitCounts['sys-reset'] || 0) + 1;
+      startApp(byLabel.get('Launcher'), 'sys-reset', null,
+        { dropResident: true });
+      rearmResidentAfterReset();
+      collect(i);
     } else if (cpu.halted && !palm.appExited) {
       result.halts.push({
         atInput: i, app: current,
+        reason: palm.fatalStop ? 'fatal-alert' : 'halt',
+        fatalStop: palm.fatalStop || null,
         transitions: recentTransitions(),
       });
       startApp(byLabel.get('Launcher'), 'halt-recovery');
@@ -1480,7 +1640,16 @@ function main() {
         ' form=' + formId() +
         ' transitions=' + result.transitions.length +
         ' da=' + result.da.launched + '/' + result.da.attempts +
+        // ToDo 631: name the traps in the progress log too, so a
+        // shard stopped by the time cap still identifies them
+        // without its results JSON (internal 396 chunk11 traps=1
+        // could not be identified from the log alone).
         ' traps=' + Object.keys(result.unimplementedTraps).length +
+        (Object.keys(result.unimplementedTraps).length
+          ? '[' + Object.values(result.unimplementedTraps)
+              .map(t => t.trap + '@' + t.firstApp + '#' + t.firstInput)
+              .join(',') + ']'
+          : '') +
         ' appErrs=' + Object.keys(result.appErrors).length);
     }
   }

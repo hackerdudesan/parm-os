@@ -5,7 +5,8 @@
  * after the bytes at the entry become a valid RTS), and a
  * re-enterable kind's entry runs normally after the fault
  * (the J-DOC Reader recovery shape). Core-gap kinds
- * (unsupported op, CHK) quarantine but log as [CPUコア未対応]
+ * (unsupported op, CHK) quarantine but log as a CPU core gap
+ * (os.errorLog.cpuCoreGap template, ToDo 599-16 follow-up)
  * with faultKind/coreGap on the error-log entry, so a missing
  * instruction is not hidden as app corruption. The decision
  * must come from the kind, not the message text: parmos.js
@@ -88,14 +89,18 @@ const unsup = quarantinedCase('unsupported op',
   CPU_FAULT_KIND.UNSUPPORTED_OP, [0x00C0]); // ORI sizeCode 3
 check('unsupported op logged as core gap, not app corruption',
   unsup.coreGap === true &&
-  unsup.detail.startsWith('[CPUコア未対応] '), unsup.detail);
+  unsup.detail.id === 'os.errorLog.cpuCoreGap' &&
+  typeof unsup.detail.params.detail === 'string',
+  JSON.stringify(unsup.detail));
 quarantinedCase('immediate op to An',
   CPU_FAULT_KIND.IMMEDIATE_OP_TO_AN, [0x0008, 0x0001]); // ORI.B #1,A0
 const chk = quarantinedCase('CHK not supported',
   CPU_FAULT_KIND.CHK_NOT_SUPPORTED, [0x4180]);
 check('CHK logged as core gap, not app corruption',
   chk.coreGap === true &&
-  chk.detail.startsWith('[CPUコア未対応] '), chk.detail);
+  chk.detail.id === 'os.errorLog.cpuCoreGap' &&
+  typeof chk.detail.params.detail === 'string',
+  JSON.stringify(chk.detail));
 
 // Divide by zero: legitimate handler, recovery re-entry (J-DOC).
 reenterableCase('divide by zero', CPU_FAULT_KIND.DIVIDE_BY_ZERO,

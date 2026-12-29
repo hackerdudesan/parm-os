@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * Page-level pin test for the storage export (ToDo 72, user
  * request 2026-12-02): the ⋯ menu gains "ストレージをExport" --
@@ -439,11 +441,11 @@ function seedCorruptStorage() {
   check('built page does not claim a completed download in the status line',
     !html.includes('ストレージをExportしました（ダウンロード）'));
   check('built page words the download status as started',
-    html.includes('ダウンロードを開始しました: '));
+    html.includes('host.export.downloadStarted'));
   check('built page encodes the ZIP payload with the native TextEncoder',
     html.includes('new TextEncoder().encode(text)') && html.includes('exportEncodeUtf8'));
   check('built page announces the export is being created',
-    html.includes('Exportを作成しています…'));
+    html.includes('host.export.creating'));
 
   // ---------- scenario A: no share API -> ZIP download ----------
   {

@@ -1,4 +1,6 @@
 'use strict';
+// ToDo 599-3: Japanese mode now shows Japanese OS strings; expectations
+// below are the exact Shift_JIS byte strings for that display.
 /*
  * ToDos 326-330: residuals of the internal 304 1M-input monkey
  * run, investigated 2026-12-20.
@@ -70,15 +72,15 @@ const EXPECTED = [
   '26/12/20',        // 4 dfYMDWithSlashes
   '26.12.20',        // 5 dfYMDWithDots
   '26-12-20',        // 6 dfYMDWithDashes
-  'Dec 20, 2026',    // 7 dfMDYLongWithComma
-  '20 Dec 2026',     // 8 dfDMYLong
-  '20. Dec 2026',    // 9 dfDMYLongWithDot
-  'Dec 2026',        // 10 dfDMYLongNoDay (DayNotez month title)
-  '20 Dec, 2026',    // 11 dfDMYLongWithComma
+  '12\x8c\x8e' + ' 20, 2026',    // 7 dfMDYLongWithComma
+  '20 ' + '12\x8c\x8e' + ' 2026',     // 8 dfDMYLong
+  '20. ' + '12\x8c\x8e' + ' 2026',    // 9 dfDMYLongWithDot
+  '12\x8c\x8e' + ' 2026',        // 10 dfDMYLongNoDay (DayNotez month title)
+  '20 ' + '12\x8c\x8e' + ', 2026',    // 11 dfDMYLongWithComma
   '2026.12.20',      // 12 dfYMDLongWithDot
-  '2026 Dec 20',     // 13 dfYMDLongWithSpace
-  "Dec '26",         // 14 dfMYMed
-  'Dec 26',          // 15 dfMYMedNoPost
+  '2026 ' + '12\x8c\x8e' + ' 20',     // 13 dfYMDLongWithSpace
+  '12\x8c\x8e' + " '26",         // 14 dfMYMed
+  '12\x8c\x8e' + ' 26',          // 15 dfMYMedNoPost
 ];
 EXPECTED.forEach((want, format) => {
   const got = dateTrap(0xA266, 12, 20, 2026, format);
@@ -94,10 +96,10 @@ for (let format = 0; format <= 15; format++) {
     got.length + 1 <= 15, JSON.stringify(got));
 }
 check('DateToDOWDMFormat format 7 = "Sun, Dec 20, 2026"',
-  dateTrap(0xA267, 12, 20, 2026, 7) === 'Sun, Dec 20, 2026',
+  dateTrap(0xA267, 12, 20, 2026, 7) === '\x93\xfa' + ', ' + '12\x8c\x8e' + ' 20, 2026',
   JSON.stringify(dateTrap(0xA267, 12, 20, 2026, 7)));
 check('DateToDOWDMFormat format 10 = "Sun, Dec 2026"',
-  dateTrap(0xA267, 12, 20, 2026, 10) === 'Sun, Dec 2026');
+  dateTrap(0xA267, 12, 20, 2026, 10) === '\x93\xfa' + ', ' + '12\x8c\x8e' + ' 2026');
 cpu.a[7] = SP; cpu.w8(SP, 3); cpu.w8(SP + 1, 0); // choice 3 = longDateFormat
 palm.traps[0xA2D1](palm); // PrefGetPreference
 check('longDateFormat factory default is 7 (dfMDYLongWithComma)',

@@ -34,6 +34,18 @@
  *     (dst, src, numBytes); flagged for re-verification in phase 2-6.
  */
 
+// ---- i18n (ToDo 599-3): display strings are referenced by catalog
+// ID through parmT (i18n/catalog.json, layer A); i18n/packs.js
+// provides parmT / parmI18nSetLang / parmI18nGetLang and is loaded
+// before this file in the browser. Under Node (tests requiring
+// this file standalone) load it here instead.
+if (typeof parmT === 'undefined' && typeof require !== 'undefined') {
+  const _i18n = require('./i18n/packs.js');
+  globalThis.parmT = _i18n.parmT;
+  globalThis.parmI18nSetLang = _i18n.parmI18nSetLang;
+  globalThis.parmI18nGetLang = _i18n.parmI18nGetLang;
+}
+
 // ---- date/time constants and civil-date helpers (ToDo 360) ----
 // One definition of the Palm epoch, month lengths/names and
 // day-count conversion; SelectDay, the Date* traps and the
@@ -44,14 +56,27 @@ const PALM_EPOCH_YEAR = 1904;          // Palm epoch: 1904-01-01
 const SECONDS_PER_DAY = 86400;
 const PALM_EPOCH_UNIX_OFFSET = 2082844800; // 1904->1970 seconds
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const MONTH_NAMES_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTH_NAMES_L = ['January', 'February', 'March', 'April',
-  'May', 'June', 'July', 'August', 'September', 'October',
-  'November', 'December'];
-const DAY_NAMES_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_NAMES_L = ['Sunday', 'Monday', 'Tuesday', 'Wednesday',
-  'Thursday', 'Friday', 'Saturday'];
+// Month/weekday names are catalog IDs (ToDo 599-3), resolved with
+// parmT at each use so a language switch takes effect at once.
+const MONTH_NAME_S_IDS = ['os.month.short.1', 'os.month.short.2',
+  'os.month.short.3', 'os.month.short.4', 'os.month.short.5',
+  'os.month.short.6', 'os.month.short.7', 'os.month.short.8',
+  'os.month.short.9', 'os.month.short.10', 'os.month.short.11',
+  'os.month.short.12'];
+const MONTH_NAME_L_IDS = ['os.month.long.1', 'os.month.long.2',
+  'os.month.long.3', 'os.month.long.4', 'os.month.long.5',
+  'os.month.long.6', 'os.month.long.7', 'os.month.long.8',
+  'os.month.long.9', 'os.month.long.10', 'os.month.long.11',
+  'os.month.long.12'];
+const DAY_NAME_S_IDS = ['os.weekday.short.0', 'os.weekday.short.1',
+  'os.weekday.short.2', 'os.weekday.short.3', 'os.weekday.short.4',
+  'os.weekday.short.5', 'os.weekday.short.6'];
+const DAY_NAME_L_IDS = ['os.weekday.long.0', 'os.weekday.long.1',
+  'os.weekday.long.2', 'os.weekday.long.3', 'os.weekday.long.4',
+  'os.weekday.long.5', 'os.weekday.long.6'];
+const DAY_LETTER_IDS = ['os.weekday.letter.0', 'os.weekday.letter.1',
+  'os.weekday.letter.2', 'os.weekday.letter.3', 'os.weekday.letter.4',
+  'os.weekday.letter.5', 'os.weekday.letter.6'];
 function isLeapYear(y) {
   return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
@@ -436,13 +461,15 @@ const SND_ERR_BAD_PARAM = 0x0801, SND_ERR_FORMAT = 0x0807;
 const FTR_ERR_INVALID_PARAM = 0x0C01, FTR_ERR_NO_SUCH = 0x0C02;
 // ToDo 382: 'Parm' features 1..3 are HOST-owned (Prefs > System
 // storage figures seeded by the page, see applyHostStorageInfo
-// in template.html). Guests may read them; guest writes /
+// in template.html) and feature 4 is the OS-owned available-
+// language list block (ToDo 599-25, see _langListBlock).
+// Guests may read them; guest writes /
 // unregister / pointer allocation on them are refused with
 // ftrErrInvalidParam, and RAM enumeration does not list them --
 // they are not application features.
 const PARM_FEATURE_CREATOR = 0x5061726D; // 'Parm'
 const isParmHostFeature = (creator, num) =>
-  (creator >>> 0) === PARM_FEATURE_CREATOR && num >= 1 && num <= 3;
+  (creator >>> 0) === PARM_FEATURE_CREATOR && num >= 1 && num <= 4;
 const EXG_ERR_MEM = 0x1501, EXG_ERR_NO_KNOWN_TARGET = 0x1505,
       EXG_ERR_BAD_DATA = 0x1508, EXG_ERR_BAD_PARAM = 0x150E,
       EXG_ERR_NOT_SUPPORTED = 0x150F; // ExgMgr.h
@@ -468,20 +495,24 @@ const DM_MODE_READ_ONLY = 0x0001, DM_MODE_WRITE = 0x0002,
       DM_MODE_EXCLUSIVE = 0x0008, DM_MODE_SHOW_SECRET = 0x0010;
 const ERR_NOT_ENOUGH = DM_ERR_MEM, ERR_INVALID = DM_ERR_INVALID_PARAM,
       ERR_INDEX_RANGE = DM_ERR_INDEX_RANGE;
-// Error-class names for SysErrString (ErrorBase.h classes).
-const ERR_CLASS_NAMES = {
-  0x0100: 'Memory Manager error', 0x0200: 'Data Manager error',
-  0x0300: 'Serial Manager error', 0x0400: 'Serial Link Manager error',
-  0x0500: 'System Manager error', 0x0600: 'Floating Point error',
-  0x0700: 'Event Manager error', 0x0800: 'Sound Manager error',
-  0x0900: 'Alarm Manager error', 0x0A00: 'Time Manager error',
-  0x0B00: 'Pen Manager error', 0x0C00: 'Feature Manager error',
-  0x0D00: 'Connection Manager error', 0x0E00: 'Desktop Link error',
-  0x0F00: 'PAD Manager error', 0x1000: 'Graffiti Manager error',
-  0x1100: 'Modem Manager error', 0x1200: 'Net Library error',
-  0x1500: 'Exchange Manager error', 0x1600: 'File Stream error',
-  0x1800: 'Text Manager error', 0x1900: 'Text Services error',
-  0x2C00: 'International Manager error',
+// Error-class name catalog IDs for SysErrString (ErrorBase.h
+// classes; ToDo 599-3: resolved with parmT at each use).
+const ERR_CLASS_NAME_IDS = {
+  0x0100: 'os.error.class.memory', 0x0200: 'os.error.class.data',
+  0x0300: 'os.error.class.serial', 0x0400: 'os.error.class.serialLink',
+  0x0500: 'os.error.class.system', 0x0600: 'os.error.class.float',
+  0x0700: 'os.error.class.event', 0x0800: 'os.error.class.sound',
+  0x0900: 'os.error.class.alarm', 0x0A00: 'os.error.class.time',
+  0x0B00: 'os.error.class.pen', 0x0C00: 'os.error.class.feature',
+  0x0D00: 'os.error.class.connection',
+  0x0E00: 'os.error.class.desktopLink',
+  0x0F00: 'os.error.class.pad', 0x1000: 'os.error.class.graffiti',
+  0x1100: 'os.error.class.modem', 0x1200: 'os.error.class.netLib',
+  0x1500: 'os.error.class.exchange',
+  0x1600: 'os.error.class.fileStream',
+  0x1800: 'os.error.class.text',
+  0x1900: 'os.error.class.textServices',
+  0x2C00: 'os.error.class.international',
 };
 // Dm traps whose D0 result is an Err (mirrored into _dmErr by dispatch).
 const DM_ERR_TRAPS = new Set([0xA041, 0xA042, 0xA046, 0xA047, 0xA048, 0xA04A, 0xA04D, 0xA050, 0xA051, 0xA052, 0xA053, 0xA054, 0xA056, 0xA057, 0xA058, 0xA05E, 0xA061, 0xA06D, 0xA06F, 0xA068, 0xA073, 0xA076, 0xA077, 0xA078, 0xA079, 0xA07B, 0xA07E, 0xA07F, 0xA2C7, 0xA2EB]);
@@ -690,34 +721,165 @@ function parmFont(id) {
 
 // ---- display languages (ToDo 8 phase 1: language switch + Japanese
 // display) ----
-// The data-driven language table: the Prefs app's Language panel and
-// the OS behavior both key off these entries (make-prc.js builds the
-// panel's list from this same table). Adding a 1-byte language later
-// is a new entry (+ font data), not new code paths. The active entry
-// is chosen by the LanguageType value persisted at offset 10 of the
-// 78-byte system-preferences image (see the sysPrefs store below;
-// written through PrefSetPreference(prefLanguage), read back through
+// The data-driven locale table (ToDo 599-4): one entry per locale
+// the system can be in, carrying the whole locale definition as a
+// set — identity, encoding, format defaults, currency, collation
+// and time-zone default. The active entry is chosen by the
+// LanguageType value persisted at offset 10 of the 78-byte
+// system-preferences image (see the sysPrefs store below; written
+// through PrefSetPreference(prefLanguage), read back through
 // PrefGetPreference(prefLanguage) and this.getLangType()).
+// Selecting a locale through prefLanguage applies its format
+// `defaults` to the sysPrefs image (date/long-date/week-start/
+// time/number formats, measurement system), so the Prefs initial
+// values follow the locale; a stored image restored at boot is
+// applied verbatim and never re-defaulted. The time-zone default
+// is applied only on the first-launch language selection
+// (ToDo 599-26): a later language change keeps the user's own
+// time-zone setting. The language list itself lives here, not in
+// Prefs (ToDo 599-25): the host reports which locales are
+// available (embedded, cached, or on the server index) through
+// setAvailableLanguages(), and Prefs reads the resulting list
+// from 'Parm' feature 4 at panel open, so adding a language
+// never requires rebuilding any language's Prefs.
+//
+// Entry fields:
+//   id / code / name / nameId / nativeName: table index, i18n pack
+//     code (599-3), English name, catalog ID of the language name,
+//     and the name in the language itself (Palm byte string).
+//   localeCode / countryCode: ISO 639-1 + ISO 3166 pair as the
+//     Om/Lm locale struct carries it (see OmDispatch below).
+//   language / country: SDK LanguageType / CountryType values.
+//   encoding / encodingFlags: SDK CharEncodingType and its flags.
+//   sjis: the rendering/text layer treats bytes as Shift_JIS.
+//   countryNameId / currencyNameId: catalog IDs for the Lm country
+//     and currency names (shown in the current display language).
+//   currencySymbol / currencyUniqueSymbol /
+//     currencyDecimalPlaces: Lm currency identity (Palm byte
+//     strings). Symbol position is not an SDK locale setting
+//     (LocaleMgr.h has no such choice) and stays unmodelled.
+//   collation: which comparison rule TxtCompare follows
+//     ('palmLatin' single-byte, 'sjis' double-byte aware).
+//   lmMeasurementSystem: lmChoiceMeasurementSystem identity value
+//     (jaJP reports unitsMetric there even though Parm's factory
+//     prefMeasurementSystem byte is 0; kept separate so neither
+//     current value changes).
+//   defaults: Prefs initial values applied on locale selection.
+//     dateFormat/longDateFormat are DateFormatType, timeFormat is
+//     TimeFormatType, numberFormat is NumberFormatType,
+//     weekStartDay 0=Sunday/1=Monday, measurementSystem
+//     0=unitsEnglish/1=unitsMetric, timeZoneMinutesWest is the
+//     prefTimeZone representation, lmTimeZoneMinutesEast is the
+//     lmChoiceTimeZone representation (minutes east of GMT).
 //
 // Identity values are the documented SDK ones (verified 2026-12-03
-// against the Palm OS SDK headers, per the user's API-doc rule):
-//   country:  Preferences.h CountryType — cUnitedStates 23, cJapan 13
-//   language: Preferences.h LanguageType — lEnglish 0, lJapanese 6
-//   encoding: TextMgr.h CharEncodingType — charEncodingPalmLatin 3,
-//             charEncodingCP932 8. The SDK Reference's Compatibility
-//             Guide ("Japanese Feature Set") documents the Japanese-
-//             unit probe as FtrGet(sysFtrCreator, sysFtrNumEncoding)
-//             == charEncodingCP932, so Japanese mode reports 8.
+// against the Palm OS SDK headers, per the user's API-doc rule;
+// German values verified 2026-12-26, ToDo 599-4):
+//   country:  Preferences.h CountryType — cUnitedStates 23,
+//             cJapan 13, cGermany 8, cFrance 7, cItaly 12
+//   language: Preferences.h LanguageType — lEnglish 0,
+//             lJapanese 6, lGerman 2, lFrench 1, lItalian 3,
+//             lSpanish 4
+//   encoding: TextMgr.h CharEncodingType — charEncodingPalmLatin 3
+//             (the Palm OS variant of CP1252, used by the Western
+//             European locales incl. German), charEncodingCP932 8.
+//             The SDK Reference's Compatibility Guide ("Japanese
+//             Feature Set") documents the Japanese-unit probe as
+//             FtrGet(sysFtrCreator, sysFtrNumEncoding) ==
+//             charEncodingCP932, so Japanese mode reports 8.
 //   encodingFlags: TextMgr.h — charEncodingOnlySingleByte 0x01 (the
 //             enUS value, measured on the real ROMs in the §4-110
-//             audit), charEncodingHasDoubleByte 0x02 |
+//             audit; deDE is likewise single-byte Palm Latin),
+//             charEncodingHasDoubleByte 0x02 |
 //             charEncodingLeftToRight 0x08 for the double-byte mode.
 //   prefLanguage = 48 in PrefChoices (a Palm OS 4.0 addition to the
 //             enum; the 3.5 enum ends at prefAutoOffDurationSecs 42,
 //             which Parm's existing numbering already follows).
+// German format/currency defaults are the cGermany entry of the
+// System 'cnty' 10000 country table (CountryPreferencesType array,
+// Preferences.h; decoded 2026-12-26 from bundleApp/System.prc):
+// dateFormat 2 dfDMYWithDots (31.12.95 — DateFormatType has no
+// four-digit-year short form, so DD.MM.YYYY is out of its range),
+// longDateFormat 9 dfDMYLongWithDot (31. Dec 1995), weekStartDay 1
+// (Monday), timeFormat 2 tfColon24h (13:00), numberFormat 1
+// nfPeriodComma (thousands '.', decimal ','), currency
+// "Deutsche Mark" / "DM" / "DM" with 2 decimal places (the Palm OS
+// 3.5-era value; a euro replacement is undecided), measurement
+// unitsMetric, minutesWestOfGMT legacy value 60 = UTC+01:00
+// (prefTimeZone -60). Daylight saving (cnty dsWesternEuropean) is
+// not modelled, as before.
+// English/Japanese format defaults deliberately keep Parm's
+// current factory values (US-style formats) instead of the cnty
+// Japan entry, so existing en/ja behaviour does not change
+// (599-4 instruction). Time-zone defaults are the cnty values
+// (ToDo 599-26, applied at first-launch selection only): enUS
+// legacy east 1140 = UTC-05:00 (prefTimeZone west 300,
+// lmChoiceTimeZone east -300), jaJP UTC+09:00.
 const LANG_TABLE = [
-  { id: 0, name: 'English', nativeName: 'English', language: 0, country: 23, encoding: 3, encodingFlags: 0x01, sjis: false },
-  { id: 1, name: 'Japanese', nativeName: '\x93\xFA\x96\x7B\x8C\xEA', language: 6, country: 13, encoding: 8, encodingFlags: 0x0A, sjis: true },
+  { id: 0, code: 'en', name: 'English', nameId: 'os.locale.language.english', nativeName: 'English',
+    localeCode: 'enUS', countryCode: 'US', language: 0, country: 23,
+    encoding: 3, encodingFlags: 0x01, sjis: false,
+    countryNameId: 'os.locale.country.unitedStates',
+    currencyNameId: 'os.locale.currency.usDollar', currencySymbol: '$', currencyUniqueSymbol: '$US', currencyDecimalPlaces: 2,
+    collation: 'palmLatin', lmMeasurementSystem: 0,
+    defaults: { dateFormat: 0, longDateFormat: 7, weekStartDay: 0, timeFormat: 1, numberFormat: 0, measurementSystem: 0, timeZoneMinutesWest: 300, lmTimeZoneMinutesEast: -300 } },
+  { id: 1, code: 'ja', name: 'Japanese', nameId: 'os.locale.language.japanese', nativeName: '\x93\xFA\x96\x7B\x8C\xEA',
+    localeCode: 'jaJP', countryCode: 'JP', language: 6, country: 13,
+    encoding: 8, encodingFlags: 0x0A, sjis: true,
+    countryNameId: 'os.locale.country.japan',
+    currencyNameId: 'os.locale.currency.japaneseYen', currencySymbol: '\x5C', currencyUniqueSymbol: '\x5C', currencyDecimalPlaces: 0,
+    collation: 'sjis', lmMeasurementSystem: 1,
+    defaults: { dateFormat: 0, longDateFormat: 7, weekStartDay: 0, timeFormat: 1, numberFormat: 0, measurementSystem: 0, timeZoneMinutesWest: -540, lmTimeZoneMinutesEast: 540 } },
+  { id: 2, code: 'de', name: 'German', nameId: 'os.locale.language.german', nativeName: 'Deutsch',
+    localeCode: 'deDE', countryCode: 'DE', language: 2, country: 8,
+    encoding: 3, encodingFlags: 0x01, sjis: false,
+    countryNameId: 'os.locale.country.germany',
+    currencyNameId: 'os.locale.currency.deutscheMark', currencySymbol: 'DM', currencyUniqueSymbol: 'DM', currencyDecimalPlaces: 2,
+    collation: 'palmLatin', lmMeasurementSystem: 1,
+    defaults: { dateFormat: 2, longDateFormat: 9, weekStartDay: 1, timeFormat: 2, numberFormat: 1, measurementSystem: 1, timeZoneMinutesWest: -60, lmTimeZoneMinutesEast: 60 } },
+  // French (frFR, ToDo 599-21): lFrench 1 / cFrance 7 (SDK
+  // Preferences.h LanguageType/CountryType; cFrance is cnty
+  // 10000 index 7, decoded 2026-12-27). Format/currency
+  // defaults are the cnty cFrance entry: dateFormat 1
+  // dfDMYWithSlashes (31/12/95), longDateFormat 8 dfDMYLong,
+  // weekStartDay 1 (Monday), timeFormat 2 tfColon24h,
+  // numberFormat 2 nfSpaceComma, currency Franc / F / FRF
+  // with 2 decimal places (Palm OS 3.5-era value; euro
+  // replacement undecided, same policy as deDE), metric,
+  // UTC+01:00. Daylight saving (dsWesternEuropean) unmodelled.
+  { id: 3, code: 'fr', name: 'French', nameId: 'os.locale.language.french', nativeName: 'Fran\xE7ais',
+    localeCode: 'frFR', countryCode: 'FR', language: 1, country: 7,
+    encoding: 3, encodingFlags: 0x01, sjis: false,
+    countryNameId: 'os.locale.country.france',
+    currencyNameId: 'os.locale.currency.frenchFranc', currencySymbol: 'F', currencyUniqueSymbol: 'FRF', currencyDecimalPlaces: 2,
+    collation: 'palmLatin', lmMeasurementSystem: 1,
+    defaults: { dateFormat: 1, longDateFormat: 8, weekStartDay: 1, timeFormat: 2, numberFormat: 2, measurementSystem: 1, timeZoneMinutesWest: -60, lmTimeZoneMinutesEast: 60 } },
+  // Italian (itIT, ToDo 599-22): lItalian 3 / cItaly 12 (cnty
+  // index 12). cnty defaults: dateFormat 1 dfDMYWithSlashes,
+  // longDateFormat 8 dfDMYLong, weekStartDay 1, timeFormat 5
+  // tfDot24h (13.00), numberFormat 1 nfPeriodComma, currency
+  // Italian Lira / L. / L. with 0 decimal places (3.5-era
+  // value; euro undecided), metric, UTC+01:00.
+  { id: 4, code: 'it', name: 'Italian', nameId: 'os.locale.language.italian', nativeName: 'Italiano',
+    localeCode: 'itIT', countryCode: 'IT', language: 3, country: 12,
+    encoding: 3, encodingFlags: 0x01, sjis: false,
+    countryNameId: 'os.locale.country.italy',
+    currencyNameId: 'os.locale.currency.italianLira', currencySymbol: 'L.', currencyUniqueSymbol: 'L.', currencyDecimalPlaces: 0,
+    collation: 'palmLatin', lmMeasurementSystem: 1,
+    defaults: { dateFormat: 1, longDateFormat: 8, weekStartDay: 1, timeFormat: 5, numberFormat: 1, measurementSystem: 1, timeZoneMinutesWest: -60, lmTimeZoneMinutesEast: 60 } },
+  // Spanish (esES, ToDo 599-32): lSpanish 4 / cSpain 19 (cnty
+  // index 19, decoded 2026-12-28). cnty defaults: dateFormat 1
+  // dfDMYWithSlashes, longDateFormat 8 dfDMYLong, weekStartDay 1,
+  // timeFormat 2 tfColon24h, numberFormat 1 nfPeriodComma,
+  // currency Peseta / Pts / Pts with 0 decimal places (3.5-era
+  // value; euro undecided), metric, UTC+01:00.
+  { id: 5, code: 'es', name: 'Spanish', nameId: 'os.locale.language.spanish', nativeName: 'Espa\xF1ol',
+    localeCode: 'esES', countryCode: 'ES', language: 4, country: 19,
+    encoding: 3, encodingFlags: 0x01, sjis: false,
+    countryNameId: 'os.locale.country.spain',
+    currencyNameId: 'os.locale.currency.spanishPeseta', currencySymbol: 'Pts', currencyUniqueSymbol: 'Pts', currencyDecimalPlaces: 0,
+    collation: 'palmLatin', lmMeasurementSystem: 1,
+    defaults: { dateFormat: 1, longDateFormat: 8, weekStartDay: 1, timeFormat: 2, numberFormat: 1, measurementSystem: 1, timeZoneMinutesWest: -60, lmTimeZoneMinutesEast: 60 } },
 ];
 // Japanese glyph data (jpfont.js, generated by
 // tools/convert-jp-fonts.js from the BDF sources in fonts/):
@@ -875,7 +1037,75 @@ function txtCaselessKey(t, sjis) {
   if (SMALL_KANA_JIS[jis] !== undefined) jis = SMALL_KANA_JIS[jis];
   return 0x10000 + jis;
 }
-function txtCompareTokens(a, b, sjis, caseless) {
+// German collation (ToDo 599-8): DIN 5007-1 dictionary order —
+// umlauted vowels collate as their base vowel (a-umlaut with a,
+// not after z as raw Palm Latin byte order would put it), sharp
+// s as "ss", other accented Latin letters as their base letter.
+// The accent survives as a secondary difference (a before
+// a-umlaut) in case-sensitive comparison; caseless comparison
+// treats them as equal. This is the documented TxtCompare
+// contract ("alphabetical order" for the locale); the exact
+// German-ROM table is unmeasured (unconfirmed), so the DIN rule
+// is the stated basis. Primary key per byte, as a string so
+// sharp s / ligatures can expand.
+const DE_PRIMARY = {};
+{
+  const groups = [
+    ['A', 0xC0, 0xC5], ['C', 0xC7, 0xC7], ['E', 0xC8, 0xCB],
+    ['I', 0xCC, 0xCF], ['D', 0xD0, 0xD0], ['N', 0xD1, 0xD1],
+    ['O', 0xD2, 0xD6], ['O', 0xD8, 0xD8], ['U', 0xD9, 0xDC],
+    ['Y', 0xDD, 0xDD], ['a', 0xE0, 0xE5], ['c', 0xE7, 0xE7],
+    ['e', 0xE8, 0xEB], ['i', 0xEC, 0xEF], ['d', 0xF0, 0xF0],
+    ['n', 0xF1, 0xF1], ['o', 0xF2, 0xF6], ['o', 0xF8, 0xF8],
+    ['u', 0xF9, 0xFC], ['y', 0xFD, 0xFD], ['y', 0xFF, 0xFF],
+  ];
+  for (const [base, lo, hi] of groups)
+    for (let b = lo; b <= hi; b++) DE_PRIMARY[b] = base;
+  DE_PRIMARY[0xC6] = 'AE'; DE_PRIMARY[0xE6] = 'ae';
+  DE_PRIMARY[0x8C] = 'OE'; DE_PRIMARY[0x9C] = 'oe';
+  DE_PRIMARY[0x8A] = 'S'; DE_PRIMARY[0x9A] = 's';
+  DE_PRIMARY[0x9F] = 'Y'; DE_PRIMARY[0x83] = 'f';
+  DE_PRIMARY[0xDF] = 'ss';
+}
+function deCompareTokens(a, b, caseless) {
+  const toks = (s) => {
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      const byte = s.charCodeAt(i);
+      let prim = DE_PRIMARY[byte] || s[i];
+      if (caseless)
+        prim = [...prim].map(ch =>
+          String.fromCharCode(foldCaseByte(ch.charCodeAt(0), false, false))
+        ).join('');
+      out.push({ prim, sec: DE_PRIMARY[byte] ? 1 : 0, start: i });
+    }
+    return out;
+  };
+  const ta = toks(a), tb = toks(b);
+  // Compare the concatenated primary keys character by
+  // character; each primary character remembers its source byte
+  // so match lengths stay in source bytes (sharp s matching
+  // "ss" consumes one byte on its side, two on the other).
+  const flat = (ts) => ts.flatMap(t =>
+    [...t.prim].map(ch => ({ ch, sec: t.sec, start: t.start })));
+  const fa = flat(ta), fb = flat(tb);
+  let i = 0;
+  while (i < fa.length && i < fb.length && fa[i].ch === fb[i].ch &&
+         (caseless || fa[i].sec === fb[i].sec)) i++;
+  const m1 = i < fa.length ? fa[i].start : a.length;
+  const m2 = i < fb.length ? fb[i].start : b.length;
+  let r = 0;
+  for (let j = 0; j < fa.length && j < fb.length && !r; j++)
+    if (fa[j].ch !== fb[j].ch) r = fa[j].ch < fb[j].ch ? -1 : 1;
+  if (!r && !caseless)
+    for (let j = 0; j < fa.length && j < fb.length && !r; j++)
+      if (fa[j].sec !== fb[j].sec) r = fa[j].sec < fb[j].sec ? -1 : 1;
+  if (!r && fa.length !== fb.length) r = fa.length < fb.length ? -1 : 1;
+  return { r, m1, m2 };
+}
+function txtCompareTokens(a, b, sjis, caseless, localeCode) {
+  if (!sjis && localeCode === 'deDE')
+    return deCompareTokens(a, b, caseless);
   // Dakuten sequences collate as the voiced kana, after the
   // precomposed form (ｶﾞ > ガ and カﾞ > ガ measured).
   const merge = (toks) => {
@@ -936,8 +1166,19 @@ const isAsciiDigit = (b) => b >= 0x30 && b <= 0x39;
 const isAsciiUpper = (b) => b >= 0x41 && b <= 0x5A;
 const isAsciiLower = (b) => b >= 0x61 && b <= 0x7A;
 const isAsciiAlpha = (b) => isAsciiUpper(b) || isAsciiLower(b);
-const isLatinUpper = (b) => (b >= 0xC0 && b <= 0xDE && b !== 0xD7) || b === 0x8E || b === 0x9F;
-const isLatinLower = (b) => (b >= 0xE0 && b <= 0xFE && b !== 0xF7) || b === 0xFF || b === 0x9E || b === 0xDF;
+// ToDo 599-8: the Palm Latin letter set includes the CP1252
+// 0x80..0x9F letters (S/OE/Y-diaeresis pairs, florin) and the
+// ordinal/micro letters, not only the Latin-1 block; the old
+// ranges classified S-caron/OE as punctuation, so TxtCharAttr,
+// TxtWordBounds and case folding disagreed with the repertoire
+// the fonts now carry. Z-caron (0x8E/0x9E) stays classified as a
+// letter pair for byte-level compatibility even though it is
+// outside the display repertoire (tools/latin1-repertoire.js).
+const isLatinUpper = (b) => (b >= 0xC0 && b <= 0xDE && b !== 0xD7) ||
+  b === 0x8A || b === 0x8C || b === 0x8E || b === 0x9F;
+const isLatinLower = (b) => (b >= 0xE0 && b <= 0xFE && b !== 0xF7) ||
+  b === 0xFF || b === 0x9A || b === 0x9C || b === 0x9E || b === 0xDF ||
+  b === 0x83 || b === 0xAA || b === 0xBA || b === 0xB5;
 function charAttrValue(ch, sjis) {
   if (ch > 0xFF) {
     if (!sjis) return 0;
@@ -967,13 +1208,21 @@ function charAttrValue(ch, sjis) {
 // letter range (corrupting Japanese text) and expands 0xDF to
 // "SS"; this folds ASCII always, Palm Latin extended letters
 // in single-byte mode, and passes double-byte characters whole.
+// Case pairs outside the Latin-1 block (ToDo 599-8): the
+// +/-32 rule does not reach them, so they fold by table.
+// Sharp s (0xDF) has no single-byte uppercase and stays put.
+const LATIN_CASE_PAIRS = { 0x8A: 0x9A, 0x8C: 0x9C, 0x8E: 0x9E, 0x9F: 0xFF };
 function foldCaseByte(b, sjis, upper) {
   if (upper) {
     if (isAsciiLower(b)) return b - 32;
     if (!sjis && isLatinLower(b) && b >= 0xE0 && b <= 0xFE) return b - 32;
+    if (!sjis) for (const u in LATIN_CASE_PAIRS)
+      if (LATIN_CASE_PAIRS[u] === b) return Number(u);
   } else {
     if (isAsciiUpper(b)) return b + 32;
     if (!sjis && isLatinUpper(b) && b >= 0xC0 && b <= 0xDE) return b + 32;
+    if (!sjis && LATIN_CASE_PAIRS[b] !== undefined)
+      return LATIN_CASE_PAIRS[b];
   }
   return b;
 }
@@ -1105,7 +1354,7 @@ function parseTaltData(d) {
   const buttons = [];
   const n = u16(4);
   for (let i = 0; i < n && p < d.length; i++) buttons.push(nextStr());
-  if (!buttons.length) buttons.push('OK');
+  if (!buttons.length) buttons.push(parmT('os.button.ok'));
   return { type: u16(0), helpId: u16(2), numButtons: n, defaultButton: u16(6), title, message, buttons };
 }
 
@@ -1296,15 +1545,19 @@ class Heap {
       b.used = true; b.cell = 0; b.req = req; b.storage = storage;
       b.owner = 0; b.systemOwned = false;
       if (storage) { b.external = true; this.external.set(b.addr, b); }
-      else {
-        b.external = false;
-        // ToDo 559: fresh dynamic chunks are zero-initialized, so
-        // a previous session's residue never reaches the next app
-        // (Lock'em up read a stale 0xFFFFFFFF descriptor field and
-        // looped forever). Storage chunks keep their bytes: the
-        // database/resource paths own that arena's contents.
-        this.cpu.mem.fill(0, b.addr, b.addr + b.size);
-      }
+      else b.external = false;
+      // ToDo 559/645: fresh chunks in BOTH arenas are
+      // zero-initialized, so a previous app's residue never
+      // reaches the next allocation. Dynamic: Lock'em up read a
+      // stale descriptor and looped. Storage: TakoShi creates
+      // its DB record with DmNewRecord and writes only part of
+      // it, expecting the rest zero; residue from other apps
+      // (their names in the record) became bogus bitmap IDs
+      // (game.c:149 No Bitmap x418, internal 399 monkey).
+      // Paths that must preserve bytes copy them in after
+      // allocation (resize/record materialization), so zeroing
+      // here cannot lose live data.
+      this.cpu.mem.fill(0, b.addr, b.addr + b.size);
       this._tag(b, provenance);
       return b.addr;
     }
@@ -1598,7 +1851,7 @@ const SESSION_RESET_MANIFEST = {
     'alarms', 'attnIndicatorEnabled', 'attnItems', 'autoOffSecs', 'clipboard', 'exgDefaults', 'exgRegistrations', 'features', 'ftrDeleted',
     'ftrPtrs', 'graffitiEnabled', 'keyBits', 'keyRates',
     'notifyRegs', 'nullEventTick', 'pendingNotifications', 'dlkLog',
-    'cpuDutyCycle', 'hwrSoundOn', 'lcdBrightness', 'lcdContrast', 'randSeed', 'removedSysRes', 'sndDefVol', 'systemResources', 'uiBusyCount',
+    'cpuDutyCycle', 'hwrSoundOn', 'hwrBacklight', 'lcdBrightness', 'lcdContrast', 'randSeed', 'removedSysRes', 'sndDefVol', 'systemResources', 'uiBusyCount',
   ],
   persistent: [
     '_dataRev', '_pendingAlarms', '_pendingOverlays', '_sysPrefs',
@@ -1608,7 +1861,7 @@ const SESSION_RESET_MANIFEST = {
     '_cbScratch', '_charAttrTable', '_closeEvBuf', '_errListP', '_errSeen', '_fontPtrs',
     '_penBtnCount', '_penBtnList', '_saveEvBuf', '_scratch', '_silkCount',
     '_silkList', '_strBuf', '_taskUserInfoP', '_wrapCache', 'cpu', 'errorLog', 'evtNoEventWaitMs',
-    'ftrBuiltin', 'getLangType', 'nowFn', 'onError', '_hardCreator', '_setHardCreator', '_beamReceive', '_volSyncFromPrefs', '_volSyncToPrefs',
+    'ftrBuiltin', 'getLangType', 'setLangType', 'setAvailableLanguages', 'availableLanguages', '_availLocales', '_langListBuf', 'nowFn', 'onError', '_hardCreator', '_setHardCreator', '_beamReceive', '_volSyncFromPrefs', '_volSyncToPrefs',
     'onHostStorageRequest', 'onSound',
     'residentState', 'screenBmp', 'setSysPrefsBytes', 'sysPrefsBytes',
     'traps',
@@ -1669,6 +1922,8 @@ class PalmOS {
                                  // and seeds the features
                                  // before FtrGet answers. null = the
                                  // features are whatever was seeded.
+    this._availLocales = null; // ToDo 599-25: host-reported available locale codes (null = not reported yet, every LANG_TABLE entry is offered)
+    this._langListBuf = 0;     // guest block backing 'Parm' feature 4, rebuilt when availability changes
     this.onSound = null;         // host callback(evt), fired by _emitSound:
                                  // the Sound Manager's audible output
                                  // (ToDo 78). null = silent host; the
@@ -1719,16 +1974,16 @@ class PalmOS {
         case 2: return 0x00020000;   // sysFtrNumProcessorID: 68EZ328 DragonBall EZ (sysFtrNumProcessorEZ; the old 0x00010000 = original 68328 sent Galax down its direct low-memory key polling path — §4-109)
         case 3: return 1;            // sysFtrNumBacklight: backlight present
         case 4: return 1;            // sysFtrNumEncryption: DES encryption present in the ROM (bit 0; identified from SDK SystemMgr.h — phase 1's "greyscale capability" reading was wrong; the measured value 1 stands)
-        case 5: return this._langEntry().country; // sysFtrNumCountry: cUnitedStates 23 in English mode (measured 0x17 on both the enUS OS 3.5 and IIIc OS 4.0 ROMs); cJapan 13 in Japanese mode — the machine identity follows the language switch (ToDo 8; SDK Preferences.h CountryType)
-        case 6: return this._langEntry().language; // sysFtrNumLanguage: lEnglish 0 / lJapanese 6 (SDK Preferences.h LanguageType; the character encoding is /11, not this one)
+        case 5: return this._langEntry().country; // sysFtrNumCountry: cUnitedStates 23 in English mode (measured 0x17 on both the enUS OS 3.5 and IIIc OS 4.0 ROMs); cJapan 13 in Japanese mode, cGermany 8 in German mode — the machine identity follows the language switch (ToDo 8/599-4; SDK Preferences.h CountryType)
+        case 6: return this._langEntry().language; // sysFtrNumLanguage: lEnglish 0 / lJapanese 6 / lGerman 2 (SDK Preferences.h LanguageType; the character encoding is /11, not this one)
         case 7: return this.screenDepth; // sysFtrNumDisplayDepth: current mode (IIIc default 8)
         case 8: return 0x0000980A;   // sysFtrNumHwrMiscFlags (SDK HwrMiscFlags.h): Austin board ID (ID4|ID1 = $9000) | HasMiscFlagExt | HasBurrBrown (touch controller) | HasMbdIrDA; measured on the IIIc's Austin HAL (OS 4.0 ROM — these flags are HAL/board constants, set by the HAL per the header's own note)
         case 9: return 0x00000717;   // sysFtrNumHwrMiscFlagsExt: HasSWBright | HasExtLCD | 115KIrOK | HasLiIon | SubID 7; measured on the IIIc's Austin HAL (same basis as /8)
         case 10: return 1;           // sysFtrNumIntlMgr: Intl Manager functionality flags (measured 1 on both the OS 3.5 and IIIc OS 4.0 ROMs — an OS/ROM property)
-        case 11: return this._langEntry().encoding; // sysFtrNumEncoding: charEncodingPalmLatin 3 in English mode (measured 3 on both enUS ROMs); charEncodingCP932 8 in Japanese mode — the SDK Reference Compatibility Guide's documented Japanese-unit probe (FtrGet(sysFtrNumEncoding) == charEncodingCP932)
+        case 11: return this._langEntry().encoding; // sysFtrNumEncoding: charEncodingPalmLatin 3 in English/German mode (measured 3 on both enUS ROMs); charEncodingCP932 8 in Japanese mode — the SDK Reference Compatibility Guide's documented Japanese-unit probe (FtrGet(sysFtrNumEncoding) == charEncodingCP932)
         case 12: return 0;           // sysFtrDefaultFont: stdFont (§4-80)
         case 13: return 7;           // sysFtrDefaultBoldFont: the real OS 3.5 returns 7 (measured 2026-12-01); the §4-80 value 1 was by analogy to boldFont
-        case 16: return this._langEntry().encodingFlags; // sysFtrNumCharEncodingFlags: charEncodingOnlySingleByte 1 in English mode (measured 1 on both ROMs); charEncodingHasDoubleByte|charEncodingLeftToRight 0x0A in Japanese mode (SDK TextMgr.h flag definitions)
+        case 16: return this._langEntry().encodingFlags; // sysFtrNumCharEncodingFlags: charEncodingOnlySingleByte 1 in English/German mode (measured 1 on both ROMs); charEncodingHasDoubleByte|charEncodingLeftToRight 0x0A in Japanese mode (SDK TextMgr.h flag definitions)
         case 17: return 1;           // sysFtrNumNotifyMgrVersion: OS 3.5's Notification Manager version (measured 1 on both ROMs)
         case 19: return 1;           // sysFtrNumErrorCheckLevel: ERROR_CHECK_PARTIAL, the release-ROM setting (measured 1 on both ROMs)
         case 20: return 0x70616C6D;  // sysFtrNumOEMCompanyID: 'palm' (measured on the real OS 3.5; the IIIc is a Palm device)
@@ -1801,7 +2056,8 @@ class PalmOS {
     this.keyBitExpiry = new Map();  // state bit -> when a queueKey pulse ends (ms)
     this.uiBusyCount = 0;        // SysUIBusy nesting count (resident system state; no auto-off is emulated, the count round-trips)
     this.cpuDutyCycle = 0;       // HwrSetCPUDutyCycle value (resident hardware state; Parm is not cycle-accurate, the value round-trips)
-    this.hwrSoundOn = true;      // HwrSoundOn/HwrSoundOff state (resident hardware state; recorded only -- _emitSound is not gated on it, see the traps)
+    this.hwrSoundOn = true;
+    this.hwrBacklight = false;   // HwrDisplayAttributes attr 0x12 backlight state (resident hardware state; recorded only -- ToDo 642)      // HwrSoundOn/HwrSoundOff state (resident hardware state; recorded only -- _emitSound is not gated on it, see the traps)
     this.lcdContrast = 128;      // SysLCDContrast level (resident hardware state; no LCD to program, the value round-trips -- ToDo 276)
     this.lcdBrightness = 128;    // SysLCDBrightness level (resident hardware state; ditto -- ToDo 277)
     this._fakeTaskSeq = 0;       // SysTaskCreate dummy task-ID counter (ToDo 246/251; Parm runs a single task, no task is ever started)
@@ -1936,6 +2192,11 @@ class PalmOS {
     this._charAttrTable = 0;     // GetCharAttr table (256 UInt16 entries, host scratch)
     this._closeEvBuf = 0;        // frmCloseEvent buffer for FrmCloseAllForms (§4-280)
     this.traps = this._buildTraps();
+    // ToDo 599-3: sync the i18n pack language with the display
+    // language (the factory image is Japanese; a stored image
+    // applied through setSysPrefsBytes re-syncs there, and
+    // PrefSetPreference(prefLanguage) re-syncs on change).
+    parmI18nSetLang(this._langEntry().code);
   }
   // CPU closures that point back at this PalmOS instance. Bound
   // in the constructor and re-bound by resetAppSession() (plan C
@@ -2311,12 +2572,24 @@ class PalmOS {
     const r = this.resources;
     return r ? { app: r.name || '', creator: r.creator || '' } : { app: '', creator: '' };
   }
-  _errKey(e) { return e.kind + '|' + e.creator + '|' + e.detail; }
+  _errKey(e) {
+    return e.kind + '|' + e.creator + '|' +
+      (typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail));
+  }
+  // detail is a plain string, or a catalog template
+  // { id, params } (ToDo 599-7): templates are stored as-is and
+  // rendered by the host page in the current display language,
+  // so a recorded entry follows later language changes. Plain
+  // strings (app reports, CPU faults, entries persisted by older
+  // builds) display verbatim.
   logError(kind, detail, extra) {
     try {
       const who = this._errApp();
-      const det = String(detail == null ? '' : detail).slice(0, 300);
-      const key = kind + '|' + who.creator + '|' + det;
+      const det = (detail && typeof detail === 'object' && detail.id)
+        ? { id: String(detail.id), params: detail.params || {} }
+        : String(detail == null ? '' : detail).slice(0, 300);
+      const key = kind + '|' + who.creator + '|' +
+        (typeof det === 'string' ? det : JSON.stringify(det));
       let e = this._errSeen.get(key);
       const now = this._now(); // ToDo 439
       if (e) { e.count++; e.last = now; }
@@ -2357,7 +2630,8 @@ class PalmOS {
     if (this._heapFullLogged) return;
     this._heapFullLogged = true;
     const kind = this._allocFailKind ? '; ' + this._allocFailKind : '';
-    this.logError('fatal', 'DynamicHeapを使い切りました（' + api + (size > 0 ? ' ' + size + ' bytes' : '') + kind + '）');
+    this.logError('fatal', { id: 'os.errorLog.heapFull',
+      params: { detail: api + (size > 0 ? ' ' + size + ' bytes' : '') + kind } });
   }
   _noteHeapOk() { this._heapFullLogged = false; }
   // Audible output (ToDo 78): the Sound Manager traps and the alert
@@ -2389,7 +2663,8 @@ class PalmOS {
         if (err !== this._cpuErrReported) {
           this._cpuErrReported = err;
           const pol = _cpuFaultPolicy(this.cpu.errorKind);
-          this.logError('cpu', (pol && pol.coreGap ? '[CPUコア未対応] ' : '') + err,
+          this.logError('cpu', pol && pol.coreGap
+            ? { id: 'os.errorLog.cpuCoreGap', params: { detail: err } } : err,
             { pc: this.cpu.pc, faultKind: this.cpu.errorKind, coreGap: !!(pol && pol.coreGap) });
         }
       } else this._cpuErrReported = null;
@@ -2403,12 +2678,35 @@ class PalmOS {
       if (!obj || obj.v !== 1 || !Array.isArray(obj.entries)) return;
       const num = (v, dflt) => (typeof v === 'number' && isFinite(v) ? v : dflt);
       const clean = [];
+      // A detail is a plain string or a catalog template
+      // { id, params } (ToDo 599-7); params keep only scalar
+      // values and one level of nested template.
+      const cleanParam = (v) => {
+        if (typeof v === 'string') return v.slice(0, 200);
+        if (typeof v === 'number' && isFinite(v)) return v;
+        if (v && typeof v === 'object' && typeof v.id === 'string')
+          return { id: v.id.slice(0, 80), params: {} };
+        return '';
+      };
+      const cleanDetail = (d) => {
+        if (typeof d === 'string') return d.slice(0, 300);
+        if (d && typeof d === 'object' && typeof d.id === 'string') {
+          const params = {};
+          if (d.params && typeof d.params === 'object')
+            for (const k of Object.keys(d.params).slice(0, 8))
+              params[k.slice(0, 32)] = cleanParam(d.params[k]);
+          return { id: d.id.slice(0, 80), params };
+        }
+        return null;
+      };
       for (const x of obj.entries) {
-        if (!x || typeof x.kind !== 'string' || typeof x.detail !== 'string') continue;
+        if (!x || typeof x.kind !== 'string') continue;
+        const detail = cleanDetail(x.detail);
+        if (detail === null) continue;
         const e = {
           t: num(x.t, 0), last: num(x.last, num(x.t, 0)), kind: x.kind.slice(0, 32),
           app: String(x.app || '').slice(0, 64), creator: String(x.creator || '').slice(0, 8),
-          detail: x.detail.slice(0, 300), count: Math.max(1, Math.floor(num(x.count, 1))),
+          detail, count: Math.max(1, Math.floor(num(x.count, 1))),
         };
         if (x.trap !== undefined) e.trap = x.trap | 0;
         if (x.pc !== undefined) e.pc = x.pc >>> 0;
@@ -2796,8 +3094,9 @@ class PalmOS {
         this._cbQuarantine.add(this._cbKey(pk.entry, pk.ownerDb));
       }
       this.lastCbError = cpu.error;
-      this.logError('callback',
-        (pol && pol.coreGap ? '[CPUコア未対応] ' : '') + cpu.error,
+      this.logError('callback', pol && pol.coreGap
+        ? { id: 'os.errorLog.cpuCoreGap', params: { detail: cpu.error } }
+        : cpu.error,
         { pc: cpu.pc, faultKind: cpu.errorKind, coreGap: !!(pol && pol.coreGap) });
       cpu.error = pk.savedError;
       cpu.errorKind = pk.savedErrorKind || null;
@@ -4533,7 +4832,22 @@ class PalmOS {
           o.bounds.y - 1, o.bounds.w + 2, o.bounds.h + 2, true));
     };
     if (o.drawFn) {
-      if (!o._itemsArrP || o._itemsArrFor !== items) {
+      // ToDo 628: the draw callback's itemsText argument is the
+      // exact array the app handed LstSetListChoices (SDK
+      // List.h: typedef void ListDrawDataFuncType(Int16 itemNum,
+      // RectangleType *bounds, Char **itemsText)). The inline
+      // path used to pass a reconstructed array of string copies,
+      // which broke apps whose items are not strings:
+      // GraffitiRush's draw stub dereferences itemsText[0] as an
+      // object pointer and calls through offset 16, so the copy
+      // sent it into garbage ($AA00 LibTrap words, callback
+      // faults at wild PCs; internal 395 monkey). The popup path
+      // already passed o.itemsArrP verbatim; do the same here
+      // whenever choices were set (NULL included). Only a
+      // resource-defined list that never set choices gets the
+      // reconstructed array.
+      const verbatim = !!o._choicesSet;
+      if (!verbatim && (!o._itemsArrP || o._itemsArrFor !== items)) {
         const arr = this.heap.alloc(Math.max(4, items.length * 4));
         items.forEach((s, i) => {
           const sp = this.heap.alloc(s.length + 1);
@@ -4548,7 +4862,8 @@ class PalmOS {
         this.cpu.w16(bp, o.bounds.x); this.cpu.w16(bp + 2, iy);
         this.cpu.w16(bp + 4, o.bounds.w); this.cpu.w16(bp + 6, rowH);
         const drawRow = () => this.call68kArgs(o.drawFn, [
-          { v: i, s: 2 }, { v: bp, s: 4 }, { v: o._itemsArrP, s: 4 },
+          { v: i, s: 2 }, { v: bp, s: 4 },
+          { v: verbatim ? (o.itemsArrP || 0) : o._itemsArrP, s: 4 },
         ]);
         if (selIdx === i && this.screenDepth > 1) {
           // ToDo 442: selected custom row on UIObjectSelectedFill
@@ -6081,6 +6396,47 @@ class PalmOS {
     const lt = this.getLangType ? this.getLangType() : 0;
     return LANG_TABLE.find(e => e.language === lt) || LANG_TABLE[0];
   }
+  // Available languages (ToDo 599-25): LANG_TABLE is the single
+  // language list; the host reports which locales can actually
+  // be selected right now (embedded pack, cached pack, or a pack
+  // on the server index) as locale codes, or null when it has
+  // not reported yet (every entry offered -- the Node/test
+  // default). The current language is always offered, so Prefs
+  // can always show and keep the active selection even if its
+  // pack later becomes unreachable.
+  setAvailableLanguages(locales) {
+    this._availLocales = Array.isArray(locales) ? locales.slice() : null;
+    this._langListBuf = 0; // rebuilt on next feature-4 read
+  }
+  availableLanguages() {
+    if (!this._availLocales) return LANG_TABLE.slice();
+    const cur = this._langEntry();
+    return LANG_TABLE.filter(e =>
+      e === cur || this._availLocales.includes(e.localeCode));
+  }
+  // Guest block behind 'Parm' feature 4 (ToDo 599-25): the
+  // available-language list Prefs reads at panel open, so the
+  // list is never baked into any Prefs binary. Layout: UInt16
+  // count, then count fixed 32-byte entries { UInt8 languageType,
+  // char name[31] } with the LANG_TABLE English name (ASCII, as
+  // the baked list showed before). Rebuilt when availability
+  // changes; the buffer is host-scratch storage like _strBuf.
+  _langListBlock() {
+    if (this._langListBuf) return this._langListBuf;
+    const entries = this.availableLanguages();
+    const size = 2 + entries.length * 32;
+    const buf = this.heap.allocStorage(size,
+      { ownerKind: 'host-scratch', ownerDb: null, provenance: 'language-list' });
+    if (!buf) return 0;
+    this.cpu.w16(buf, entries.length);
+    entries.forEach((e, i) => {
+      const o = buf + 2 + i * 32;
+      this.cpu.w8(o, e.language & 0xFF);
+      this.writeStr(o + 1, e.name.slice(0, 30));
+    });
+    this._langListBuf = buf;
+    return buf;
+  }
   // The Japanese glyph set serving font f in Japanese mode, or null
   // (English mode, symbol/LED fonts, app-defined custom fonts).
   // stdFont/boldFont <- Misaki 8x8 (advance 8); largeFont/
@@ -6226,7 +6582,8 @@ class PalmOS {
   }
   // Locale collation for a pair of byte strings (see txtCompareTokens).
   _txtCompare(a, b, caseless) {
-    return txtCompareTokens(a, b, this._langEntry().sjis, caseless).r;
+    const e = this._langEntry();
+    return txtCompareTokens(a, b, e.sjis, caseless, e.localeCode).r;
   }
   // ToDo 362: the TxtWordBounds character-class rule as a
   // method, shared by the IntlDispatch selector and the Phone
@@ -6545,8 +6902,16 @@ class PalmOS {
     // opts.invert): fixed shape semantics -- winPaint paints ink
     // in the text color and the cell background in the back
     // color, winErase paints only the ink strokes in the back
-    // color, winInvert inverts only the ink strokes. The Draw
-    // family ignores WinSetDrawMode (ToDo 199).
+    // color, winInvert inverts only the ink strokes.
+    // WinDrawInvertedChars (opts.invert, documented as
+    // `void WinDrawInvertedChars(const Char *chars, Int16 len,
+    // Coord x, Coord y)`) swaps the FOREGROUND and background
+    // roles -- glyph in the back color, cell in the fore color
+    // -- not text/back (ToDo 647: Benchmark 3.1 fills its bars
+    // in fore=red with text=black/back=white, and the reference
+    // shows white labels on the red bar; swapping text/back
+    // painted a black cell). The Draw family ignores
+    // WinSetDrawMode (ToDo 199).
     //
     // Paint family (opts.paint; WinPaintChars / WinPaintChar,
     // documented as `void WinPaintChars(const Char *chars,
@@ -6613,7 +6978,7 @@ class PalmOS {
       };
     } else if (d1) {
       let text = this.textColor !== 0, back = this.backColor !== 0;
-      if (opts.invert) { const tmp = text; text = back; back = tmp; }
+      if (opts.invert) { text = back; back = this.foreColor !== 0; }
       plot = (px, py, on) => {
         switch (mode) {
           case 1: if (on) this._px(px, py, back); break;
@@ -6623,7 +6988,7 @@ class PalmOS {
       };
     } else {
       let tv = this._textVal(t), bv = this._backVal(t);
-      if (opts.invert) { const tmp = tv; tv = bv; bv = tmp; }
+      if (opts.invert) { tv = bv; bv = this._foreVal(t); }
       plot = (px, py, on) => {
         switch (mode) {
           case 1: if (on) this._pxVal(px, py, bv); break;
@@ -6918,6 +7283,46 @@ class PalmOS {
     }
     for (const yy of [fy + 2, fy + fh - 3]) { B(fx + 1, yy); B(fx + fw - 2, yy); }
     for (let j = fy + 3; j <= fy + fh - 4; j++) { B(fx, j); B(fx + fw - 1, j); }
+  }
+  // ToDo 625: boldButtonFrame (ButtonFrameType 2, API Reference
+  // Control.h: enum buttonFrames {noButtonFrame,
+  // standardButtonFrame, boldButtonFrame, rectangleButtonFrame};
+  // bold = "Bolded rectangular border with rounded corners",
+  // rectangle = "Rectangular border with square corners").
+  // The bold stencil is 2px thick, outset 2px from the bounds,
+  // measured pixel-for-pixel on the reference (NR Editor's
+  // Create/Open/Erase/Copy buttons, bounds (102,83,55,15),
+  // comparison 2026-12-28): outer ring rows inset 5/3/2/1/1/0
+  // from the frame rect's left, mirrored at every corner.
+  _drawBoldButtonFrame(x, y, w, h) {
+    const fx = x - 2, fy = y - 2, fw = w + 4, fh = h + 4;
+    const B = (px, py) => this._px(px, py, true);
+    const row = (yy, inset, thick) => {
+      for (let i = 0; i < thick; i++) {
+        B(fx + inset + i, yy); B(fx + fw - 1 - inset - i, yy);
+      }
+    };
+    const span = (yy, inset) => {
+      for (let i = fx + inset; i <= fx + fw - 1 - inset; i++) B(i, yy);
+    };
+    span(fy, 5); span(fy + fh - 1, 5);
+    span(fy + 1, 3); span(fy + fh - 2, 3);
+    for (const yy of [fy + 2, fy + fh - 3]) row(yy, 2, 4);
+    for (const yy of [fy + 3, fy + fh - 4]) row(yy, 1, 3);
+    for (const yy of [fy + 4, fy + fh - 5]) row(yy, 1, 2);
+    for (const yy of [fy + 5, fy + fh - 6]) row(yy, 0, 3);
+    for (let j = fy + 6; j <= fy + fh - 7; j++) row(j, 0, 2);
+  }
+  // ToDo 625: one dispatch for a button/repeater frame by its
+  // attr.frame (ButtonFrameType): 1 standard rounded, 2 bold
+  // rounded, 3 rectangle (square corners, 1px outset). Push
+  // buttons and selector triggers keep their plain rectangle
+  // frame regardless of attr.frame (ButtonFrameToFrameType).
+  _drawCtlButtonFrame(frameBits, r) {
+    if (frameBits === 2) this._drawBoldButtonFrame(r.x, r.y, r.w, r.h);
+    else if (frameBits === 3)
+      this._strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, true);
+    else if (frameBits !== 0) this._drawButtonFrame(r.x, r.y, r.w, r.h);
   }
   _grayLine(x1, y1, x2, y2) {
     this._lineWalk(x1, y1, x2, y2, (x, y, step) => {
@@ -9147,8 +9552,13 @@ class PalmOS {
     if (!o) return 0;
     if (o.type === 2) return 1; // list frame
     if (o.type !== 1) return 0;
-    if (o._selFillShown) return 1;
+    // ToDo 625: a boldButtonFrame ring sits 2px outside the
+    // bounds, so erasing must outset 2 or the outer ring stays.
+    const bold = (o.style === 0 || o.style === 5) &&
+      ((o.attr >> 8) & 0x07) === 2;
+    if (o._selFillShown) return bold ? 2 : 1;
     if (o.style === 1 || o.style === 4) return 1; // push / selector
+    if (bold) return 2;
     if ((o.style === 0 || o.style === 5) && ((o.attr >> 8) & 0x07) !== 0)
       return 1;
     return 0;
@@ -9470,7 +9880,7 @@ class PalmOS {
         if (o.style === 1 || o.style === 4) {
           this._strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, true);
         }
-        else this._drawButtonFrame(r.x, r.y, r.w, r.h);
+        else this._drawCtlButtonFrame(frameBits, r); // ToDo 625
       });
       return;
     }
@@ -9609,7 +10019,7 @@ class PalmOS {
         }
         if (framed) this._withObjColors(0, 1, () => { // ToDo 455
           if (o.style === 1) this._strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
-          else this._drawButtonFrame(r.x, r.y, r.w, r.h);
+          else this._drawCtlButtonFrame(frameBits, r); // ToDo 625
         });
       } else if (sel) {
         // A selected button's fill covers the whole frame area
@@ -9625,12 +10035,13 @@ class PalmOS {
         // black at 8bpp, so selected tabs came out black). At 1bpp
         // the UI colors collapse to the legacy boolean behaviour
         // (dark fill = on, light text = off), bit-exact as before.
+        const selM = frameBits === 2 && o.style !== 1 ? 2 : 1; // ToDo 625
         if ((this.drawTarget.depth || 1) > 1) {
           const fillV = this._uiColorVal(3), fgV = this._uiColorVal(4);
-          this._fillRectV(r.x - 1, r.y - 1, r.w + 2, r.h + 2, fillV);
+          this._fillRectV(r.x - selM, r.y - selM, r.w + selM * 2, r.h + selM * 2, fillV);
           if (t) this._drawStrip(tx, ty, t, cf, (px, py, on) => this._pxVal(px, py, on ? fgV : fillV));
         } else {
-          this._fillRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, true);
+          this._fillRect(r.x - selM, r.y - selM, r.w + selM * 2, r.h + selM * 2, true);
           this._drawText(tx, ty, t, sel, cf);
         }
         o._selFillShown = true; // ToDo 438: see the unselected branch
@@ -9648,7 +10059,8 @@ class PalmOS {
         // state; a never-selected frameless button still paints
         // no fill over the artwork underneath.
         if (o._selFillShown) {
-          this._fillRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, false);
+          const m = frameBits === 2 && o.style !== 1 ? 2 : 1; // ToDo 625
+          this._fillRect(r.x - m, r.y - m, r.w + m * 2, r.h + m * 2, false);
           o._selFillShown = false;
         } else if (framed) this._fillRect(r.x, r.y, r.w, r.h, false);
         this._drawText(tx, ty, t, sel, cf);
@@ -9660,7 +10072,7 @@ class PalmOS {
         // button frame (both measured on the reference).
         if (framed) this._withObjColors(0, 1, () => { // ToDo 455
           if (o.style === 1) this._strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
-          else this._drawButtonFrame(r.x, r.y, r.w, r.h);
+          else this._drawCtlButtonFrame(frameBits, r); // ToDo 625
         });
       }
     } else if (o.style === 4) { // selector trigger: dotted frame
@@ -11329,6 +11741,32 @@ class PalmOS {
     this.menuBars.set(id, bar);
     return bar;
   }
+  // ToDo 612: List Manager selection invariant. A list whose
+  // choices were set through LstSetListChoices must never report
+  // a selection outside those choices: CodeDiver's empty list
+  // kept the form resource's currentItem=0, LstGetSelection
+  // returned 0 instead of noListSelection (-1), and its delete
+  // path then MemMove'd ~24.6 MB over the whole address space
+  // (internal 391 monkey: $AFFE/callback/fault all from this).
+  // Lists never given choices (custom-draw lists fed from app
+  // data) keep their raw selection.
+  _normalizeListSelection(o) {
+    if (!o || !o._choicesSet) return;
+    const n = (o.items || []).length;
+    let sel = o.selection !== undefined ? o.selection : (o.currentItem || 0);
+    if (n === 0) sel = -1;
+    else if (sel >= n) sel = n - 1;
+    else if (sel < -1) sel = -1;
+    o.selection = sel;
+    if (o.topItem === undefined || o.topItem < 0) o.topItem = 0;
+    if (o.topItem > Math.max(0, n - 1)) o.topItem = Math.max(0, n - 1);
+  }
+  _listSelection(o) {
+    if (!o) return -1;
+    this._normalizeListSelection(o);
+    const sel = o.selection !== undefined ? o.selection : (o.currentItem || 0);
+    return sel < 0 ? -1 : sel;
+  }
   _parseAlertRes(id) {
     if (this.alertRes.has(id)) return this.alertRes.get(id);
     let talt = null;
@@ -11347,17 +11785,36 @@ class PalmOS {
   // and the caller receives whichever button the user taps, exactly
   // like a real alert. Returns null when the id is not a not-included
   // resource (the caller then keeps the old silent-0 behaviour).
-  _removedAlertTemplate(id) {
+  _removedAlertTemplate(id, subst) {
     const map = this.removedSysRes;
     const info = map && map['Talt ' + id];
     if (!info) return null;
     const n = Math.max(1, info.buttons || 1);
     const buttons = [];
-    for (let i = 0; i < n; i++) buttons.push(info.labels && info.labels[i] ? info.labels[i] : 'ボタン' + (i + 1));
+    for (let i = 0; i < n; i++) buttons.push(info.labels && info.labels[i] ? info.labels[i] : parmT('os.prunedAlert.button', { n: i + 1 }));
+    // ToDo 611 (rotation40 comparison, DblTrouble2): the generic
+    // system alerts (Talt 10021-10033 Error/Information/Confirmation/
+    // Warning) are FrmCustomAlert templates whose message is the
+    // caller's ^1 string. When the caller supplied substitution
+    // strings, show them under the template's own title instead of
+    // the pruned-resource placeholder, exactly as the reference ROM
+    // does (measured 2026-12-27: "Information" + the app's message
+    // + OK). FrmAlert (no subst) keeps the placeholder wording.
+    if (subst && subst.some(s => s)) {
+      const type = { Information: 0, Confirmation: 1, Warning: 2, Error: 3 }[info.name] || 0;
+      return {
+        type, helpId: 0, numButtons: n, defaultButton: info.default || 0,
+        title: info.name || parmT('os.prunedAlert.title'),
+        message: '^1',
+        buttons,
+      };
+    }
     return {
       type: 0, helpId: 0, numButtons: n, defaultButton: info.default || 0,
-      title: '削除済みアラート',
-      message: 'Talt ' + id + (info.name ? '(' + info.name + ')' : '') + 'は System から削除されています。',
+      title: parmT('os.prunedAlert.title'),
+      message: info.name
+        ? parmT('os.prunedAlert.message', { id, name: info.name })
+        : parmT('os.prunedAlert.messageNoName', { id }),
       buttons,
     };
   }
@@ -12083,13 +12540,13 @@ class PalmOS {
     // system-edit processing (_systemEditMenu) executes them
     // even when the app's menu has no Edit pull-down.
     if (editable && hasClip)
-      this._cmdBarAddButton(0, 10032, 2, 10003, 'Paste', 'paste');
+      this._cmdBarAddButton(0, 10032, 2, 10003, parmT('os.edit.paste'), 'paste');
     if (sel)
-      this._cmdBarAddButton(0, 10031, 2, 10002, 'Copy', 'copy');
+      this._cmdBarAddButton(0, 10031, 2, 10002, parmT('os.edit.copy'), 'copy');
     if (editable && sel)
-      this._cmdBarAddButton(0, 10030, 2, 10001, 'Cut', 'cut');
+      this._cmdBarAddButton(0, 10030, 2, 10001, parmT('os.edit.cut'), 'cut');
     if (editable && o.fieldUndoText != null)
-      this._cmdBarAddButton(0, 10033, 2, 10000, 'Undo', 'undo');
+      this._cmdBarAddButton(0, 10033, 2, 10000, parmT('os.edit.undo'), 'undo');
   }
 
   // ---- Trap-patch residency (ToDo 218) ------------------------
@@ -12787,7 +13244,8 @@ class PalmOS {
       if (!addr) {
         this.features.delete(e.key);
         if (this._featureKeyHasBuiltin(e.key)) this.ftrDeleted.add(e.key);
-        this.logError('os', 'フィーチャメモリを確保できませんでした (' + e.key + ', ' + size + ' bytes)');
+        this.logError('os', { id: 'os.errorLog.featureMemFailed',
+          params: { key: e.key, size: size } });
         continue;
       }
       const bytes = e.bytes || [];
@@ -12982,6 +13440,7 @@ class PalmOS {
       uiBusyCount: this.uiBusyCount || 0,
       cpuDutyCycle: this.cpuDutyCycle || 0,
       hwrSoundOn: this.hwrSoundOn !== false,
+      hwrBacklight: !!this.hwrBacklight,
       lcdContrast: this.lcdContrast & 0xFF,
       lcdBrightness: this.lcdBrightness & 0xFF,
       keyRates: { ...this.keyRates },
@@ -13061,6 +13520,8 @@ class PalmOS {
       this.cpuDutyCycle = state.cpuDutyCycle & 0xFFFF;
     if (state.hwrSoundOn !== undefined)
       this.hwrSoundOn = !!state.hwrSoundOn;
+    if (state.hwrBacklight !== undefined)
+      this.hwrBacklight = !!state.hwrBacklight;
     if (Number.isFinite(state.lcdContrast))
       this.lcdContrast = state.lcdContrast & 0xFF;
     if (Number.isFinite(state.lcdBrightness))
@@ -14982,6 +15443,13 @@ class PalmOS {
     // on it); lazy session fields absent from a fresh instance
     // are deleted. Resident/persistent/host/mixed fields keep.
     const fresh = new PalmOS({});
+    // The dummy instance's constructor synced the i18n pack
+    // language to its factory image (Japanese); restore this
+    // instance's resident display language, or every app
+    // switch silently reverts OS/host strings (and, since
+    // ToDo 599-9, the on-screen keyboard layout) to Japanese
+    // while prefLanguage still says otherwise.
+    parmI18nSetLang(this._langEntry().code);
     for (const field of SESSION_RESET_MANIFEST.session) {
       if (Object.prototype.hasOwnProperty.call(fresh, field))
         this[field] = fresh[field];
@@ -15638,7 +16106,7 @@ class PalmOS {
       // _drawAlertBox and _alertLayout (the hardware fatal
       // alert's Reset button; the CPU is halted, so it is drawn
       // but never live).
-      const lay = this._alertLayout(wrapped.length, ['Reset']);
+      const lay = this._alertLayout(wrapped.length, [parmT('os.button.reset')]);
       this._drawAlertBox(lay.box, title, wrapped, 3, lay.buttons, -1, 0);
     } catch (_) {}
     this.cpu.halted = true;
@@ -16016,7 +16484,7 @@ class PalmOS {
       // ToDo 462: body text object foreground (2) on dialog fill.
       this._withObjColors(2, 24, () =>
         lines.forEach((ln, i) => this._drawText(b.x + 8, b.y + 21 + i * 11, ln, false)));
-      const label = st.error ? 'OK' : 'Cancel';
+      const label = st.error ? parmT('os.button.ok') : parmT('os.button.cancel');
       this._dlgButton(st.button, label, st.pressed); // ToDo 444
     });
   }
@@ -16232,7 +16700,7 @@ class PalmOS {
     // every line and hid the last visible line.
     let lines = this._wrapText(text, box.w - 8, parmFont(1));
     let scroll = lines.length > visLines;
-    const okW = this._textWidth('Done') + 14;
+    const okW = this._textWidth(parmT('os.button.done')) + 14;
     this.helpDlg = {
       id, lines, top: 0, visLines, box, scroll, overDialog: !!overDialog, fromForm: null,
       okBtn: { x: box.x + 6, y: box.y + box.h - 20, w: okW, h: 15 },
@@ -16256,7 +16724,7 @@ class PalmOS {
     const d = this.helpDlg;
     if (!d) return;
     this._restoreScreenCopy(d.saved);
-    this._osDlgShell(d.box, { title: 'Tips', titleAlign: 'center' }, () => {
+    this._osDlgShell(d.box, { title: parmT('os.help.tipsTitle'), titleAlign: 'center' }, () => {
       const { x, y, w } = d.box;
       // ToDo 462: body text object foreground (2) on dialog
       // fill (24); the scrollbar is an object (frame 0, fill 1,
@@ -16291,7 +16759,7 @@ class PalmOS {
         d.thumb = d.downArrow;
       }
       // Standard button rendering via _dlgButton (ToDo 444).
-      this._dlgButton(d.okBtn, 'Done', d.pressed);
+      this._dlgButton(d.okBtn, parmT('os.button.done'), d.pressed);
     });
   }
   _dismissHelp() {
@@ -16444,7 +16912,11 @@ class PalmOS {
       out += sep + pad2(m);
     if (suffix) {
       const pm = h >= 12;
-      out += ' ' + (opts.lowerSuffix ? (pm ? 'pm' : 'am') : (pm ? 'PM' : 'AM'));
+      const sfx = parmT(pm ? 'os.time.pm' : 'os.time.am');
+      // Lowercase only an all-ASCII suffix: SJIS trail bytes can
+      // fall in the A-Z range and must not be case-folded.
+      out += ' ' + (opts.lowerSuffix && /^[\x00-\x7F]*$/.test(sfx)
+        ? sfx.toLowerCase() : sfx);
     }
     return out;
   }
@@ -16460,7 +16932,7 @@ class PalmOS {
   _dateFormatPref() { return this._sysPrefs ? this._sysPrefs[3] : 0; }
   _longDateFormatPref() { return this._sysPrefs ? this._sysPrefs[4] : 7; }
   _dateToAsciiStr(month, day, year, format) {
-    const mn = MONTH_NAMES_S[(month - 1 + 12) % 12] || '';
+    const mn = parmT(MONTH_NAME_S_IDS[(month - 1 + 12) % 12]);
     const y2 = pad2(year % 100);
     switch (format) {
       case 1: return day + '/' + month + '/' + y2;          // dfDMYWithSlashes
@@ -16489,7 +16961,7 @@ class PalmOS {
     }
     this.selDay = {
       by: opts.by, monthP: opts.monthP, dayP: opts.dayP, yearP: opts.yearP,
-      title: opts.title || 'Go To Date',
+      title: opts.title || parmT('os.goToDate.title'),
       dispYear: y, dispMonth: m, sel: { y, m, d },
       result: null, saved: this._saveScreenCopy(), pressed: null,
       phase: cpu.mem[PEN_REG] !== 0 ? 'needUp' : 'waitDown',
@@ -16505,9 +16977,9 @@ class PalmOS {
       yearPrev: { x: 50, y: 16, w: 12, h: 15 }, yearNext: { x: 96, y: 16, w: 12, h: 15 },
       months: [], days: [],
       cancel: { x: 7, y: 141, w: 40, h: 13 },
-      center: sd.by === 1 ? { x: 53, y: 141, w: 55, h: 13, label: 'This Week' }
-        : sd.by === 2 ? { x: 53, y: 141, w: 60, h: 13, label: 'This Month' }
-        : { x: 53, y: 141, w: 40, h: 13, label: 'Today' },
+      center: sd.by === 1 ? { x: 53, y: 141, w: 55, h: 13, label: parmT('os.goToDate.thisWeek') }
+        : sd.by === 2 ? { x: 53, y: 141, w: 60, h: 13, label: parmT('os.goToDate.thisMonth') }
+        : { x: 53, y: 141, w: 40, h: 13, label: parmT('os.goToDate.today') },
     };
     for (let i = 0; i < 12; i++) L.months.push({ x: 11 + (i % 6) * 23, y: 33 + Math.floor(i / 6) * 14, w: 22, h: 13, month: i + 1 });
     // ToDo 365: the calendar grid starts on the prefWeekStartDay
@@ -16555,7 +17027,6 @@ class PalmOS {
     if (!sd) return;
     this._restoreScreenCopy(sd.saved);
     const L = this._selDayLayout();
-    const MN = MONTH_NAMES_S; // ToDo 360
     const bf = parmFont(1);
     // ToDo 355: the 'form' dialog shell (erase incl. the 2px
     // frame outset, title band, dialog frame last -- the
@@ -16591,7 +17062,7 @@ class PalmOS {
       // fill covers the whole frame area.
       L.months.forEach((r) => {
         const sel = r.month === sd.dispMonth || pressed(r);
-        const label = MN[r.month - 1];
+        const label = parmT(MONTH_NAME_S_IDS[r.month - 1]);
         const tx = r.x + ((r.w - this._textWidth(label) + 1) / 2 | 0);
         // Selected month = selected colors (3/4) over the whole
         // frame area (ToDo 444), as a selected push button.
@@ -16611,9 +17082,10 @@ class PalmOS {
       // text ends at cellX + 16 (measured), strip at y=65.
       this._withObjColors(2, 24, () => {
         // ToDo 365: header letters rotate with weekStartDay.
-        'SMTWTFS'.split('').map((_, i) => 'SMTWTFS'[(i + this._weekStartDay()) % 7])
+        // ToDo 599-3: letters come from the catalog (ja: 日月火…).
+        DAY_LETTER_IDS.map((_, i) => parmT(DAY_LETTER_IDS[(i + this._weekStartDay()) % 7]))
           .forEach((ch, c) => {
-          this._drawText(9 + c * 20 + 16 - this._charW(ch.charCodeAt(0), bf), 65, ch, false, bf);
+          this._drawText(9 + c * 20 + 16 - this._textWidth(ch, bf), 65, ch, false, bf);
         });
       });
       // Day numbers: std, right-aligned so the text ends at
@@ -16636,7 +17108,7 @@ class PalmOS {
         });
       });
       const btn = (r, label) => this._dlgButton(r, label, pressed(r));
-      btn(L.cancel, 'Cancel');
+      btn(L.cancel, parmT('os.button.cancel'));
       btn(L.center, L.center.label);
     });
   }
@@ -16824,7 +17296,7 @@ class PalmOS {
       endOfDay: (opts.endOfDay >= 0 && opts.endOfDay <= 23) ? opts.endOfDay : 23,
       startOfDisplay: (opts.startOfDisplay >= 0 && opts.startOfDisplay <= 23)
         ? opts.startOfDisplay : (opts.oneTime && start.h >= 0 && start.h <= 23 ? start.h : null),
-      title: opts.title || 'Set Time',
+      title: opts.title || parmT('os.setTime.title'),
       timeFormat: this._timeFormatPref(), // ToDo 365 snapshot
       hourTop: 0,
       result: null, saved: this._saveScreenCopy(), pressed: null,
@@ -16866,8 +17338,8 @@ class PalmOS {
       if (st.title) this._drawText(b.x + ((b.w - ttw) / 2 | 0) + 1, b.y, st.title, true, bf);
       this._drawHelpIcon(b.x + b.w - 12, b.y);
       this._withObjColors(2, 24, () => {
-        this._drawText(12, 19, st.oneTime ? 'Time:' : 'Start Time:', false, bf);
-        if (!st.oneTime) this._drawText(12, 50, 'End Time:', false, bf);
+        this._drawText(12, 19, st.oneTime ? parmT('os.setTime.timeLabel') : parmT('os.setTime.startLabel'), false, bf);
+        if (!st.oneTime) this._drawText(12, 50, parmT('os.setTime.endLabel'), false, bf);
       });
       const sel = (r, t, which) => {
         const filled = st.activeBox === which || pressed(r);
@@ -16928,9 +17400,9 @@ class PalmOS {
       }
       const btn = (r, label, font) =>
         this._dlgButton(r, label, pressed(r), { font });
-      if (!st.oneTime) { btn(L.allDay, 'All Day', bf); btn(L.noTime, 'No Time', bf); }
-      btn(L.ok, 'OK');
-      btn(L.cancel, 'Cancel');
+      if (!st.oneTime) { btn(L.allDay, parmT('os.setTime.allDay'), bf); btn(L.noTime, parmT('os.setTime.noTime'), bf); }
+      btn(L.ok, parmT('os.button.ok'));
+      btn(L.cancel, parmT('os.button.cancel'));
       this._drawDialogFrame({ bounds: b });
     });
   }
@@ -17274,9 +17746,9 @@ class PalmOS {
       this._fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4, false);
       const bf = parmFont(1);
       this._fillRect(b.x, b.y, b.w, 12, true);
-      const ttw = this._textWidth('Select Font', bf);
-      this._drawText(b.x + Math.max(0, ((b.w - ttw + 1) / 2) | 0), b.y, 'Select Font', true, bf);
-      this._withObjColors(2, 24, () => this._drawText(25, 118, 'Font:', false, bf));
+      const ttw = this._textWidth(parmT('os.selectFont.title'), bf);
+      this._drawText(b.x + Math.max(0, ((b.w - ttw + 1) / 2) | 0), b.y, parmT('os.selectFont.title'), true, bf);
+      this._withObjColors(2, 24, () => this._drawText(25, 118, parmT('os.selectFont.fontLabel'), false, bf));
       const pressed = (r) => sf.pressed && sf.pressed.rect.x === r.x && sf.pressed.rect.y === r.y;
       for (const e of L.fonts) {
         const r = e.rect, f = parmFont(e.font);
@@ -17318,8 +17790,8 @@ class PalmOS {
       // extent for these 37x12 rects; while pressed the selected
       // colors cover that frame area and no frame is drawn.
       const btn = (r, label) => this._dlgButton(r, label, pressed(r));
-      btn(L.ok, 'OK');
-      btn(L.cancel, 'Cancel');
+      btn(L.ok, parmT('os.button.ok'));
+      btn(L.cancel, parmT('os.button.cancel'));
       this._drawDialogFrame({ bounds: b });
     });
   }
@@ -17452,10 +17924,45 @@ class PalmOS {
       const sortKey = byCompany
         ? (company || namePart) + '\x01' + name + '\x01' + first
         : (name || company || first) + '\x01' + first + '\x01' + company;
-      entries.push({ display, phone, sortKey });
+      entries.push({ display, phone, sortKey, fields, phoneFlags, uniqueID: rec.uniqueID || 0, namePart, byCompany });
     }
     entries.sort((a, b) => this._txtCompare(a.sortKey, b.sortKey, true)); // locale collation (§4-172): in Japanese mode a halfwidth kana sorts as its full-width equivalent; was a raw JS string compare
     return entries;
+  }
+  // ToDo 643: AddressLookupFields value of one entry.
+  // Enum (AppLaunchCmd.h): name0 firstName1 company2 address3
+  // city4 state5 zipCode6 country7 title8 custom1..4 9..12
+  // note13 work14 home15 fax16 other17 email18 main19 pager20
+  // mobile21 sortField22 listPhone23, noField 0xFF. Phone
+  // fields match by the slot's label nibble (work0 home1 fax2
+  // other3 email4 main5 pager6 mobile7).
+  _addrLookupField(e, field) {
+    const f = e.fields || [];
+    const direct = [0, 1, 2, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+    if (field >= 0 && field < direct.length) return f[direct[field]] || '';
+    if (field >= 14 && field <= 21) {
+      const label = field - 14;
+      for (let i = 0; i < 5; i++)
+        if (((e.phoneFlags >>> (i * 4)) & 0xF) === label && f[3 + i])
+          return f[3 + i];
+      return '';
+    }
+    if (field === 22) return e.display || '';
+    if (field === 23) return e.phone || '';
+    return '';
+  }
+  _addrLookupFormat(e, fmt) {
+    const names = {
+      name: 0, first: 1, company: 2, address: 3, city: 4,
+      state: 5, zipcode: 6, country: 7, title: 8, custom1: 9,
+      custom2: 10, custom3: 11, custom4: 12, work: 14, home: 15,
+      fax: 16, other: 17, email: 18, main: 19, pager: 20,
+      mobile: 21, listname: 22,
+    };
+    return String(fmt).replace(/\^([A-Za-z0-9]+)/g, (m, n) => {
+      const k = n.toLowerCase();
+      return k in names ? this._addrLookupField(e, names[k]) : m;
+    });
   }
   _phoneLookupLayout() {
     return {
@@ -17469,7 +17976,7 @@ class PalmOS {
       cancel: { x: 53, y: 141, w: 40, h: 13 },
     };
   }
-  _showPhoneLookup(hit, key, range, entries) {
+  _showPhoneLookup(hit, key, range, entries, opts) {
     const cpu = this.cpu;
     let sel = 0;
     if (key && entries.length) {
@@ -17492,6 +17999,8 @@ class PalmOS {
       fld: hit.object, form: hit.form, entries, sel,
       top: sel >= L.rows ? sel - L.rows + 1 : 0,
       range, result: null, saved: this._saveScreenCopy(), pressed: null,
+      title: (opts && opts.title) || null, pasteLabel: (opts && opts.pasteLabel) || null,
+      custom: (opts && opts.custom) || null,
       phase: cpu.mem[PEN_REG] !== 0 ? 'needUp' : 'waitDown',
     };
     this._drawPhoneLookup();
@@ -17510,7 +18019,7 @@ class PalmOS {
       // title in white, standard buttons, dialog frame stroked last.
       this._fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4, false);
       this._fillRect(b.x, b.y, b.w, 12, true);
-      const title = 'Phone Lookup';
+      const title = pl.title || parmT('os.phoneLookup.title');
       this._drawText(b.x + ((b.w - this._textWidth(title, bf)) / 2 | 0) + 1, b.y, title, true, bf);
       const pressed = (r) => pl.pressed && pl.pressed.rect.x === r.x && pl.pressed.rect.y === r.y && pl.pressed.rect.w === r.w;
       const fit = (s, maxW) => { while (s && this._textWidth(s, sf) > maxW) s = this._dropLastChar(s, sf); return s; };
@@ -17541,8 +18050,8 @@ class PalmOS {
         if (pl.top + L.rows < pl.entries.length) tri(L.down, false);
       });
       const btn = (r, label) => this._dlgButton(r, label, pressed(r));
-      btn(L.paste, 'Paste');
-      btn(L.cancel, 'Cancel');
+      btn(L.paste, pl.pasteLabel || parmT('os.edit.paste'));
+      btn(L.cancel, parmT('os.button.cancel'));
       this._drawDialogFrame({ bounds: b });
     });
   }
@@ -17607,11 +18116,11 @@ class PalmOS {
       const L = this._phoneLookupLayout();
       if (p.kind === 'paste') {
         const e = pl.entries[pl.sel];
-        pl.result = { text: e ? (e.phone ? e.display + ' - ' + e.phone : e.display) : null };
+        pl.result = { text: e ? (e.phone ? e.display + ' - ' + e.phone : e.display) : null, entry: e || null };
         this.cpu.suspended = false;
         this._modalResolved(x, y);
       } else if (p.kind === 'cancel') {
-        pl.result = { text: null };
+        pl.result = { text: null, entry: null };
         this.cpu.suspended = false;
         this._modalResolved(x, y);
       } else if (p.kind === 'up' || p.kind === 'down') {
@@ -17722,7 +18231,7 @@ class PalmOS {
     const cpu = this.cpu;
     const ce = {
       db: opts.db, categoryP: opts.categoryP, curCategory: opts.curCategory,
-      title: opts.title || 'Edit Categories',
+      title: opts.title || parmT('os.category.editTitle'),
       numUneditable: Math.min(16, Math.max(0, opts.numUneditable | 0)),
       sel: -1, top: 0, mode: 'list', text: '', editKind: null,
       pendingName: '', mergeTarget: -1, changedCurrent: false,
@@ -17787,13 +18296,13 @@ class PalmOS {
         if (scroll && ce.top + L.rows < items.length) tri(L.down, false);
       });
       const btn = (r, label) => this._dlgButton(r, label, pressed(r));
-      btn(L.ok, 'OK'); btn(L.newBtn, 'New'); btn(L.rename, 'Rename'); btn(L.del, 'Delete');
+      btn(L.ok, parmT('os.button.ok')); btn(L.newBtn, parmT('os.category.new')); btn(L.rename, parmT('os.category.rename')); btn(L.del, parmT('os.category.delete'));
       if (ce.mode !== 'list') {
         const s = L.sub;
         this._fillRect(s.x - 2, s.y - 2, s.w + 4, s.h + 4, false);
         this._fillRect(s.x, s.y, s.w, 12, true);
-        const subTitle = ce.mode === 'name' ? (ce.editKind === 'new' ? 'New Category' : 'Rename Category')
-          : ce.mode === 'confirmDelete' ? 'Delete Category' : 'Merge Category';
+        const subTitle = ce.mode === 'name' ? (ce.editKind === 'new' ? parmT('os.category.newTitle') : parmT('os.category.renameTitle'))
+          : ce.mode === 'confirmDelete' ? parmT('os.category.deleteTitle') : parmT('os.category.mergeTitle');
         this._drawText(s.x + Math.max(2, ((s.w - this._textWidth(subTitle, bf)) / 2 | 0) + 1), s.y, subTitle, true, bf);
         if (ce.mode === 'name') {
           // Name field: field bg/text (10/11), frame 0, caret 13.
@@ -17811,9 +18320,9 @@ class PalmOS {
             this._strokeRect(L.field.x, L.field.y, L.field.w, L.field.h, true));
         } else {
           const msg = ce.mode === 'confirmDelete'
-            ? 'Delete "' + (labels[ce.sel] || '') + '"?'
-            : 'Merge into "' + (labels[ce.mergeTarget] || '') + '"?';
-          const msg2 = ce.mode === 'confirmDelete' ? 'Records move to Unfiled.' : 'Records move to that category.';
+            ? parmT('os.category.deleteConfirm', { name: labels[ce.sel] || '' })
+            : parmT('os.category.mergeInto', { name: labels[ce.mergeTarget] || '' });
+          const msg2 = ce.mode === 'confirmDelete' ? parmT('os.category.recordsMoveUnfiled') : parmT('os.category.recordsMoveToThat');
           let m1 = msg;
           while (m1.length && this._textWidth(m1, sf) > s.w - 8) m1 = this._dropLastChar(m1, sf);
           this._withObjColors(2, 24, () => {
@@ -17821,8 +18330,8 @@ class PalmOS {
             this._drawText(s.x + 4, s.y + 28, msg2, false, sf);
           });
         }
-        btn(L.subOk, ce.mode === 'name' ? 'OK' : ce.mode === 'confirmDelete' ? 'Delete' : 'Merge');
-        btn(L.subCancel, 'Cancel');
+        btn(L.subOk, ce.mode === 'name' ? parmT('os.button.ok') : ce.mode === 'confirmDelete' ? parmT('os.category.delete') : parmT('os.category.merge'));
+        btn(L.subCancel, parmT('os.button.cancel'));
         this._drawDialogFrame({ bounds: s });
       }
       this._drawDialogFrame({ bounds: b });
@@ -18042,14 +18551,14 @@ class PalmOS {
     if (!ss) return;
     this._restoreScreenCopy(ss.saved);
     const L = this._selSecLayout();
-    const labels = ['Show Records', 'Mask Records', 'Hide Records'];
+    const labels = [parmT('os.security.showRecords'), parmT('os.security.maskRecords'), parmT('os.security.hideRecords')];
     this._withScreenColors(23, 24, () => { // ToDo 458
       const b = L.box;
       this._fillRect(b.x, b.y, b.w, b.h, false);
       this._strokeRect(b.x, b.y, b.w, b.h, true);
       this._strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4, true);
       this._withObjColors(2, 24, () =>
-        this._drawText(b.x + ((b.w - this._textWidth('Private Records', parmFont(1))) / 2 | 0), b.y + 3, 'Private Records', false, parmFont(1)));
+        this._drawText(b.x + ((b.w - this._textWidth(parmT('os.security.privateRecords'), parmFont(1))) / 2 | 0), b.y + 3, parmT('os.security.privateRecords'), false, parmFont(1)));
       const pressed = (r) => ss.pressed && ss.pressed.rect.x === r.x && ss.pressed.rect.y === r.y;
       for (const e of L.opts) {
         const r = e.rect;
@@ -18069,8 +18578,8 @@ class PalmOS {
       }
       const btn = (r, label) => this._dlgButton(r, label, pressed(r),
         { outset: false, frame: 'stroke', centerUp: false });
-      btn(L.ok, 'OK');
-      btn(L.cancel, 'Cancel');
+      btn(L.ok, parmT('os.button.ok'));
+      btn(L.cancel, parmT('os.button.cancel'));
     });
   }
   _dismissSelectSec() {
@@ -18181,7 +18690,7 @@ class PalmOS {
     const mode = !o.indexP ? 'rgb' : !o.rgbP ? 'palette'
       : (o.start === 1 ? 'rgb' : 'palette'); // UIPickColorStartRGB = 1
     this.selColor = {
-      indexP: o.indexP, rgbP: o.rgbP, title: o.title || 'Pick Color',
+      indexP: o.indexP, rgbP: o.rgbP, title: o.title || parmT('os.color.pickTitle'),
       mode, sel, rgb,
       result: null, saved: this._saveScreenCopy(), pressed: null,
       phase: cpu.mem[PEN_REG] !== 0 ? 'needUp' : 'waitDown',
@@ -18293,12 +18802,12 @@ class PalmOS {
         sc.pressed.rect.y === r.y;
       const btn = (r, label) => this._dlgButton(r, label, pressed(r),
         { outset: false, centerUp: false });
-      btn(L.ok, 'OK');
-      btn(L.cancel, 'Cancel');
+      btn(L.ok, parmT('os.button.ok'));
+      btn(L.cancel, parmT('os.button.cancel'));
       if (sc.indexP && sc.rgbP) {
         // Mode switch popup trigger, labelled with the current
         // mode and right-aligned (measured); a tap switches.
-        const label = sc.mode === 'palette' ? 'Palette' : 'RGB';
+        const label = sc.mode === 'palette' ? parmT('os.color.palette') : 'RGB';
         const tw = this._textWidth(label, parmFont(0));
         const tx = L.switchBtn.x + L.switchBtn.w - tw;
         const inv = pressed(L.switchBtn);
@@ -18476,6 +18985,9 @@ class PalmOS {
     }
     const prev = dd.prevActive;
     if (prev && this._formAlive(prev)) {
+      // ToDo 633: returning activation to the form underneath
+      // posts winExit/winEnter for the app's own loop.
+      this._queueWinSwitchEvents(dd.form ? dd.form.ptr : 0, prev.ptr);
       this.activeForm = prev;
       this.activeWinPtr = prev.ptr; // §4-69: active window follows the active form
       this.drawWinPtr = prev.ptr; // draw window returns to the form underneath (§4-214)
@@ -18534,6 +19046,11 @@ class PalmOS {
       const pending = this._extractQueuedEvent((b) => {
         const t = (b[0] << 8) | b[1];
         if (t === EV.fldChanged || t === EV.fldHeightChanged) return true;
+        // ToDo 633: FrmDoDialog activation posts winExit/winEnter;
+        // its modal loop must deliver them to the dialog handler
+        // (Room Builder draws its registration text only on
+        // winEnterEvent, SDK Event Reference).
+        if (t === EV.winEnter || t === EV.winExit) return true;
         // Object events the shared routing queued while a routed
         // stroke ran (ToDo 345): list/scroll/popup/repeater
         // notifications belong to the dialog handler, not to the
@@ -18871,6 +19388,12 @@ class PalmOS {
     const key = (typeof type === 'number' ? fourccStr(type) : type) + ' ' + id;
     const info = map[key];
     if (!info) return;
+    // ToDo 613: a generic system alert (Talt 10021-10033) shown
+    // through the 611 substitution template is not missing from
+    // the user's point of view; do not log it. Direct resource
+    // fetches and no-substitution placeholder alerts still log.
+    if (this._suppressGenericAlertMissing && type === 'Talt' &&
+        id >= 10021 && id <= 10033) return;
     this.logError('missing', info.name ? key + ' (' + info.name + ')' : key);
   }
   resBytes(type, id) {
@@ -19074,6 +19597,7 @@ class PalmOS {
     // pending overlay for the new image is judged by its
     // imageKey at the registration hook that follows.
     db._removedRes = [];
+    db._renamedRes = [];
     db._overlayImageKey = null;
     db._overlayHdrAttrs = undefined;
     db.type = this._fourcc(parsed.type);
@@ -19137,7 +19661,7 @@ class PalmOS {
       // ToDo 601: an image that cannot fit whole fails atomically;
       // the existing database stays untouched.
       if (!this._pdbImageFits(parsed, found)) {
-        this.logError('os', 'データベースをインストールできませんでした（容量不足）: ' + parsed.name);
+        this.logError('os', { id: 'os.errorLog.dbInstallNoSpace', params: { name: parsed.name } });
         return null;
       }
       const wasFileBacked = !!found.fileBacked;
@@ -19163,14 +19687,14 @@ class PalmOS {
     };
     // ToDo 601: atomic install (see _pdbImageFits).
     if (!this._pdbImageFits(parsed, null)) {
-      this.logError('os', 'データベースをインストールできませんでした（容量不足）: ' + parsed.name);
+      this.logError('os', { id: 'os.errorLog.dbInstallNoSpace', params: { name: parsed.name } });
       return null;
     }
     this.databases.push(db);
     if (!this._materializePdbRecords(db, parsed)) {
       this._freePdbMaterialized(db);
       this.databases.splice(this.databases.indexOf(db), 1);
-      this.logError('os', 'データベースをインストールできませんでした（容量不足）: ' + parsed.name);
+      this.logError('os', { id: 'os.errorLog.dbInstallNoSpace', params: { name: parsed.name } });
       return null;
     }
     return this._afterDbRegistered(db); // ToDo 347
@@ -20057,6 +20581,10 @@ class PalmOS {
     const removedRes = (db._removedRes || []).map(r => ({
       type: r.type, id: r.id,
     }));
+    const renamedRes = (db._renamedRes || []).map(r => ({
+      fromType: r.fromType, fromId: r.fromId,
+      toType: r.toType, toId: r.toId,
+    }));
     const resCache = [];
     if (db.resCache) {
       for (const [key, cell] of db.resCache) {
@@ -20083,7 +20611,7 @@ class PalmOS {
     const info = {};
     for (const k of ['version', 'crDate', 'modDate', 'bckUpDate', 'modNum'])
       if ((db[k] || 0) !== (db.prc[k] || 0)) info[k] = db[k] || 0;
-    if (!runtimeRes.length && !removedRes.length &&
+    if (!runtimeRes.length && !removedRes.length && !renamedRes.length &&
         !resCache.length && !appInfo && !sortInfo &&
         !Object.keys(info).length &&
         hdrAttrs === (db.prc.flags || 0)) return null;
@@ -20091,7 +20619,7 @@ class PalmOS {
     return {
       name: id.name, type: id.type, creator: id.creator,
       imageKey: db._imageKey || null, hdrAttrs, ...info,
-      appInfo, sortInfo, runtimeRes, removedRes, resCache,
+      appInfo, sortInfo, runtimeRes, removedRes, renamedRes, resCache,
     };
   }
   _normalizeOverlay(ov) {
@@ -20112,6 +20640,13 @@ class PalmOS {
       name: ov.name, type, creator, imageKey: ov.imageKey,
       runtimeRes: resList(ov.runtimeRes, true),
       removedRes: resList(ov.removedRes, false),
+      renamedRes: (Array.isArray(ov.renamedRes) ? ov.renamedRes : [])
+        .filter(r => r && typeof r.fromType === 'string' &&
+          r.fromType.length === 4 && typeof r.toType === 'string' &&
+          r.toType.length === 4 && Number.isFinite(r.fromId) &&
+          Number.isFinite(r.toId))
+        .map(r => ({ fromType: r.fromType, fromId: r.fromId & 0xFFFF,
+          toType: r.toType, toId: r.toId & 0xFFFF })),
       resCache: resList(ov.resCache, true),
     };
     if (Number.isFinite(ov.hdrAttrs)) out.hdrAttrs = ov.hdrAttrs & 0xFFFF;
@@ -20157,6 +20692,15 @@ class PalmOS {
         return true;
       });
       this._spliceRemovedRes(db);
+      db._renamedRes = ov.renamedRes || [];
+      for (const rn of db._renamedRes) {
+        for (const arr of [db.resources, db.prc && db.prc.resources]) {
+          if (!arr) continue;
+          const e = arr.find(x => x.type === rn.fromType &&
+            x.id === rn.fromId);
+          if (e) { e.type = rn.toType; e.id = rn.toId; }
+        }
+      }
       for (const r of ov.runtimeRes) {
         const cell = putChunk(r.data);
         if (!cell) continue;
@@ -20196,8 +20740,8 @@ class PalmOS {
       }
       db._overlayImageKey = ov.imageKey;
     } catch (e) {
-      this.logError('os', '保存データの復元に失敗 (overlay ' +
-        ov.name + '): ' + (e && e.message ? e.message : e));
+      this.logError('os', { id: 'os.errorLog.restoreOverlayFailed',
+        params: { name: ov.name, detail: (e && e.message ? e.message : e) } });
     }
   }
   // Current file images of the installed .pdb databases, for
@@ -20516,13 +21060,13 @@ class PalmOS {
       this.databases.push(db);
       const identity = this._dbIdentity(db);
       const ai = putChunk(s.appInfo, identity); if (ai) db.appInfoCell = ai;
-      else if (s.appInfo) this.logError('os', '保存データの復元でAppInfoを確保できませんでした (' + s.name + ')');
+      else if (s.appInfo) this.logError('os', { id: 'os.errorLog.restoreAppInfoFailed', params: { name: s.name } });
       const si = putChunk(s.sortInfo, identity); if (si) db.sortInfoCell = si;
-      else if (s.sortInfo) this.logError('os', '保存データの復元でsortInfoを確保できませんでした (' + s.name + ')');
+      else if (s.sortInfo) this.logError('os', { id: 'os.errorLog.restoreSortInfoFailed', params: { name: s.name } });
       for (const r of s.resources || []) { // runtime resources (§4-207)
         if (!r || typeof r.type !== 'string' || r.type.length !== 4) continue;
         const cell = putChunk(r.data, identity);
-        if (!cell) { if (r.data) this.logError('os', '保存データの復元でリソースを確保できませんでした (' + s.name + ' ' + r.type + ' ' + r.id + ')'); continue; }
+        if (!cell) { if (r.data) this.logError('os', { id: 'os.errorLog.restoreResourceFailed', params: { name: s.name, type: r.type, id: r.id } }); continue; }
         this._runtimeResources(db).push({ type: r.type, id: r.id & 0xFFFF, cell });
         this._resCells.add(cell);
       }
@@ -20554,13 +21098,13 @@ class PalmOS {
         // the entry (export writes them back) and log it.
         if (!cell && r.data) {
           rec._pendingDataB64 = r.data;
-          this.logError('os', '保存データの復元でレコードを確保できませんでした (' + s.name + ' uid ' + rec.uniqueID + ')');
+          this.logError('os', { id: 'os.errorLog.restoreRecordFailed', params: { name: s.name, uid: rec.uniqueID } });
         }
         db.records.push(rec);
         if (rec.uniqueID > this._uidSeq) this._uidSeq = rec.uniqueID;
       }
       } catch (e) {
-        this.logError('os', '保存データの復元に失敗 (' + s.name + '): ' + (e && e.message ? e.message : e));
+        this.logError('os', { id: 'os.errorLog.restoreFailed', params: { name: s.name, detail: (e && e.message ? e.message : e) } });
       }
       count++;
     }
@@ -20577,7 +21121,7 @@ class PalmOS {
         try {
           this.appPrefs.set(key, { version: p.version | 0, bytes: b64ToBytes(p.data) });
         } catch (e) {
-          this.logError('os', '保存データの復元に失敗 (pref ' + k + '): ' + (e && e.message ? e.message : e));
+          this.logError('os', { id: 'os.errorLog.restorePrefFailed', params: { key: k, detail: (e && e.message ? e.message : e) } });
         }
       }
     }
@@ -21248,6 +21792,24 @@ class PalmOS {
         os.retErr(ERR_NONE);
         return;
       }
+      // ToDo 634: SysAppLaunch is a synchronous sublaunch, not a
+      // UI switch (that is SysUIAppSwitch). A non-UI call -- no
+      // sysAppLaunchFlagUIApp (0x0008) -- with a custom launch
+      // code (>= 0x8000) or to a non-appl/panl database (engine
+      // DBs such as pMasterTool's sec1/pnMT) runs the target's
+      // PilotMain in place and returns its result in *resultP.
+      // Treating it as a switch reservation left pMasterTool
+      // retrying forever on a blank screen. UIApp launches keep
+      // the switch path Launcher/GoTo depend on.
+      const cmd634 = os.a16(8);
+      if (db && !(flags & 0x0008) &&
+          db.type !== os._fourcc('appl') && db.type !== os._fourcc('panl')) {
+        const run = () => os._launchSubcall(cmd634, os.a32(10), flags);
+        const r = (os.appDb && db === os.appDb) ? run() : os._withCodeOwner(db, run);
+        if (os.a32(14)) cpu.w32(os.a32(14), r >>> 0);
+        os.retErr(ERR_NONE);
+        return;
+      }
       doLaunchRequest(os, dbID, os.a16(8), os.a32(10), flags);
     };
     T[0xA0AF] = (os) => doLaunchRequest(os, os.a32(2), os.a16(6), os.a32(8)); // NOTE: $A0AF carries the UIAppSwitch behaviour in Parm, but the SDK trap list (CoreTraps.h) assigns $A0AF to SysResSemaphoreDelete and SysUIAppSwitch to $A0A7 (implemented above). The $A0AF behaviour is left as-is for now and flagged in the ToDo 26/69/71 handoff.
@@ -21603,8 +22165,28 @@ class PalmOS {
       if (r === 'full') { os._noteHeapFull('MemHandleResize', os.a32(4)); os.retErr(MEM_ERR_NOT_ENOUGH); return; }
       os._noteHeapOk(); os.noteDataChange(); os.retErr(ERR_NONE); // ToDo 372
     };
+    // ToDo 612 containment: a copy/fill that wraps the 24-bit
+    // address space (or overwrites the low sentinel/trampoline
+    // window) is refused before any byte is written, so one
+    // app's arithmetic slip cannot destroy every other app's
+    // resident state and databases. Ordinary in-space copies
+    // are unchanged.
+    const memRangeBad = (dst, src, n) => {
+      if (n > 0x1000000) return true;
+      if (dst + n > 0x1000000) return true;
+      if (src !== null && src + n > 0x1000000) return true;
+      if (dst < 0x2200 && dst + n > 0x2000) return true;
+      return false;
+    };
     T[0xA026] = (os) => { // MemMove(dst, src, numBytes)
-      const dst = os.a32(0), src = os.a32(4), n = os.a32(8) | 0;
+      const dst = os.a32(0) & 0xFFFFFF, src = os.a32(4) & 0xFFFFFF;
+      const n = os.a32(8) >>> 0;
+      if (n > 0 && memRangeBad(dst, src, n)) {
+        os.logError('os', 'MemMove refused: dst=0x' + dst.toString(16) +
+          ' src=0x' + src.toString(16) + ' n=' + n);
+        os.retErr(MEM_ERR_INVALID_PARAM);
+        return;
+      }
       if (n > 0) {
         const tmp = new Uint8Array(n);
         for (let i = 0; i < n; i++) tmp[i] = cpu.r8(src + i);
@@ -21613,7 +22195,13 @@ class PalmOS {
       os.retErr(ERR_NONE);
     };
     T[0xA027] = (os) => { // MemSet(dst, numBytes, value:UInt8) — a byte arg sits in the HIGH byte of its word slot
-      const dst = os.a32(0), n = os.a32(4) | 0, v = hiByteArg(8);
+      const dst = os.a32(0) & 0xFFFFFF, n = os.a32(4) >>> 0, v = hiByteArg(8);
+      if (n > 0 && memRangeBad(dst, null, n)) {
+        os.logError('os', 'MemSet refused: dst=0x' + dst.toString(16) +
+          ' n=' + n);
+        os.retErr(MEM_ERR_INVALID_PARAM);
+        return;
+      }
       for (let i = 0; i < n; i++) cpu.w8(dst + i, v);
       os.retErr(ERR_NONE);
     };
@@ -22680,6 +23268,10 @@ class PalmOS {
       };
       stack.push(dd);
       os.doDialog = dd;
+      // ToDo 633: activating the dialog window posts
+      // winExit/winEnter (Event Reference: winEnterEvent when a
+      // window becomes active); _pollDoDialog delivers them.
+      os._queueWinSwitchEvents(dd.prevActive ? dd.prevActive.ptr : 0, form.ptr);
       os.activeForm = form;
       os.activeWinPtr = form.ptr; // §4-69: active window follows the active form
       if (form.handler) {
@@ -22820,7 +23412,7 @@ class PalmOS {
           else os._px(x, y, bit ? os.foreColor !== 0 : os.backColor !== 0); });
     };
     T[0xA220] = (os) => { const o = os._winOff(); os._drawTextColor(os.a16(6) + o.x, os.a16(8) + o.y, os.readStrLen(os.a32(0), os.a16(4)), { mode: 0 }); }; // WinDrawChars: the Draw family always paints (only WinPaint* honours WinSetDrawMode); a mode left over from sprite masking must not turn text into a solid cell (ToDo 199); window-relative (§4-214)
-    T[0xA22A] = (os) => { const o = os._winOff(); os._drawTextColor(os.a16(6) + o.x, os.a16(8) + o.y, os.readStrLen(os.a32(0), os.a16(4)), { invert: true, mode: 0 }); }; // WinDrawInvertedChars: text/back colors swapped
+    T[0xA22A] = (os) => { const o = os._winOff(); os._drawTextColor(os.a16(6) + o.x, os.a16(8) + o.y, os.readStrLen(os.a32(0), os.a16(4)), { invert: true, mode: 0 }); }; // WinDrawInvertedChars: glyph in back color, cell in fore color (ToDo 647)
     T[0xA221] = (os) => { const o = os._winOff(); os._drawTextColor(os.a16(6) + o.x, os.a16(8) + o.y, os.readStrLen(os.a32(0), os.a16(4)), { mode: 1 }); }; // WinEraseChars: glyph strokes in the back color
     // WinInvertChars(const Char *chars, Int16 len, Coord x, Coord y):
     // documented as applying the winInvert operation "to the
@@ -23213,7 +23805,7 @@ class PalmOS {
       let index = cpu.r16(indexP);
       if (index > db.records.length) index = db.records.length; // 0xFFFF = append
       const hb = os._newHandleBlock(os.a32(8), true, os._storageTags(db)); // DmNewRecord: storage heap
-      if (!hb) { os._noteHeapFull('DmNewRecord', os.a32(8)); os.retPtr(0); return; } // ToDo 79
+      if (!hb) { os._dmErr = DM_ERR_MEM; os._noteHeapFull('DmNewRecord', os.a32(8)); os.retPtr(0); return; } // ToDo 636: DmGetLastErr reason // ToDo 79
       os._noteHeapOk();
       db.records.splice(index, 0, { cell: hb.cell, uniqueID: ++os._uidSeq, attr: 0x20 }); // busy
       cpu.w16(indexP, index);
@@ -23532,7 +24124,7 @@ class PalmOS {
     T[0xA104] = (os) => { // CategoryGetName(db, index, nameP)
       const db = os._dbFromRef(os.a32(0)), index = os.a16(4), nameP = os.a32(6);
       if (!nameP) return;
-      os.writeStr(nameP, index === 0xFF ? 'All' : (index < 16 ? catLabels(db)[index] : ''));
+      os.writeStr(nameP, index === 0xFF ? parmT('os.category.all') : (index < 16 ? catLabels(db)[index] : ''));
     };
     // ToDo 334: a later stub ("category names are not modeled")
     // used to overwrite this real implementation; removed along
@@ -23589,7 +24181,7 @@ class PalmOS {
     const buildCatChoices = (db, showAll, opts) => {
       opts = opts || {};
       const labels = catLabels(db), items = [], map = [];
-      if (showAll) { items.push('All'); map.push(0xFF); }
+      if (showAll) { items.push(parmT('os.category.all')); map.push(0xFF); }
       labels.forEach((s, i) => {
         if (!s) return;
         if (opts.showUneditables === false && i < (opts.numUneditable || 0)) return;
@@ -23604,7 +24196,7 @@ class PalmOS {
       // edit item; categoryDefaultEditCategoryString (10001) -> the OS
       // default item; anything else -> that tSTR resource's string.
       if (!editingStrID || editingStrID === 10000) return null;
-      if (editingStrID === 10001) return 'Edit Categories\x85';
+      if (editingStrID === 10001) return parmT('os.category.editMenuItem');
       const sb = os.resBytes('tSTR', editingStrID);
       if (!sb) return null;
       let s = '';
@@ -23681,7 +24273,7 @@ class PalmOS {
       const applyCatSelection = (cs, cat, force) => {
         if (cat === cs.curCategory && !force) return 0;
         if (cs.categoryP) cpu.w16(cs.categoryP, cat);
-        const name = cat === 0xFF ? 'All' : (catLabels(cs.db)[cat] || '');
+        const name = cat === 0xFF ? parmT('os.category.all') : (catLabels(cs.db)[cat] || '');
         if (cs.nameP) os.writeStr(cs.nameP, name);
         const ctl = cs.form.objects.find(o => o.type === 1 && o.id === cs.ctlID);
         if (ctl) { // repaint the trigger only (see _repaintCtl): the whole-form redraw that used to follow erased app-painted content (ToDo 31); the app redraws its own view in response to the change, per the API contract
@@ -23721,7 +24313,7 @@ class PalmOS {
           // stays in place across the nested modal.
           os._showCatEdit({
             db: cs.db, categoryP: cs.categoryP, curCategory: cs.curCategory,
-            title: 'Edit Categories', numUneditable: cs.numUneditable || 0,
+            title: parmT('os.category.editTitle'), numUneditable: cs.numUneditable || 0,
           });
           os.ret32(0); // dummy: unobserved (rewind / call68k restore)
           return;
@@ -23780,7 +24372,7 @@ class PalmOS {
       const db = os._dbFromRef(os.a32(0)), categoryP = os.a32(4);
       const titleStrID = os.a32(8), numUneditable = hiByteArg(12); // UInt8 in the high byte of its slot
       if (!db || !categoryP || !os._catAppInfoBlk(db)) { os.ret32(0); return; }
-      let title = 'Edit Categories';
+      let title = parmT('os.category.editTitle');
       if (titleStrID && titleStrID !== 10001) { // 10001 = categoryDefaultEditCategoryString
         const sb = os.resBytes('tSTR', titleStrID & 0xFFFF);
         if (sb) {
@@ -24045,7 +24637,15 @@ class PalmOS {
           }
         }
       }
-      if (strP) {
+      // ToDo 646: refuse a destination in the low sentinel
+      // window (or beyond RAM, which 24-bit addressing would
+      // wrap into it): PooK walked Parm's menu token as a real
+      // MenuBarType, built strP=0x20002000, and this write
+      // wrapped onto the exit/callback sentinels at 0x2000,
+      // faulting as a bogus unsupported instruction. Same
+      // guard family as MemMove/MemSet (ToDo 612).
+      if (strP && (strP & 0xFFFFFF) >= 0x2200 &&
+          (strP & 0xFFFFFF) < 0x1000000) {
         const n = Math.max(0, Math.min(s.length, (maxLen || 1) - 1));
         for (let i = 0; i < n; i++) cpu.w8(strP + i, s.charCodeAt(i));
         cpu.w8(strP + n, 0);
@@ -24054,8 +24654,9 @@ class PalmOS {
     };
     T[0xA0AD] = (os) => { // SysFatalAlert(msgP) -> UInt16: on hardware the device stops on a fatal alert showing the message, with only a Reset button. Mirror that here: log the message as an app report, draw the alert, and halt (§4-60; an app in a fatal loop, like Hanoi after its resource calls failed, stops at the first alert instead of spinning).
       const msg = os.a32(0) ? os.readStr(os.a32(0)) : '';
-      os.logError('app', 'SysFatalAlert: ' + (msg || '(no message)'));
-      os._fatalStop('Fatal Error', [msg || 'Fatal Error']);
+      os.logError('app', { id: 'os.errorLog.sysFatalAlert',
+        params: { detail: msg || { id: 'os.errorLog.noMessage' } } });
+      os._fatalStop(parmT('os.error.fatalTitle'), [msg || parmT('os.error.fatalTitle')]);
       os.ret32(0);
     };
     T[0xA0C0] = (os) => { // SysSetAutoOffTime(seconds) -> the previous auto-off time in seconds (0 = never). State only: no real power-off is emulated.
@@ -24117,7 +24718,7 @@ class PalmOS {
       if (!os._dmRefWritable(os.a32(0))) { os.retPtr(0); return; } // ToDo 348
       const rec = os._recordAt(os._dbFromRef(os.a32(0)), os.a16(4));
       if (!rec || !rec.cell) { os.retPtr(0); return; }
-      if (os._resizeHandleCell(rec.cell, os.a32(6)) !== 'ok') { os.retPtr(0); return; }
+      if (os._resizeHandleCell(rec.cell, os.a32(6)) !== 'ok') { os._dmErr = DM_ERR_MEM; os.retPtr(0); return; } // ToDo 636
       os.noteDataChange();
       os.retPtr(rec.cell);
     };
@@ -24130,10 +24731,25 @@ class PalmOS {
       os.retErr(ERR_NONE);
     };
     T[0xA076] = (os) => { // DmWrite(recordP, offset, srcP, length) -> Err: bounds are the chunk's logical size, as on hardware (§4-167)
+      // Documented prototype (SDK DataMgr.h):
+      //   Err DmWrite(void *recordP, UInt32 offset,
+      //               const void *srcP, UInt32 bytes)
       const dst = os.a32(0), off = os.a32(4), src = os.a32(8), len = os.a32(12) | 0;
       const size = heap.logicalSizeOf(dst);
       if (!size || off < 0 || len < 0 || off + len > size) { os.retErr(DM_ERR_WRITE_OOB); return; }
-      for (let i = 0; i < len; i++) cpu.w8(dst + off + i, cpu.r8(src + i));
+      // ToDo 623: overlap-safe copy (snapshot, like MemMove).
+      // Life Balance shifts its sorted 8-byte ID array inside
+      // one chunk with DmWrite(dst = src + 8, len 24) when
+      // inserting a new Outline item at the head; the old
+      // forward byte loop smeared the first element over the
+      // rest ([Use,Earn,Try] became [Use,Use,Use]), the parent
+      // lookup then returned NULL and the app jumped through a
+      // NULL vtable (unsupported group4 op @PC=0x2). The ROM
+      // reference completes the same setup, so hardware DmWrite
+      // is overlap-safe.
+      const snap = new Uint8Array(len);
+      for (let i = 0; i < len; i++) snap[i] = cpu.r8(src + i);
+      for (let i = 0; i < len; i++) cpu.w8(dst + off + i, snap[i]);
       os.noteDataChange();
       os.retErr(ERR_NONE);
     };
@@ -24150,7 +24766,7 @@ class PalmOS {
       const type = os.a32(4), id = os.a16(8);
       if (os._findRuntimeResource(db, type, id) || (db.prc && db.prc.find(fourccStr(type), id))) { os.retPtr(0); return; }
       const hb = os._newHandleBlock(os.a32(10), true, os._storageTags(db)); // DmNewResource: storage heap (ToDo 369: req = requested size)
-      if (!hb) { os.retPtr(0); return; }
+      if (!hb) { os._dmErr = DM_ERR_MEM; os.retPtr(0); return; } // ToDo 636
       os._runtimeResources(db).push({ type: fourccStr(type), id, cell: hb.cell });
       os._resCells.add(hb.cell);
       os.noteDataChange();
@@ -24158,7 +24774,7 @@ class PalmOS {
     };
     T[0xA062] = (os) => { // DmResizeResource(handle, newSize) -> MemHandle (ToDo 349 common path)
       const cell = os.a32(0);
-      if (os._resizeHandleCell(cell, os.a32(4)) !== 'ok') { os.retPtr(0); return; }
+      if (os._resizeHandleCell(cell, os.a32(4)) !== 'ok') { os._dmErr = DM_ERR_MEM; os.retPtr(0); return; } // ToDo 636
       os.noteDataChange(); // ToDo 347: a resized resource copy is overlay content
       os.retPtr(cell);
     };
@@ -24349,11 +24965,14 @@ class PalmOS {
       } else if (os.alert) {
         os._dismissAlert(); // unresolved alert still up (should not happen)
       }
+      os._suppressGenericAlertMissing =
+        !!(subst && subst.some(x => x) && id >= 10021 && id <= 10033);
       const talt = os._parseAlertRes(id);
+      os._suppressGenericAlertMissing = false;
       if (!talt) {
         // §4-96: a not-included System alert gets a placeholder prompt
         // instead of the silent 0 (see _removedAlertTemplate).
-        const ph = os._removedAlertTemplate(id);
+        const ph = os._removedAlertTemplate(id, subst);
         if (!ph) { os.ret32(0); return; }
         os._showAlert(id, ph, subst, response);
         os.ret32(0); // dummy, as below
@@ -24413,9 +25032,16 @@ class PalmOS {
       // (cheap reads only; Free is budget arithmetic, no quota
       // probe since 2026-12-17) and seed the values before this
       // call answers, so the panel never shows stale figures.
-      if (isParmHostFeature(creator, num) &&
+      if (isParmHostFeature(creator, num) && num <= 3 &&
           typeof os.onHostStorageRequest === 'function') {
         try { os.onHostStorageRequest(); } catch (_) {}
+      }
+      // 'Parm' feature 4 (ToDo 599-25): pointer to the available-
+      // language list block Prefs builds its popup from.
+      if ((creator >>> 0) === PARM_FEATURE_CREATOR && num === 4) {
+        if (valueP) cpu.w32(valueP, os._langListBlock());
+        os.retErr(ERR_NONE);
+        return;
       }
       const v = os.getFeatureValue(creator, num); // ToDo 382
       if (v === undefined) { // ftrErrNoSuchFeature: the real OS returns 0x0C02 and zeroes the value slot (measured 2026-12-01, §4-110)
@@ -24435,7 +25061,7 @@ class PalmOS {
     // ---- database info / handles (phase 2-6) ----
     T[0xA059] = (os) => { // DmNewHandle(ref, size) -> handle in that db
       const hb = os._newHandleBlock(os.a32(4), true); // DmNewHandle: storage heap chunk, unattached (ToDo 369)
-      if (hb) os._noteHeapOk(); else os._noteHeapFull('DmNewHandle', os.a32(4)); // ToDo 79
+      if (hb) os._noteHeapOk(); else { os._dmErr = DM_ERR_MEM; os._noteHeapFull('DmNewHandle', os.a32(4)); } // ToDo 636 // ToDo 79
       os.retPtr(hb ? hb.cell : 0);
     };
     T[0xA043] = (os) => os.ret32(os.databases.length); // DmNumDatabases(cardNo)
@@ -24799,8 +25425,30 @@ class PalmOS {
       const src = os._windowTarget(srcWin), dst = os._windowTarget(dstWin);
       const so = os._winOff(srcWin), dof = os._winOff(dstWin);
       const rr = os._readRect(os.a32(8));
-      const r = { x: rr.x + so.x, y: rr.y + so.y, w: rr.w, h: rr.h };
-      const dx = os.s16(cpu.a[7] + 12) + dof.x, dy = os.s16(cpu.a[7] + 14) + dof.y;
+      let r = { x: rr.x + so.x, y: rr.y + so.y, w: rr.w, h: rr.h };
+      let dx = os.s16(cpu.a[7] + 12) + dof.x, dy = os.s16(cpu.a[7] + 14) + dof.y;
+      // ToDo 620: clip srcRect to the SOURCE window's bounds. The
+      // API Reference says WinCopyRectangle "copies the bits of
+      // the window inside the rectangle region"; bits outside the
+      // source window do not exist and the destination there is
+      // left untouched (ROM reference behaviour). Parm read
+      // out-of-source pixels as value 0 (white at 8bpp) and
+      // painted them: MineHunter-An14 passes the draw window's
+      // 160x160 bounds as srcRect for every small offscreen
+      // sprite blit, so each blit whitewashed the destination
+      // south-east of the sprite and the finished 9x9 board was
+      // erased by the corner/frame blits (55.45% comparison
+      // difference). Intersect here, before every depth/mode
+      // path, shifting the destination by the clipped amount;
+      // _copyRectFast/_copyRectMode keep their internal
+      // out-of-source=0 contract for direct callers.
+      const srcBounds = os._winBoundsRect(srcWin) || { x: 0, y: 0, w: src.w, h: src.h };
+      const ix0 = Math.max(r.x, srcBounds.x), iy0 = Math.max(r.y, srcBounds.y);
+      const ix1 = Math.min(r.x + r.w, srcBounds.x + srcBounds.w);
+      const iy1 = Math.min(r.y + r.h, srcBounds.y + srcBounds.h);
+      if (ix1 <= ix0 || iy1 <= iy0) return; // fully outside: no-op
+      dx += ix0 - r.x; dy += iy0 - r.y;
+      r = { x: ix0, y: iy0, w: ix1 - ix0, h: iy1 - iy0 };
       // ToDo 563: the copy is clipped to the DESTINATION window's
       // clippingBounds -- its bounds (a form window's rect, a
       // display window's creation bounds, else the target extent)
@@ -26237,6 +26885,9 @@ class PalmOS {
                (s[o + 3] << 8) | s[o + 4]) >>> 0);
           }
         }
+        // ToDo 599-3: the restored image may carry another display
+        // language; sync the i18n pack language with it.
+        parmI18nSetLang(this._langEntry().code);
       }
     };
     // Display language (ToDo 8 phase 1): the LanguageType value
@@ -26250,6 +26901,36 @@ class PalmOS {
     // effect for every subsequently drawn frame and launched app
     // (the rendering layer reads it live; no reload).
     this.getLangType = () => sysPrefs(this)[10];
+    // Host-side language selection (ToDo 599-6): the same write
+    // PrefSetPreference(prefLanguage) performs -- LanguageType at
+    // offset 10, country byte in step, locale format defaults
+    // applied, i18n pack language re-synced -- so the first-launch
+    // selection screen and the Prefs panel cannot drift apart.
+    // The trap handler below delegates here. Only the first-launch
+    // selection passes opts.applyTimeZone (ToDo 599-26).
+    this.setLangType = (value, opts) => {
+      const s = sysPrefs(this);
+      s[10] = value & 0xFF;
+      const e = LANG_TABLE.find(q => q.language === (value & 0xFF));
+      if (e) {
+        s[2] = e.country;
+        const d = e.defaults;
+        s[3] = d.dateFormat; s[4] = d.longDateFormat;
+        s[5] = d.weekStartDay; s[6] = d.timeFormat;
+        s[7] = d.numberFormat; s[9] = d.measurementSystem;
+        // ToDo 599-26: the locale time zone is set automatically
+        // only at the first-launch selection (opts.applyTimeZone
+        // from the host selection screen); a later language
+        // change keeps the user's own time-zone setting.
+        if (opts && opts.applyTimeZone) {
+          s[18] = (d.timeZoneMinutesWest >> 8) & 0xFF;
+          s[19] = d.timeZoneMinutesWest & 0xFF;
+        }
+        s[20] = 1; // timeFormat byte is SDK numbering (ToDo 365)
+        this._syncSysPrefMirrors();
+      }
+      parmI18nSetLang(this._langEntry().code);
+    };
     T[0xA2D1] = (os) => { // PrefGetPreference(choice) -> UInt32
       const choice = hiByteArg(0); // PrefChoices: byte-sized enum in high byte (established call-site convention)
       os.lastPrefChoice = choice;
@@ -26306,10 +26987,18 @@ class PalmOS {
       }
       if (choice === 48) { // prefLanguage: store the LanguageType at
         // offset 10 and keep the struct's country byte in step, so
-        // PrefGetPreferences readers also see the Japanese unit.
-        sysPrefs(os)[10] = value & 0xFF;
-        const e = LANG_TABLE.find(q => q.language === (value & 0xFF));
-        if (e) sysPrefs(os)[2] = e.country;
+        // PrefGetPreferences readers also see the selected unit.
+        // ToDo 599-4: selecting a locale also applies its format
+        // defaults (LANG_TABLE defaults) to the image — date /
+        // long-date / week-start / time / number formats,
+        // measurement system and time zone — so the Prefs initial
+        // values follow the locale. English/Japanese defaults are
+        // Parm's current factory values, so en<->ja switching is
+        // unchanged; an unknown LanguageType stores the byte only,
+        // as before. A locale whose string pack is not loaded
+        // (de until 599-12) displays English strings meanwhile
+        // (parmI18nSetLang fallback).
+        os.setLangType(value); // shared with the host selection UI (599-6)
         return;
       }
       if ([20,21,22,23,24,25,26,28,33,39].includes(choice)) {
@@ -26371,8 +27060,10 @@ class PalmOS {
       const month = cpu.r8(sp + 4), day = cpu.r8(sp + 6), year = os.a16(8);
       const outP = os.a32(10), outLen = os.a16(14);
       os.lastTemplateCall = { tpl, year, month, day };
-      const MONTHS = MONTH_NAMES_L, MON_S = MONTH_NAMES_S; // ToDo 360
-      const DAYS = DAY_NAMES_L, DAY_S = DAY_NAMES_S;
+      const MONTHS = MONTH_NAME_L_IDS.map(id => parmT(id));
+      const MON_S = MONTH_NAME_S_IDS.map(id => parmT(id));
+      const DAYS = DAY_NAME_L_IDS.map(id => parmT(id));
+      const DAY_S = DAY_NAME_S_IDS.map(id => parmT(id));
       const dow = (daysFromDate(year, month, day) + 5) % 7;
       let out = '';
       for (let i = 0; i < tpl.length; i++) {
@@ -26937,6 +27628,124 @@ class PalmOS {
       if (!entries.length) return; // no Address Book data: no list to show
       os._showPhoneLookup(hit, t.slice(a, b), [a, b], entries);
     };
+    T[0xA413] = (os) => { // PhoneNumberLookupCustom(fldP, params, useClipboard) -> void (ToDo 643)
+      // Official prototype (Palm OS Programmer's API Reference,
+      // Miscellaneous UI; PhoneLookup.h):
+      //   void PhoneNumberLookupCustom(FieldType *fldP,
+      //     AddrLookupParamsType *params, Boolean useClipboard)
+      // AddrLookupParamsType (AppLaunchCmd.h, 36 bytes):
+      //   +0 Char *title, +4 Char *pasteButtonText,
+      //   +8 Char lookupString[12], +20 field1, +21 field2,
+      //   +22 field2Optional, +23 userShouldInteract,
+      //   +24 Char *formatStringP, +28 MemHandle resultStringH,
+      //   +32 UInt32 uniqueID (enum/Boolean are 1 byte).
+      const cpu = os.cpu;
+      const finish = (pl, entry) => {
+        const c = pl.custom;
+        if (!c || !c.paramsP) return;
+        const pp = c.paramsP;
+        if (!entry) {
+          cpu.w32(pp + 28, 0); cpu.w32(pp + 32, 0);
+          return;
+        }
+        const text = c.format != null
+          ? os._addrLookupFormat(entry, c.format)
+          : (entry.phone ? entry.display + ' - ' + entry.phone
+             : entry.display);
+        if (c.format != null) {
+          const hb = os._newHandleBlock(text.length + 1);
+          if (hb) { os.writeStr(hb.addr, text); cpu.w32(pp + 28, hb.cell); }
+          else cpu.w32(pp + 28, 0);
+        } else cpu.w32(pp + 28, 0);
+        cpu.w32(pp + 32, entry.uniqueID || 0);
+        if (c.useClipboard) os._clipboardPutText(pl.form, text);
+        os._fldEditReplace(pl.fld, pl.form, pl.range[0], pl.range[1],
+          text, { requireEditable: true, snapshot: !!c.useClipboard });
+      };
+      if (os.phoneLookup && os.phoneLookup.result &&
+          os.phoneLookup.custom) {
+        const pl = os.phoneLookup, r = pl.result;
+        os._dismissPhoneLookup();
+        finish(pl, r.entry || null);
+        return;
+      }
+      if (os.phoneLookup) os._dismissPhoneLookup();
+      const hit = fldOf(os); if (!hit) return;
+      const paramsP = os.a32(4);
+      if (!paramsP) return;
+      const o = hit.object, t = os._fldText(o);
+      let a, b;
+      const s0 = Math.min(o.selFirst || 0, o.selLast || 0),
+            s1 = Math.max(o.selFirst || 0, o.selLast || 0);
+      if (s1 > s0) { a = s0; b = s1; }
+      else {
+        const ins = Math.min(o.insPt || 0, t.length);
+        a = b = ins;
+        const wb = ins < t.length ? os._txtWordBounds(t, ins) : null;
+        if (wb && wb.isWord) { a = wb.start; b = wb.end; }
+        else if (ins > 0) {
+          const pb = os._txtWordBounds(t, ins - 1);
+          if (pb.isWord && pb.end === ins) { a = pb.start; b = pb.end; }
+        }
+      }
+      const key = t.slice(a, b);
+      // lookupString receives the search portion (documented).
+      const ks = key.slice(0, 11);
+      for (let i = 0; i < ks.length; i++)
+        cpu.w8(paramsP + 8 + i, ks.charCodeAt(i) & 0xFF);
+      cpu.w8(paramsP + 8 + ks.length, 0);
+      const field1 = cpu.r8(paramsP + 20), field2 = cpu.r8(paramsP + 21);
+      const field2Optional = cpu.r8(paramsP + 22) !== 0;
+      const interact = cpu.r8(paramsP + 23) !== 0;
+      const titleP = cpu.r32(paramsP), pasteP = cpu.r32(paramsP + 4);
+      const formatP = cpu.r32(paramsP + 24);
+      const custom = {
+        paramsP, useClipboard: byteArg(8) !== 0,
+        format: formatP ? os.readStr(formatP) : null,
+      };
+      // Build display entries from field1 (left) / field2 (right);
+      // a phone field2 yields one row per matching instance.
+      const entries = [];
+      for (const e of os._phoneLookupEntries()) {
+        const v1 = os._addrLookupField(e, field1);
+        if (field2 >= 14 && field2 <= 21) {
+          let any = false;
+          for (let i = 0; i < 5; i++) {
+            if (((e.phoneFlags >>> (i * 4)) & 0xF) !== field2 - 14)
+              continue;
+            const v2 = (e.fields || [])[3 + i] || '';
+            if (!v2 && !field2Optional) continue;
+            any = true;
+            entries.push({ ...e, display: v1 || e.display,
+              phone: v2, sortKey: (v1 || e.display) + '\x01' + v2 });
+          }
+          if (!any && field2Optional)
+            entries.push({ ...e, display: v1 || e.display, phone: '',
+              sortKey: v1 || e.display });
+        } else {
+          const v2 = field2 === 0xFF ? '' :
+            os._addrLookupField(e, field2);
+          if (!v2 && field2 !== 0xFF && !field2Optional) continue;
+          entries.push({ ...e, display: v1 || e.display, phone: v2,
+            sortKey: (v1 || e.display) + '\x01' + v2 });
+        }
+      }
+      entries.sort((x, y) => os._txtCompare(x.sortKey, y.sortKey, true));
+      const plLike = { fld: o, form: hit.form, range: [a, b], custom };
+      if (!entries.length) { finish(plLike, null); return; }
+      if (key) {
+        const matches = entries.filter(e =>
+          os._txtCompare(os._addrLookupField(e, field1)
+            .slice(0, key.length), key, true) === 0);
+        if (matches.length === 1) { finish(plLike, matches[0]); return; }
+        if (!interact) { finish(plLike, null); return; }
+      } else if (!interact) { finish(plLike, null); return; }
+      os._showPhoneLookup(hit, key, [a, b], entries, {
+        title: titleP ? os.readStr(titleP) : null,
+        pasteLabel: pasteP ? os.readStr(pasteP) : null,
+        custom,
+      });
+    };
     T[0xA34F] = (os) => { // SelectOneTime(hourP, minuteP, titleP) -> Boolean (ToDo 291; ABI corrected ToDo 319)
       // Official prototype (Palm OS SDK Reference, Date and
       // Time Selector):
@@ -27083,8 +27892,8 @@ class PalmOS {
         // Address/Datebook/MemoPad/ToDoList for data compatibility,
         // while every user-visible name reads Address2/Date2/
         // Memo2/ToDo2.
-        type: 0, title: db ? os._dbDisplayName(db, true) : 'Application',
-        message: ver ? ('Version ' + ver) : '', buttons: ['OK'], defaultButton: 0,
+        type: 0, title: db ? os._dbDisplayName(db, true) : parmT('os.about.application'),
+        message: ver ? parmT('os.about.version', { version: ver }) : '', buttons: [parmT('os.button.ok')], defaultButton: 0,
       }, null);
     };
     // Shared prefShowPrivateRecords write (§4-235 store, offset 15)
@@ -27231,14 +28040,16 @@ class PalmOS {
       os.ret32(0); // dummy: the CPU is suspended; the real value comes from the re-dispatch
     };
     T[0xA1BA] = (os) => { const hit = listOf(os); os.ret32(hit ? (hit.object.items || []).length : 0); }; // LstGetNumberOfItems
-    T[0xA1B3] = (os) => { const hit = listOf(os); const o = hit && hit.object; os.ret32(o ? (o.selection !== undefined ? o.selection : (o.currentItem || 0)) : 0xFFFF); }; // LstGetSelection (noSelection = -1)
-    T[0xA1B7] = (os) => { const hit = listOf(os); if (hit) { hit.object.selection = os.s16(cpu.a[7] + 4); if (hit.form.drawn && (hit.object.attr & 0x8000) && !hit.object.hidden) { const o = hit.object; os._drawListItems(o); /* ToDo 453 */ } } }; // LstSetSelection: list-local redraw, as LstDrawList
+    T[0xA1B3] = (os) => { const hit = listOf(os); const o = hit && hit.object; os.ret32(o ? (os._listSelection(o) & 0xFFFF) : 0xFFFF); }; // LstGetSelection (noSelection = -1, ToDo 612)
+    T[0xA1B7] = (os) => { const hit = listOf(os); if (hit) { hit.object.selection = os.s16(cpu.a[7] + 4); os._normalizeListSelection(hit.object); if (hit.form.drawn && (hit.object.attr & 0x8000) && !hit.object.hidden) { const o = hit.object; os._drawListItems(o); /* ToDo 453 */ } } }; // LstSetSelection: list-local redraw, as LstDrawList
     T[0xA1B4] = (os) => { const hit = listOf(os); const items = hit ? (hit.object.items || []) : []; const s = items[os.a16(4)]; os.retPtr(s !== undefined ? os._strBufWrite(s) : 0); }; // LstGetSelectionText
     T[0xA1B8] = (os) => { // LstSetListChoices(listP, char** items, numItems)
       const hit = listOf(os); if (!hit) return;
       const arrP = os.a32(4), num = os.a16(8), items = [];
       for (let i = 0; i < num; i++) { const p = cpu.r32(arrP + i * 4); items.push(p ? os.readStr(p) : ''); }
       hit.object.items = items;
+      hit.object._choicesSet = true;
+      os._normalizeListSelection(hit.object); // ToDo 612
       // The raw itemsText pointer is part of the list's state: a
       // custom draw function receives it verbatim, and apps that
       // draw their own items pass NULL here (Date Book's alarm-sound
@@ -27621,7 +28432,23 @@ class PalmOS {
       if (hit.form.drawn) os._fldDraw(o);
     };
     T[0xA148] = (os) => { const hit = fldOf(os); os.ret32(hit ? (hit.object.scrollPos || 0) : 0); }; // FldGetScrollPosition
-    T[0xA149] = (os) => { const f = os._font(); os.ret32(os._fontLineH(f)); }; // FldGetTextHeight (single visual line in this font)
+    T[0xA149] = (os) => { // FldGetTextHeight(fldP) -> UInt16
+      // Documented prototype (SDK Field.h):
+      //   UInt16 FldGetTextHeight(const FieldType *fldP)
+      // "Return the height of the text in the field" -- the
+      // WHOLE text height (wrapped line count x line height),
+      // not one line. Parm returned a single line height, so
+      // Life Balance sized its alert-body field to 22px (2
+      // lines) and clipped the remaining 3 lines of the
+      // "Date Book missing" message the ROM reference shows
+      // in full (ToDo 621).
+      const hit = fldOf(os);
+      if (!hit) { os.ret32(0); return; }
+      const o = hit.object;
+      const f = os._fontById(o.font || 0), lh = os._fontLineH(f);
+      const lines = os._calcLines(os._fldText(o), Math.max(1, o.bounds.w - 1), f);
+      os.ret32(Math.max(1, lines) * lh);
+    };
     T[0xA14A] = (os) => { const hit = fldOf(os); if (!hit) { os.ret32(0); return; } const o = hit.object; if (o.fieldHandle && o.fieldBlockSize != null) { os.ret32(o.fieldBlockSize); return; } const b = o.fieldHandle ? heap.blockForCell(o.fieldHandle) : null; os.ret32(b ? heap.logicalSizeOf(b.addr) : os._fldText(o).length + 1); }; // FldGetTextAllocatedSize -> the text region size, not the whole block (logical chunk size, §4-167)
     T[0xA14B] = (os) => { const hit = fldOf(os); os.ret32(hit ? os._fldText(hit.object).length : 0); }; // FldGetTextLength
     T[0xA14C] = (os) => { // FldScrollField(fldP, linesToScroll, direction)
@@ -27964,9 +28791,16 @@ class PalmOS {
       const key = caseless ? '_charCaselessTable' : '_charSortTable';
       if (!os[key]) os[key] = os.heap.allocStorage(256,
         { ownerKind: 'host-scratch', ownerDb: null, provenance: key });
-      const sjis = os._langEntry().sjis;
-      for (let ch = 0; ch < 256; ch++)
-        cpu.w8(os[key] + ch, foldCaseByte(ch, sjis, false));
+      const langE = os._langEntry(), sjis = langE.sjis;
+      for (let ch = 0; ch < 256; ch++) {
+        // German locale (ToDo 599-8): the one-byte sort value
+        // carries the DIN primary base letter (a-umlaut sorts
+        // with a, sharp s with s), matching deCompareTokens;
+        // the accent secondary cannot fit in one byte.
+        const prim = (!sjis && langE.localeCode === 'deDE' &&
+          DE_PRIMARY[ch]) ? DE_PRIMARY[ch].charCodeAt(0) : ch;
+        cpu.w8(os[key] + ch, foldCaseByte(prim, sjis, false));
+      }
       return os[key];
     };
     T[0xA294] = (os) => os.retPtr(charValueTable(os, false)); // GetCharSortValue
@@ -27996,6 +28830,28 @@ class PalmOS {
     // ('word' | 'space' | 'punct'). Double-byte characters are one
     // word character and are never split (ToDo 406/409).
     const txtCharAt = (str, i, sjis) => this._txtCharAt(str, i); // ToDo 388: one implementation (sjis is the language mode at every call site)
+    // Documented prototypes for the selectors below (Palm OS
+    // SDK Reference, Text Manager chapter, verified 2026-12-26
+    // for ToDo 599-8):
+    //   UInt16 TxtCharAttr(WChar inChar)
+    //   UInt16 TxtCharXAttr(WChar inChar)
+    //   UInt16 TxtCharSize(WChar inChar)
+    //   WChar TxtGetChar(const Char *inText, UInt32 inOffset)
+    //   UInt16 TxtSetNextChar(Char *ioText, UInt32 inOffset,
+    //     WChar inChar)
+    //   WChar TxtCharBounds(const Char *inText, UInt32 inOffset,
+    //     UInt32 *outStart, UInt32 *outEnd)
+    //   Boolean TxtCharIsValid(WChar inChar)
+    //   Int16 TxtCharWidth(WChar inChar)
+    //   Int16 TxtCompare(const Char *s1, UInt16 s1Len,
+    //     UInt16 *s1MatchLen, const Char *s2, UInt16 s2Len,
+    //     UInt16 *s2MatchLen) — alphabetical (locale) order,
+    //     case-sensitive; TxtCaselessCompare likewise caseless.
+    //   The TxtCharIs* macros (TxtCharIsPrint, TxtCharIsAlpha,
+    //   TxtCharIsLower/Upper, TxtCharIsSpace, TxtCharIsPunct,
+    //   ...) are header macros over TxtCharAttr bits, not traps.
+    // charEncodingPalmLatin is "Palm OS version of Microsoft
+    // Windows code page 1252" (CharEncodingType, same chapter).
     T[0xA2AB] = (os) => { // IntlDispatch
       const sel = cpu.d[2] & 0xFFFF, sp = cpu.a[7];
       switch (sel) {
@@ -28094,10 +28950,19 @@ class PalmOS {
           return os.ret32(ch);
         }
         case 19: { // TxtCharIsValid(WChar) -> Boolean (drawable, not virtual)
+          // Documented prototype (Palm OS SDK Reference, Text
+          // Manager): Boolean TxtCharIsValid(WChar inChar) —
+          // "Determine whether a character is valid given the
+          // Palm OS character encoding." In Palm Latin mode the
+          // undefined repertoire bytes (0x81/0x8D/0x8E/0x8F/
+          // 0x90/0x9D/0x9E, ToDo 599-8) are not valid; every
+          // defined printable byte now has a glyph.
           const ch = os.a16(0), sjis = os._langEntry().sjis;
           if (ch > 0xFF)
             return os.ret32(sjis && sjisIsLead(ch >> 8) && sjisIsTrail(ch & 0xFF) ? 1 : 0);
           if (sjis && ch >= 0x80) return os.ret32(sjisIsHalfKana(ch) ? 1 : 0);
+          if (!sjis && [0x81, 0x8D, 0x8E, 0x8F, 0x90, 0x9D, 0x9E].includes(ch))
+            return os.ret32(0);
           return os.ret32((ch >= 0x20 && ch !== 0x7F) || ch === 9 || ch === 10 || ch === 13 ? 1 : 0);
         }
         case 22: { // TxtCharWidth(WChar) -> Int16 pixel width in the current font
@@ -28349,7 +29214,8 @@ class PalmOS {
           const fold = sel === 21;
           const get = (p, n) => { let s = ''; if (p) for (let j = 0; j < n; j++) s += String.fromCharCode(cpu.r8(p + j)); return s; }; // ToDo 412 NULL
           const s1 = get(os.a32(0), os.a16(4)), s2 = get(os.a32(10), os.a16(14));
-          const { r, m1, m2 } = txtCompareTokens(s1, s2, os._langEntry().sjis, fold);
+          const langE = os._langEntry();
+          const { r, m1, m2 } = txtCompareTokens(s1, s2, langE.sjis, fold, langE.localeCode);
           if (os.a32(6)) cpu.w16(os.a32(6), m1);
           if (os.a32(16)) cpu.w16(os.a32(16), m2);
           return os.ret32(r);
@@ -28436,10 +29302,22 @@ class PalmOS {
           // ToDo 363: shared single-pass substitution with the
           // alert template path (_paramString, base 0 here).
           const out = os._paramString(tpl, params, 0);
-          const ptr = os.heap.alloc(out.length + 1);
-          if (!ptr) return os.retPtr(0);
-          os.writeStr(ptr, out);
-          return os.retPtr(ptr);
+          // ToDo 621: the result must be a LOCKED movable chunk,
+          // not a plain MemPtrNew-style chunk. Life Balance
+          // recovers the handle with MemPtrRecoverHandle, unlocks
+          // it and hands it to FldSetTextHandle to show its
+          // "Date Book missing" alert body; with a cell-less
+          // chunk MemPtrRecoverHandle returned NULL, the field
+          // got a NULL handle and the body vanished (title and OK
+          // only, where the ROM reference shows the full text).
+          // MemPtrFree, the documented release, works on a locked
+          // movable chunk's pointer, so this stays within the
+          // documented contract.
+          const hb = os._newHandleBlock(out.length + 1);
+          if (!hb) return os.retPtr(0);
+          os._lockChunk(hb.addr, 'TxtParamString');
+          os.writeStr(hb.addr, out);
+          return os.retPtr(hb.addr);
         }
         case 30: { // TxtGetWordWrapOffset(iTextP, iOffset) -> UInt32 (ToDo 409)
           // Documented prototype (SDK TextMgr.h):
@@ -28540,7 +29418,7 @@ class PalmOS {
     T[0xA267] = (os) => { // DateToDOWDMFormat(month, day, year, format, *resultP): "<Dow>, <date>"
       const sp = cpu.a[7];
       const month = cpu.r8(sp), day = cpu.r8(sp + 2), year = os.a16(4), format = cpu.r8(sp + 6), out = os.a32(8);
-      const dow = DAY_NAMES_S[(daysFromDate(year, month, day) + 5) % 7] || '';
+      const dow = parmT(DAY_NAME_S_IDS[(daysFromDate(year, month, day) + 5) % 7]);
       const s = os._dateToAsciiStr(month, day, year, format);
       if (out) os.writeStr(out, dow ? dow + ', ' + s : s);
     };
@@ -28712,7 +29590,7 @@ class PalmOS {
       }
       cpu.w16(p, 0);
       for (let i = 0; i < 16; i++) {
-        const s = (names[i] !== undefined ? names[i] : (i === 0 ? 'Unfiled' : '')).slice(0, 15);
+        const s = (names[i] !== undefined ? names[i] : (i === 0 ? parmT('os.category.unfiled') : '')).slice(0, 15);
         for (let j = 0; j < 16; j++) cpu.w8(p + 2 + i * 16 + j, j < s.length ? s.charCodeAt(j) : 0);
       }
       for (let i = 0; i < 16; i++) cpu.w8(p + 258 + i, i);
@@ -29798,6 +30676,24 @@ class PalmOS {
     };
     T[0xA34B] = (os) => lcdLevel(os, 'lcdContrast'); // SysLCDContrast(set, level) -> previous level (ToDo 276)
     T[0xA37D] = (os) => lcdLevel(os, 'lcdBrightness'); // SysLCDBrightness(set, level) -> previous level (ToDo 277)
+    T[0xA372] = (os) => { // HwrDisplayAttributes(set, attr, valueP) (ToDo 642)
+      // HAL display-layer trap (CoreTraps.h sysTrapHwrDisplay-
+      // Attributes 0xA372); no public prototype (Hardware.h is
+      // not in the public SDK). ABI from call sites (TimeKp Pro,
+      // AirClock, BatteryTime): Boolean set, UInt8 attr,
+      // UInt8 *valueP, 8-byte stack cleanup, D0 unobserved.
+      // Attr 0x12 is the backlight state (AirClock uses it on
+      // OS 3.5+ in place of HwrBacklightV33; TimeKp Pro falls
+      // back to SysLCDBrightness). Parm has no backlight to
+      // program, so the state is resident and round-trips.
+      // Unknown attributes report invalid-param and leave
+      // *valueP untouched.
+      const attr = byteArg(2), valueP = os.a32(4);
+      if (attr !== 0x12 || !valueP) { os.retErr(ERR_INVALID); return; }
+      if (byteArg(0)) os.hwrBacklight = cpu.r8(valueP) !== 0;
+      else cpu.w8(valueP, os.hwrBacklight ? 1 : 0);
+      os.retErr(ERR_NONE);
+    };
     T[0xA243] = (os) => { // HwrSetCPUDutyCycle(duty) -> previous duty (ToDo 245)
       // Internal HAL trap: CoreTraps.h (Palm OS 3.5 / 5 SDK)
       // defines sysTrapHwrSetCPUDutyCycle 0xA243 in the Hwr*
@@ -30049,8 +30945,12 @@ class PalmOS {
         // inline table called 0x0500 (System) "Memory" and
         // 0x0A00 (Time) "Feature Manager" (really 0x0C00), and
         // had no Memory Manager (0x0100) entry at all.
-        if (err === MEM_ERR_NOT_ENOUGH || err === DM_ERR_MEM) s = 'Memory out of space';
-        else s = ERR_CLASS_NAMES[err & 0xFF00] || 'System error';
+        if (err === MEM_ERR_NOT_ENOUGH || err === DM_ERR_MEM)
+          s = parmT('os.error.memoryOutOfSpace');
+        else {
+          const classId = ERR_CLASS_NAME_IDS[err & 0xFF00];
+          s = classId ? parmT(classId) : parmT('os.error.system');
+        }
       }
       if (strP && maxLen > 0) { const t = s.slice(0, maxLen - 1); os.writeStr(strP, t); }
       os.retPtr(strP);
@@ -30525,7 +31425,7 @@ class PalmOS {
       // same _fatalStop SysFatalAlert uses. void ErrThrow(Int32
       // err), SDK 3.5 ErrorBase.h.
       os.logError('errthrow', 'ErrThrow 0x' + (err >>> 0).toString(16));
-      os._fatalStop('Fatal Error',
+      os._fatalStop(parmT('os.error.fatalTitle'),
         ['Uncaught exception 0x' + (err >>> 0).toString(16).toUpperCase()]);
       os.ret32(0);
     };
@@ -31288,6 +32188,62 @@ class PalmOS {
       if (os.a32(14)) cpu.w32(os.a32(14), db.localId + os.a16(4) * 4);
       os.retErr(ERR_NONE);
     };
+    T[0xA069] = (os) => { // DmSetResourceInfo(dbP, index, *resTypeP, *resIDP) -> Err (ToDo 644)
+      // Official prototype (DataMgr.h, SDK 3.5/5r4):
+      //   Err DmSetResourceInfo(DmOpenRef dbP, UInt16 index,
+      //     DmResType *resTypeP, DmResID *resIDP)
+      // The pointers are inputs; NULL leaves that item unchanged
+      // (RsrcEdit changes type alone with resIDP NULL). Renaming
+      // a .prc-backed entry is recorded in the snapshot overlay
+      // (_renamedRes) so it survives a reload, like removals.
+      if (!os._dmRefWritable(os.a32(0))) { os.retErr(DM_ERR_READ_ONLY); return; }
+      const db = os._dbFromRef(os.a32(0));
+      const list = resListOf(db);
+      const entry = list[os.a16(4)];
+      if (!db || !entry) { os.retErr(DM_ERR_INDEX_RANGE); return; }
+      if (!entry.runtime && (db.builtin ||
+          db.creator === os._fourcc('psys'))) {
+        os.retErr(DM_ERR_ROM_BASED); return;
+      }
+      const typeP = os.a32(6), idP = os.a32(10);
+      const newType = typeP ? fourCCAt(typeP) : entry.type;
+      const newId = idP ? cpu.r16(idP) : entry.id;
+      if (list.some((r, j) => j !== os.a16(4) &&
+          r.type === newType && r.id === newId)) {
+        os.retErr(DM_ERR_ALREADY_EXISTS); return;
+      }
+      const oldType = entry.type, oldId = entry.id;
+      if (entry.runtime) {
+        const r = db.runtimeRes.find(x => x.cell === entry.cell);
+        if (!r) { os.retErr(ERR_INVALID); return; }
+        r.type = newType; r.id = newId;
+      } else {
+        const target = entry.res || entry;
+        for (const arr of [db.resources, db.prc && db.prc.resources]) {
+          if (!arr) continue;
+          const e = arr.find(x => x === target ||
+            (x.type === oldType && x.id === oldId));
+          if (e) { e.type = newType; e.id = newId; }
+        }
+        if (!db._renamedRes) db._renamedRes = [];
+        const prior = db._renamedRes.find(r =>
+          r.toType === oldType && r.toId === oldId);
+        if (prior) { prior.toType = newType; prior.toId = newId; }
+        else if (db.prc) db._renamedRes.push({
+          fromType: oldType, fromId: oldId,
+          toType: newType, toId: newId });
+        db._renamedRes = db._renamedRes.filter(r =>
+          !(r.fromType === r.toType && r.fromId === r.toId));
+      }
+      if (db.resCache) {
+        const cell = db.resCache.get(oldType + '/' + oldId);
+        db.resCache.delete(oldType + '/' + oldId);
+        if (cell) db.resCache.set(newType + '/' + newId, cell);
+      }
+      os._dropTrapPatchesForResource(db, oldType, oldId);
+      os.noteDataChange();
+      os.retErr(ERR_NONE);
+    };
     T[0xA06E] = (os) => { // DmGetResourceIndex(dbP, index) -> MemHandle
       const db = os._dbFromRef(os.a32(0));
       os.retPtr(db ? resHandleFor(os, db, os.a16(4)) : 0);
@@ -31522,14 +32478,18 @@ class PalmOS {
 
     // ---- OmDispatch (Overlay Manager; selector in D2) ----
     // LmLocaleType: language(2) country(2) as two 2-char codes.
-    // The system's locales are the LANG_TABLE entries (enUS, jaJP);
-    // the CURRENT locale follows the active language (§4-172: this
-    // was a hard-coded 'en'/'US' stub, so in Japanese mode every
-    // Om/Lm query still reported enUS and overlay DB names were
-    // built with the wrong suffix). Locale codes are the ISO
-    // 639-1 / ISO 3166 pair for each LANG_TABLE entry.
+    // The system's locales are the LANG_TABLE entries (enUS, jaJP,
+    // deDE since ToDo 599-4); the CURRENT locale follows the
+    // active language (§4-172: this was a hard-coded 'en'/'US'
+    // stub, so in Japanese mode every Om/Lm query still reported
+    // enUS and overlay DB names were built with the wrong suffix).
+    // Locale codes are the ISO 639-1 / ISO 3166 pair carried by
+    // each LANG_TABLE entry (code / countryCode). Note the SDK
+    // Reference defines OmLocaleType.language/country as
+    // LanguageType/CountryType values; Parm's two-char-code
+    // reading is the long-standing behaviour and is kept as is.
     const LOCALES = LANG_TABLE.map(e => ({
-      lang: e.language === 6 ? 'ja' : 'en', ctry: e.language === 6 ? 'JP' : 'US', entry: e,
+      lang: e.code, ctry: e.countryCode, entry: e,
     }));
     const curLocale = (os) => LOCALES.find(l => l.entry === os._langEntry()) || LOCALES[0];
     const lmWriteLocale = (p, loc) => { const l = loc || LOCALES[0]; if (p) { cpu.w16(p, (l.lang.charCodeAt(0) << 8) | l.lang.charCodeAt(1)); cpu.w16(p + 2, (l.ctry.charCodeAt(0) << 8) | l.ctry.charCodeAt(1)); } };
@@ -31581,7 +32541,7 @@ class PalmOS {
     T[0xA40A] = (os) => { // LmDispatch
       const sel = cpu.d[2] & 0xFFFF;
       switch (sel) {
-        case 1: os.ret32(LOCALES.length); return; // LmGetNumLocales: enUS + jaJP (§4-172)
+        case 1: os.ret32(LOCALES.length); return; // LmGetNumLocales: enUS + jaJP + deDE (§4-172, ToDo 599-4)
         case 2: { // LmLocaleToIndex(localeP, *indexP) -> Err
           const loc = readLocale(os.a32(0)), idxP = os.a32(4);
           const idx = loc ? LOCALES.findIndex(l => l.lang === loc.lang && l.ctry === loc.ctry) : -1;
@@ -31592,22 +32552,25 @@ class PalmOS {
           return;
         }
         case 3: { // LmGetLocaleSetting(localeIndex, choice, bufP, bufSize) -> Err
-          // Settings are per-locale (§4-172): the identity choices
-          // (locale, country name, time zone, currency, measurement
-          // system) follow the REQUESTED locale; the format choices
-          // (date/time/number formats, week start) report the
-          // active system-preference values for the current locale
-          // (the same store PrefGetPreference reads — on a real
-          // unit the locale settings and the Formats preferences
-          // are one and the same) and the enUS defaults for the
-          // other locale. Japanese values: country 'Japan', time
-          // zone +540 (JST = UTC+9, the lmChoiceTimeZone minute
-          // offset convention the enUS -480 already used), currency
-          // Japanese Yen with 0 decimal places; the yen symbol is
-          // byte 0x5C, which is the ¥ glyph in JIS X 0201 / CP932.
+          // Settings are per-locale (§4-172, generalized to the
+          // LANG_TABLE definition in ToDo 599-4): the identity
+          // choices (locale, country name, time zone, currency,
+          // measurement system) follow the REQUESTED locale's
+          // definition; the format choices (date/time/number
+          // formats, week start) report the active
+          // system-preference values for the current locale (the
+          // same store PrefGetPreference reads — on a real unit
+          // the locale settings and the Formats preferences are
+          // one and the same) and the requested locale's
+          // definition defaults otherwise. (Before 599-4 the
+          // non-current formats were the enUS stub values, whose
+          // timeFormat 0 differed from the factory 1; they now
+          // follow the definition.) Names are in the current
+          // display language (ToDo 599-3). The yen symbol is byte
+          // 0x5C, the ¥ glyph in JIS X 0201 / CP932.
           const locIdx = os.a16(0);
           const loc = LOCALES[locIdx] || curLocale(os);
-          const isJp = loc.entry.language === 6;
+          const e = loc.entry, d = e.defaults;
           const isCur = loc === curLocale(os);
           const sp = isCur ? sysPrefs(os) : null;
           const choice = os.a16(4), bufP = os.a32(6), bufSize = os.a16(10);
@@ -31616,18 +32579,19 @@ class PalmOS {
           const putStr = (s) => { os.writeStr(bufP, s.slice(0, Math.max(0, bufSize - 1))); };
           switch (choice) {
             case 1: lmWriteLocale(bufP, loc); break;          // lmChoiceLocale
-            case 5: putStr(isJp ? 'Japan' : 'United States'); break; // lmChoiceCountryName
-            case 6: cpu.w8(bufP, sp ? sp[3] : 0); break;      // lmChoiceDateFormat <- prefDateFormat
-            case 7: cpu.w8(bufP, sp ? sp[4] : 7); break;      // lmChoiceLongDateFormat <- prefLongDateFormat
-            case 8: cpu.w8(bufP, sp ? sp[6] : 0); break;      // lmChoiceTimeFormat <- prefTimeFormat
-            case 9: cpu.w8(bufP, sp ? sp[5] : 0); break;      // lmChoiceWeekStartDay <- prefWeekStartDay
-            case 10: put16(isJp ? 540 : -480); break;         // lmChoiceTimeZone (minutes from GMT)
-            case 11: cpu.w8(bufP, sp ? sp[7] : 0); break;     // lmChoiceNumberFormat <- prefNumberFormat
-            case 12: putStr(isJp ? 'Japanese Yen' : 'US Dollar'); break; // lmChoiceCurrencyName
-            case 13: putStr(isJp ? '\x5C' : '$'); break;       // lmChoiceCurrencySymbol (0x5C = ¥ in CP932)
-            case 15: put16(isJp ? 0 : 2); break;              // lmChoiceCurrencyDecimalPlaces (yen has no minor unit)
-            case 16: cpu.w8(bufP, isJp ? 1 : 0); break;       // lmChoiceMeasurementSystem: unitsMetric in Japan, unitsEnglish in the US
-            case 20: cpu.w8(bufP, 3); break;                  // lmChoicePrimaryEmailEncoding
+            case 5: putStr(parmT(e.countryNameId)); break;    // lmChoiceCountryName
+            case 6: cpu.w8(bufP, sp ? sp[3] : d.dateFormat); break;      // lmChoiceDateFormat <- prefDateFormat
+            case 7: cpu.w8(bufP, sp ? sp[4] : d.longDateFormat); break;  // lmChoiceLongDateFormat <- prefLongDateFormat
+            case 8: cpu.w8(bufP, sp ? sp[6] : d.timeFormat); break;      // lmChoiceTimeFormat <- prefTimeFormat
+            case 9: cpu.w8(bufP, sp ? sp[5] : d.weekStartDay); break;    // lmChoiceWeekStartDay <- prefWeekStartDay
+            case 10: put16(d.lmTimeZoneMinutesEast); break;   // lmChoiceTimeZone (minutes east of GMT)
+            case 11: cpu.w8(bufP, sp ? sp[7] : d.numberFormat); break;   // lmChoiceNumberFormat <- prefNumberFormat
+            case 12: putStr(parmT(e.currencyNameId)); break;  // lmChoiceCurrencyName
+            case 13: putStr(e.currencySymbol); break;         // lmChoiceCurrencySymbol
+            case 14: putStr(e.currencyUniqueSymbol); break;   // lmChoiceUniqueCurrencySymbol (LocaleMgr.h choice 14; new in 599-4)
+            case 15: put16(e.currencyDecimalPlaces); break;   // lmChoiceCurrencyDecimalPlaces
+            case 16: cpu.w8(bufP, e.lmMeasurementSystem); break; // lmChoiceMeasurementSystem
+            case 20: cpu.w8(bufP, 3); break;                  // lmChoicePrimaryEmailEncoding (charEncodingPalmLatin, as before)
             default: os.retErr(LM_ERR_BAD_CHOICE); return;              // unknown choice
           }
           os.retErr(ERR_NONE);
@@ -31910,6 +32874,38 @@ class PalmOS {
       // through the Data Manager and direct guest writes are
       // already possible, so this is a no-op.
     };
+    T[0xA2E3] = (os) => { // FntWordWrapReverseNLines(chars, maxWidth, *linesToScrollP, *scrollPosP) (ToDo 632, MiniWrite)
+      // SDK Reference, Fonts: void FntWordWrapReverseNLines(
+      // Char const *const chars, UInt16 maxWidth,
+      // UInt16 *linesToScrollP, UInt16 *scrollPosP) -- "Word wrap
+      // a text string backwards by the number of lines specified.
+      // The character position of the start of the first line and
+      // the number of lines that are actually word wrapped are
+      // returned." scrollPosP enters as the byte offset of the
+      // current first character and leaves as the first character
+      // after wrapping back; linesToScrollP enters as the number
+      // of lines to scroll and leaves as the number actually
+      // scrolled (clamped at the start of the string). The wrap
+      // is the shared FntWordWrap core (_wrapFieldText), so the
+      // line starts landed on agree with FntWordWrap/FldWordWrap
+      // and with FntGetScrollValues' topLine.
+      const linesP = os.a32(6), scrollPosP = os.a32(10);
+      if (!linesP || !scrollPosP) return;
+      const want = cpu.r16(linesP), pos = cpu.r16(scrollPosP);
+      if (!want || !pos) { cpu.w16(linesP, 0); return; }
+      const s = os.a32(0) ? os.readStr(os.a32(0)) : '';
+      const width = Math.max(1, os.a16(4));
+      const lines = os._wrapFieldText(s, width, os._font());
+      // The line containing pos (pos is normally a line start;
+      // a mid-line pos belongs to its containing line).
+      let idx = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].start <= pos) idx = i; else break;
+      }
+      const target = Math.max(0, idx - want);
+      cpu.w16(linesP, idx - target);
+      cpu.w16(scrollPosP, lines[target].start);
+    };
     T[0xA2E4] = (os) => { // FntGetScrollValues(chars, width, scrollPos, *linesP, *topLine) (ToDo 584, papim_j)
       // SDK Reference, Fonts: void FntGetScrollValues(
       // Char const *chars, UInt16 width, UInt16 scrollPos,
@@ -31979,7 +32975,7 @@ class PalmOS {
       const err = os.a16(0);
       const parts = [os.a32(2), os.a32(6), os.a32(10)].map(p => p ? os.readStr(p) : '').filter(s => s);
       const msg = parts.length ? parts.join(' ') : ('Error 0x' + err.toString(16).toUpperCase());
-      os._showAlert(-7, { type: 3, title: 'Error', message: msg, buttons: ['OK'], defaultButton: 0 }, null);
+      os._showAlert(-7, { type: 3, title: parmT('os.error.title'), message: msg, buttons: [parmT('os.button.ok')], defaultButton: 0 }, null);
       os.ret32(0); // dummy: unobserved (rewind / call68k restore)
     };
     T[0xA387] = (os) => { // WinPaintLines(numLines, linesP) (ToDo 588, RakuDA)
