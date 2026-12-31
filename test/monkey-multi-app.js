@@ -419,7 +419,37 @@ const MONKEY_EXCLUDED = new RegExp(
   '|nr editor|newpen|^starship$|starship\\.prc|^budgie$' +
   '|budgie\\.prc|^isilo$|isilo\\.prc|^ispin$|ispin\\.prc' +
   '|^lefty$|^liberty$|lightnzip|^mee$|mee\\.prc|^mywb$' +
-  '|minehunter',
+  '|minehunter' +
+  // rotation40 2026-12-30 (user instruction, candidate internal
+  // 409 basis, formal 408): 40 problem-free apps out, 40 new in
+  // (5 uploaded-zip remainder + 35 PalmDB; probe 300-input
+  // pass/notice; see testapp/uploaded-apps-20261230-rotation.txt).
+  // Kept: bundled 11, retained verification 15 (ABPb_fivejive
+  // ToDo 570 / StarCommand ToDo 571 held for reproduction,
+  // GetDialy/GetReport/mpuz 398 error suspects, Drop X, PiFrac,
+  // WordMagician, P-Jongg, Richman, DragonBane, Benchmark,
+  // CityTime, Crash, FlexButton) and focus suspects TAO, Pearl
+  // (ToDo 639 verify), PalmSand (ToDo 640 verify), TakoShi
+  // (399 monkey app errors, fixed, verify). Removed focus apps
+  // were clean at ~3,200 visits each in the internal 399+400
+  // 1,000,000-input monkeys; BUNKO Viewer/CodeDiver matched in
+  // comparison, Autopond/DblTrouble2 clean retained. Short names
+  // anchored (^pico$, ^polar$, ^ramen$, ^sample$, ^sketch$,
+  // ^takos$ so TakoShi stays, ^p-man$) so new apps stay in.
+  '|autopond|bunko|codediver|dbltrouble2|nymaj|pgzip|palmgzip' +
+  '|palmarov|pegjump|petra-luna|pgmrcalc|piecepuzzle|pipeworks' +
+  '|^p-man$|pman\\.prc|pocketc|pocketrogue|pook|psmemo|qrmail' +
+  '|removefp|remove flashpro|room_builder|room builder|rsrcedit' +
+  '|snumerus|ssski2001|splashclock|stabu362|starwarsascii' +
+  '|ttimeconf|tabletennis3d|timekp|pbench|pdatetool|papim' +
+  '|^pico$|pico-ja|^polar$|polar-ja|powerfont|^ramen$|ramen\\.prc' +
+  '|^sample$|sample\\.prc|save2005|save 2005|^sketch$|sketch\\.prc' +
+  '|^takos$|takos\\.prc' +
+  // Wedding March passed the 300-input probe but the 6,000-input
+  // smoke showed callback divide-by-zero x26; swapped out for
+  // PalmDB reserve Snow Bob before adoption (investigation
+  // candidate, same class as ToDo 637/638).
+  '|weddingmarch|wedding march',
   'i');
 // --focus-apps a.prc,b.prc,... (2026-12-15, user instruction:
 // monkey-test centred on the newly added apps): switch actions
@@ -707,6 +737,21 @@ function main() {
   function formId() {
     return palm.activeForm ? palm.activeForm.id : null;
   }
+  // ToDo 657: a FrmHelp dialog opened by a random tap on a
+  // form's (i) icon is modal over whatever is underneath
+  // (SimpleClock DA included); taps aimed at the DA's OK are
+  // consumed by the help poll and the DA never closes. A user
+  // dismisses the help first; do the same.
+  function dismissHelp() {
+    for (let guard = 0; guard < 4 && palm.helpDlg &&
+         palm.helpDlg.result === null && palm.helpDlg.okBtn &&
+         !palm.appExited && !cpu.error; guard++) {
+      const b = palm.helpDlg.okBtn;
+      tap(b.x + (b.w >> 1), b.y + (b.h >> 1), 400000);
+      result.switches.helpDismissed =
+        (result.switches.helpDismissed || 0) + 1;
+    }
+  }
   function recentTransitions() {
     return result.transitions.slice(-8);
   }
@@ -900,6 +945,8 @@ function main() {
       // every later visit Fatal-Alerted 'Out of Memory 2'.
       // Answer the alert with its default button first, as a
       // user must, then deliver appStop.
+      const dismissBlocking = () => {
+      dismissHelp();
       for (let guard = 0; guard < 4 && palm.alert &&
            palm.alert.buttons && palm.alert.buttons.length &&
            !palm.appExited && !cpu.error; guard++) {
@@ -909,10 +956,80 @@ function main() {
         result.switches.alertDismissed =
           (result.switches.alertDismissed || 0) + 1;
       }
+      // ToDo 657 (internal 411 monkey, HitoNuri 147): a DA dialog
+      // left open (SimpleClock form 9950 / acWord Count form
+      // 9000) likewise blocks appStop delivery -- the outgoing
+      // handler is parked inside FrmDoDialog, so HOME never
+      // reaches it and the forced switch discarded its exit
+      // save. A user must close the DA before switching apps;
+      // tap its OK button first, as with the alert above.
+      for (let guard = 0; guard < 4 && palm.activeForm &&
+           (palm.activeForm.id === 9950 ||
+            palm.activeForm.id === 9000) &&
+           !palm.appExited && !cpu.error; guard++) {
+        const ok = palm.activeForm.objects.find(o =>
+          o.text === 'OK' && o.bounds);
+        if (!ok) break;
+        tap(ok.bounds.x + (ok.bounds.w >> 1),
+          ok.bounds.y + (ok.bounds.h >> 1), 900000);
+        result.switches.daDismissed =
+          (result.switches.daDismissed || 0) + 1;
+      }
+      };
+      dismissBlocking();
       cpu.mem[BTN] = 1;
       runIdle(400000, 30000);
       cpu.mem[BTN] = 0;
       if (!palm.appExited) runIdle(400000, 30000);
+      // ToDo 655 (internal 410 monkey, HitoNuri
+      // StringIndexOutOfBoundsException 344): an app parked in
+      // a blocking wait that queued events do not cut short
+      // (SysTaskDelay, wakeOnEvent=false) never reaches the
+      // queued appStopEvent within runIdle's budget -- virtual
+      // time advances only 5 ms per 8192 steps, so a 200 ms
+      // delay outlives the idle cutoff and the forced switch
+      // truncates the exit-time save (HitoNuri left its
+      // heading-only MemoDB record behind and crashed on every
+      // relaunch). The page switch waits for the app to exit
+      // on its own in this state; mirror that by advancing the
+      // virtual clock to the wait deadline (bounded) and
+      // running again until the app exits or parks elsewhere.
+      // ToDo 657: the exit save itself can chain many such
+      // delays (HitoNuri appends its board in slices separated
+      // by SysTaskDelay(20); the internal-411 replay needed
+      // ~4.4 s of virtual time, past the original 8-iteration
+      // cap, so the switch still truncated the save and 147
+      // startup exceptions remained). Bound by total virtual
+      // time waited instead of iteration count.
+      let waitedMs = 0;
+      const waitExit = () => {
+      for (let guard = 0; guard < 256 && !palm.appExited &&
+           !cpu.error && palm.timedWait && !palm.timedWait.done &&
+           !palm.timedWait.wakeOnEvent; guard++) {
+        const waitMs = palm.timedWait.deadline - vnow;
+        if (waitMs > 5000) break; // long delay: keep old behaviour
+        if (waitedMs + Math.max(0, waitMs) > 30000) break;
+        waitedMs += Math.max(0, waitMs);
+        if (waitMs > 0) vnow = palm.timedWait.deadline;
+        runIdle(400000, 30000);
+        result.switches.appStopWaited =
+          (result.switches.appStopWaited || 0) + 1;
+      }
+      };
+      waitExit();
+      // ToDo 657: a modal can also appear DURING the exit save
+      // (HitoNuri chunk4 shard1: an alert came up after appStop
+      // was delivered, before the board append finished).
+      // Dismiss it and keep waiting, as a user would, instead
+      // of force-switching past it.
+      for (let guard = 0; guard < 4 && !palm.appExited &&
+           !cpu.error && (palm.alert || palm.helpDlg ||
+           (palm.activeForm && (palm.activeForm.id === 9950 ||
+            palm.activeForm.id === 9000))); guard++) {
+        dismissBlocking();
+        if (!palm.appExited) runIdle(400000, 30000);
+        waitExit();
+      }
       result.switches[palm.appExited
         ? 'appStopDelivered' : 'appStopBlocked'] =
         (result.switches[palm.appExited
@@ -1253,6 +1370,14 @@ function main() {
     }
     result.da.launched++;
     result.da.byName[name] = (result.da.byName[name] || 0) + 1;
+    // ToDo 657: SimpleClock DA (form 9950) is not a FrmDoDialog
+    // modal in Parm's state (doDialog stays null), so judging
+    // "closed" by doDialog alone reported it closed while its
+    // form was still up; the next host switch then discarded
+    // the parked outgoing handler (HitoNuri exit save). The DA
+    // is open while either modal state or a DA form is up.
+    const daOpen = () => !!palm.doDialog ||
+      formId() === 9950 || formId() === 9000;
     // A couple of random inputs inside the DA, then close it.
     for (let k = 0; k < 2; k++) {
       if (rng() < 0.5) {
@@ -1262,9 +1387,10 @@ function main() {
           Math.floor(rng() * KEY_CHARS.length)));
         run(60000);
       }
-      if (!palm.doDialog) break;
+      if (!daOpen()) break;
     }
-    let closed = !palm.doDialog;
+    dismissHelp();
+    let closed = !daOpen();
     if (!closed && palm.activeForm) {
       const ok = palm.activeForm.objects.find(o =>
         o.text === 'OK' && o.bounds);
@@ -1272,7 +1398,7 @@ function main() {
         tap(ok.bounds.x + (ok.bounds.w >> 1),
           ok.bounds.y + (ok.bounds.h >> 1), 900000);
       }
-      closed = !palm.doDialog;
+      closed = !daOpen();
     }
     if (closed) result.da.closed++;
     else {

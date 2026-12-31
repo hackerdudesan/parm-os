@@ -12540,6 +12540,123 @@
    }
   },
   {
+   "id": "host.install.appInstalled",
+   "layer": "C",
+   "en": "Installed application: {name}",
+   "ja": "アプリをインストールしました: {name}",
+   "context": {
+    "screen": "install status",
+    "kind": "status",
+    "maxWidthPx": null,
+    "placeholders": {
+     "name": "application name"
+    }
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "sources": [
+    {
+     "file": "template.html",
+     "text": "アプリをインストールしました: "
+    }
+   ],
+   "translations": {
+    "de": {
+     "text": "Anwendung installiert: {name}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "fr": {
+     "text": "Application installée : {name}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "it": {
+     "text": "Applicazione installata: {name}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "es": {
+     "text": "Aplicación instalada: {name}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.install.multiSummary",
+   "layer": "C",
+   "en": "Installed {ok} of {total} files",
+   "ja": "{total}件中{ok}件をインストールしました",
+   "context": {
+    "screen": "install status",
+    "kind": "status",
+    "maxWidthPx": null,
+    "placeholders": {
+     "ok": "number of files installed",
+     "total": "number of files picked"
+    }
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "sources": [
+    {
+     "file": "template.html",
+     "text": ""
+    }
+   ],
+   "translations": {
+    "de": {
+     "text": "{ok} von {total} Dateien installiert",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "fr": {
+     "text": "{ok} fichiers installés sur {total}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "it": {
+     "text": "Installati {ok} file su {total}",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    },
+    "es": {
+     "text": "Se instalaron {ok} de {total} archivos",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-31T03:10:00.000Z"
+    }
+   }
+  },
+  {
    "id": "host.reset.softConfirm",
    "layer": "C",
    "en": "Soft reset?\nUnsaved changes will be lost.",
@@ -17114,6 +17231,594 @@
      "promptVersion": 1,
      "glossaryVersion": 2,
      "importedAt": "2026-12-28T00:44:43.864Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.menuItem",
+   "layer": "C",
+   "en": "Key assignment...",
+   "ja": "キー割り当て...",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Tastenzuordnung...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Assignation des touches...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Assegnazione tasti...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Asignación de teclas...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.title",
+   "layer": "C",
+   "en": "Key assignment",
+   "ja": "キー割り当て",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Tastenzuordnung",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Assignation des touches",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Assegnazione tasti",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Asignación de teclas",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.note",
+   "layer": "C",
+   "en": "Assign up to two keyboard keys to each hard key. Click a slot, then press the key to assign. Assigned keys are not used for text input.",
+   "ja": "各ハードキーにキーボードのキーを2つまで割り当てられます。枠をクリックしてから割り当てたいキーを押してください。割り当てたキーは文字入力には使われません。",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Weisen Sie jeder Hardwaretaste bis zu zwei Tastaturtasten zu. Klicken Sie auf ein Feld und drücken Sie dann die gewünschte Taste. Zugeordnete Tasten werden nicht zur Texteingabe verwendet.",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Attribuez jusqu'à deux touches du clavier à chaque touche matérielle. Cliquez sur un emplacement, puis appuyez sur la touche à attribuer. Les touches attribuées ne servent pas à la saisie de texte.",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Assegna fino a due tasti della tastiera a ciascun tasto hardware. Fai clic su uno spazio, quindi premi il tasto da assegnare. I tasti assegnati non vengono usati per l'immissione di testo.",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Asigna hasta dos teclas del teclado a cada tecla de hardware. Haz clic en un espacio y luego pulsa la tecla que quieras asignar. Las teclas asignadas no se usan para introducir texto.",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.unassigned",
+   "layer": "C",
+   "en": "(none)",
+   "ja": "（未割当）",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "(keine)",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "(aucune)",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "(nessuno)",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "(ninguna)",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.pressKey",
+   "layer": "C",
+   "en": "Press a key...",
+   "ja": "キーを押してください...",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Taste drücken...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Appuyez sur une touche...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Premi un tasto...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Pulsa una tecla...",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.reset",
+   "layer": "C",
+   "en": "Restore defaults",
+   "ja": "デフォルトに戻す",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Standard wiederherstellen",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Rétablir les valeurs par défaut",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Ripristina predefiniti",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Restablecer valores predeterminados",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.clear",
+   "layer": "C",
+   "en": "Clear assignment",
+   "ja": "割り当てを消去",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Zuordnung löschen",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Effacer l'assignation",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Cancella assegnazione",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Borrar asignación",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.up",
+   "layer": "C",
+   "en": "Up",
+   "ja": "上",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Auf",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Haut",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Su",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Arriba",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.down",
+   "layer": "C",
+   "en": "Down",
+   "ja": "下",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Ab",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Bas",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Giù",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Abajo",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.menu",
+   "layer": "C",
+   "en": "MENU",
+   "ja": "メニュー",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "MENÜ",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "MENU",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "MENU",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "MENÚ",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.home",
+   "layer": "C",
+   "en": "HOME",
+   "ja": "ホーム",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "HOME",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "ACCUEIL",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "HOME",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "INICIO",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    }
+   }
+  },
+  {
+   "id": "host.keyAssign.cmd",
+   "layer": "C",
+   "en": "Command",
+   "ja": "コマンド",
+   "context": {
+    "screen": "hard-key assignment dialog",
+    "kind": "label",
+    "maxWidthPx": null
+   },
+   "confirmed": {
+    "en": false,
+    "ja": true
+   },
+   "translations": {
+    "de": {
+     "text": "Befehl",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "fr": {
+     "text": "Commande",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "it": {
+     "text": "Comando",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
+    },
+    "es": {
+     "text": "Comando",
+     "confirmed": false,
+     "model": "Muse Spark",
+     "promptVersion": 1,
+     "glossaryVersion": 2,
+     "importedAt": "2026-12-30T00:54:00.000Z"
     }
    }
   }

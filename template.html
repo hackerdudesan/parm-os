@@ -163,6 +163,18 @@
     font-size: 13.5px; cursor: pointer;
   }
   .confirm-text { font-size: 13.5px; line-height: 1.7; margin: 2px 0 4px; }
+  /* Hard-key assignment dialog (ToDo 651): one row per hard key,
+     two capture slots plus a clear button per slot. */
+  .keyassign-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+  .keyassign-row .keyassign-name { flex: 0 0 84px; font-size: 13px; font-weight: 600; }
+  .keyassign-slot { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 13px;
+    border: 1px solid var(--hatch-widget-border, #ccc); border-radius: 8px;
+    background: var(--hatch-widget-surface-muted, #f0f0f0); color: inherit; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .keyassign-slot.capturing { outline: 2px solid var(--hatch-widget-accent, #36c); }
+  .keyassign-clear { flex: 0 0 auto; padding: 8px 7px; font-size: 12px;
+    border: 1px solid var(--hatch-widget-border, #ccc); border-radius: 8px;
+    background: transparent; color: inherit; cursor: pointer; }
   /* PalmPilot-style hardware buttons: 4 app buttons + up/down rocker */
   .pim-row { display: flex; gap: 8px; margin-top: 12px; align-items: flex-start; }
   .pim-btn {
@@ -301,6 +313,7 @@
           <button type="button" id="mi-reset" data-i18n="host.menu.softReset">ソフトリセット</button>
           <button type="button" id="mi-depth" data-i18n="host.menu.screenColorColor">画面色: カラー</button>
           <button type="button" id="mi-speed" data-i18n="host.menu.speedFast">速度: 高速</button>
+          <button type="button" id="mi-keyassign" data-i18n="host.keyAssign.menuItem">キー割り当て...</button>
           <button type="button" id="mi-install" data-i18n="host.menu.install">インストール</button>
           <button type="button" id="mi-backup" data-i18n="host.menu.backup">バックアップ...</button>
           <hr class="menu-sep">
@@ -420,6 +433,26 @@
       </div>
     </div>
   </div>
+  <!-- Hard-key assignment dialog (ToDo 651, user instruction
+       2026-12-30): opened from the ⋯ menu's キー割り当て... item.
+       Each hard key (up/down, the four PIM buttons, HOME, MENU,
+       Command) takes two keyboard keys; either one acts as that hard
+       key. Clicking a slot captures the next key press; the x
+       button (or Delete/Backspace while capturing) clears it,
+       Escape cancels the capture, and the reset button restores
+       the defaults. Assignments persist in localStorage
+       (parmos.hardkeys.v1). -->
+  <div class="modal-overlay" id="keyassign-dialog" style="display:none">
+    <div class="modal-box">
+      <h2 data-i18n="host.keyAssign.title">キー割り当て</h2>
+      <p class="note" data-i18n="host.keyAssign.note">各ハードキーにキーボードのキーを2つまで割り当てられます。枠をクリックしてから割り当てたいキーを押してください。割り当てたキーは文字入力には使われません。</p>
+      <div id="keyassign-list"></div>
+      <div class="controls">
+        <button type="button" id="keyassign-reset" data-i18n="host.keyAssign.reset">デフォルトに戻す</button>
+        <button type="button" id="keyassign-close" data-i18n="host.remoteApps.close">閉じる</button>
+      </div>
+    </div>
+  </div>
   <!-- Shared confirmation dialog (ToDo 3): one in-page modal guards
        ソフトリセット, ハードリセット, バックアップのリストア and
        バックアップの削除 (the first two of those used to confirm
@@ -499,7 +532,7 @@
        is done only from the ⋯ menu's インストール item, which
        clicks this hidden input. -->
   <input type="file" id="import-file" accept=".json,.zip,application/json,application/zip" aria-label="Importファイル" data-i18n-aria-label="host.import.fileLabel" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
-  <input type="file" id="prc-file" aria-label=".prcファイル" data-i18n-aria-label="host.install.prcFileLabel" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
+  <input type="file" id="prc-file" multiple accept=".prc,.pdb" aria-label=".prcファイル" data-i18n-aria-label="host.install.prcFileLabel" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;">
   </div><!-- /#page-scroll -->
   <!-- Phone-IME bridge (ToDo 8 phase 3): focused by the page while
        a Palm text field is being edited, so the phone's software
@@ -3195,10 +3228,265 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
     addKey(r5, '↵', function () { sendKey(10); });
   }
   buildKb();
+
+  // ---- Hard-key keyboard assignment (ToDo 651, user instruction
+  // 2026-12-30) ----
+  // Each Parm hard key -- up/down rocker, the four PIM buttons,
+  // HOME, MENU, Command -- can be driven by up to two physical
+  // keyboard keys; either assigned key acts as that hard key
+  // (down edge, held state and release, exactly like the on-page
+  // buttons). The ⋯ menu's キー割り当て... item opens the dialog
+  // that edits the assignments; they persist in localStorage
+  // (parmos.hardkeys.v1). An assigned key is consumed as the hard
+  // key and never reaches text input; clearing every assignment
+  // of a key restores its previous meaning (letters type, arrows
+  // move the cursor). Defaults are the user's spec, canonical
+  // in the English version and identical in every language
+  // (ToDo 659, user instruction 2026-12-31: align the defaults
+  // to the English version's): up = ArrowUp/e, down =
+  // ArrowDown/x, Date = a, Address = ArrowLeft/s, ToDo =
+  // d/ArrowRight, Memo = f, HOME = 1, MENU = 2, Command = 3
+  // (second slots empty where not specified). Only the row
+  // labels are localized; the default values never depend on
+  // the display language.
+  var LS_HARDKEYS_KEY = 'parmos.hardkeys.v1';
+  var HARDKEY_DEFS = [
+    { id: 'up',     labelId: 'host.keyAssign.up',   chr: 0x0B,   defaults: ['ArrowUp', 'e'] },
+    { id: 'down',   labelId: 'host.keyAssign.down', chr: 0x0C,   defaults: ['ArrowDown', 'x'] },
+    { id: 'date',   labelId: 'host.pim.date',       chr: 0x0204, defaults: ['a', null] },
+    { id: 'addr',   labelId: 'host.pim.address',    chr: 0x0205, defaults: ['ArrowLeft', 's'] },
+    { id: 'todo',   labelId: 'host.pim.todo',       chr: 0x0206, defaults: ['d', 'ArrowRight'] },
+    { id: 'memo',   labelId: 'host.pim.memo',       chr: 0x0207, defaults: ['f', null] },
+    { id: 'home',   labelId: 'host.keyAssign.home', action: 'home', defaults: ['1', null] },
+    { id: 'menu',   labelId: 'host.keyAssign.menu', action: 'menu', defaults: ['2', null] },
+    { id: 'cmd',    labelId: 'host.keyAssign.cmd',  action: 'cmd',  defaults: ['3', null] }
+  ];
+  function hardKeyDefaultAssignments() {
+    var out = {};
+    HARDKEY_DEFS.forEach(function (d) { out[d.id] = d.defaults.slice(); });
+    return out;
+  }
+  // One canonical form per physical key: single characters fold
+  // to lowercase (Shift+E is still the e key), named keys keep
+  // their KeyboardEvent.key spelling (ArrowUp, F1, Escape...).
+  function normalizeAssignKey(key) {
+    if (typeof key !== 'string' || key === '' || key === 'Dead') return null;
+    if (key === 'Shift' || key === 'Control' || key === 'Alt' ||
+        key === 'Meta' || key === 'CapsLock') return null;
+    return key.length === 1 ? key.toLowerCase() : key;
+  }
+  var hardKeyAssignments = hardKeyDefaultAssignments();
+  try {
+    var savedAssign = JSON.parse(localStorage.getItem(LS_HARDKEYS_KEY) || 'null');
+    if (savedAssign && typeof savedAssign === 'object') {
+      var seenKeys = {};
+      HARDKEY_DEFS.forEach(function (d) {
+        var slots = savedAssign[d.id];
+        if (!Array.isArray(slots)) return;
+        hardKeyAssignments[d.id] = [0, 1].map(function (i) {
+          var k = normalizeAssignKey(slots[i]);
+          if (!k || seenKeys[k]) return null; // a key drives one hard key only
+          seenKeys[k] = true;
+          return k;
+        });
+      });
+    }
+  } catch (e) {}
+  function saveHardKeyAssignments() {
+    try { localStorage.setItem(LS_HARDKEYS_KEY, JSON.stringify(hardKeyAssignments)); } catch (e) {}
+  }
+  function hardKeyDefForKey(key) {
+    for (var i = 0; i < HARDKEY_DEFS.length; i++) {
+      var slots = hardKeyAssignments[HARDKEY_DEFS[i].id] || [];
+      if (slots[0] === key || slots[1] === key) return HARDKEY_DEFS[i];
+    }
+    return null;
+  }
+  // HOME press/release, shared by the on-page HOME button and an
+  // assigned keyboard key: one homeQueue edge per press, and no
+  // press at all while the Launcher itself is in front (§4-222).
+  function pressHomeDown() {
+    pageSwitchBytes = null;
+    if (lastInfo && lastInfo.prc.creator === 'NLCH') return;
+    homeQueue.push(1);
+  }
+  function pressHomeUp() { homeQueue.push(0); }
+  function hardKeyActionDown(def) {
+    if (!palm) return;
+    if (def.chr !== undefined) hardKeyDown(def.chr);
+    else if (def.action === 'menu') palm.pressMenuButton();
+    else if (def.action === 'cmd') { if (palm.pressCommandButton) palm.pressCommandButton(); }
+    else if (def.action === 'home') pressHomeDown();
+  }
+  function hardKeyActionUp(def) {
+    if (def.chr !== undefined) hardKeyUp(def.chr);
+    else if (def.action === 'home') pressHomeUp();
+    // MENU/CMD are click actions on the page too: no release edge.
+  }
+  // Assigned keys currently held, per hard key: both assigned
+  // keys (or one of them plus the on-page button) can be down at
+  // once, and the hard key releases only when the last of its
+  // keyboard keys comes up. Auto-repeat keydowns are ignored, so
+  // holding a key is one press with held state -- the same as
+  // holding the on-page button.
+  var kbHeldHardKeys = {}; // hard key id -> { normalizedKey: true }
+  function kbHardKeyDown(def, key) {
+    var held = kbHeldHardKeys[def.id] || (kbHeldHardKeys[def.id] = {});
+    if (held[key]) return;
+    var first = Object.keys(held).length === 0;
+    held[key] = true;
+    if (first) hardKeyActionDown(def);
+  }
+  function kbHardKeyUp(def, key) {
+    var held = kbHeldHardKeys[def.id];
+    if (!held || !held[key]) return false;
+    delete held[key];
+    if (Object.keys(held).length === 0) hardKeyActionUp(def);
+    return true;
+  }
+  function releaseKbHardKeys() {
+    HARDKEY_DEFS.forEach(function (def) {
+      var held = kbHeldHardKeys[def.id];
+      if (held && Object.keys(held).length) {
+        kbHeldHardKeys[def.id] = {};
+        hardKeyActionUp(def);
+      }
+    });
+  }
+  window.addEventListener('blur', releaseKbHardKeys);
+  // Assignment dialog wiring (opened from the ⋯ menu). Clicking a
+  // slot arms capture; the next keydown fills it (moving the key
+  // off any other slot), Delete/Backspace clears it, Escape
+  // cancels. The x button clears without capture.
+  var keyAssignDialog = document.getElementById('keyassign-dialog');
+  var keyAssignList = document.getElementById('keyassign-list');
+  var keyAssignCapture = null; // { id, slot, btn }
+  function keyAssignLabel(key) {
+    if (!key) return parmT('host.keyAssign.unassigned');
+    var arrows = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+    return arrows[key] ? arrows[key] + ' ' + key : key;
+  }
+  function renderKeyAssignList() {
+    if (!keyAssignList) return;
+    keyAssignList.innerHTML = '';
+    HARDKEY_DEFS.forEach(function (def) {
+      var row = document.createElement('div');
+      row.className = 'keyassign-row';
+      var name = document.createElement('span');
+      name.className = 'keyassign-name';
+      name.textContent = parmT(def.labelId);
+      row.appendChild(name);
+      [0, 1].forEach(function (slot) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'keyassign-slot';
+        btn.id = 'keyassign-' + def.id + '-' + slot;
+        var capturing = keyAssignCapture &&
+          keyAssignCapture.id === def.id && keyAssignCapture.slot === slot;
+        if (capturing) btn.classList.add('capturing');
+        btn.textContent = capturing
+          ? parmT('host.keyAssign.pressKey')
+          : keyAssignLabel(hardKeyAssignments[def.id][slot]);
+        btn.addEventListener('click', function () {
+          keyAssignCapture = { id: def.id, slot: slot };
+          renderKeyAssignList();
+        });
+        row.appendChild(btn);
+        var clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'keyassign-clear';
+        clear.id = 'keyassign-clear-' + def.id + '-' + slot;
+        clear.textContent = '×';
+        clear.setAttribute('aria-label', parmT('host.keyAssign.clear'));
+        clear.addEventListener('click', function () {
+          hardKeyAssignments[def.id][slot] = null;
+          if (keyAssignCapture && keyAssignCapture.id === def.id &&
+              keyAssignCapture.slot === slot) keyAssignCapture = null;
+          saveHardKeyAssignments();
+          renderKeyAssignList();
+        });
+        row.appendChild(clear);
+      });
+      keyAssignList.appendChild(row);
+    });
+  }
+  function openKeyAssignDialog() {
+    keyAssignCapture = null;
+    renderKeyAssignList();
+    if (keyAssignDialog) keyAssignDialog.style.display = '';
+  }
+  function closeKeyAssignDialog() {
+    keyAssignCapture = null;
+    if (keyAssignDialog) keyAssignDialog.style.display = 'none';
+  }
+  function keyAssignDialogOpen() {
+    return !!(keyAssignDialog && keyAssignDialog.style.display !== 'none');
+  }
+  var miKeyAssign = document.getElementById('mi-keyassign');
+  if (miKeyAssign) miKeyAssign.addEventListener('click', function () {
+    closeMore();
+    openKeyAssignDialog();
+  });
+  var keyAssignCloseBtn = document.getElementById('keyassign-close');
+  if (keyAssignCloseBtn) keyAssignCloseBtn.addEventListener('click', closeKeyAssignDialog);
+  var keyAssignResetBtn = document.getElementById('keyassign-reset');
+  if (keyAssignResetBtn) keyAssignResetBtn.addEventListener('click', function () {
+    hardKeyAssignments = hardKeyDefaultAssignments();
+    keyAssignCapture = null;
+    saveHardKeyAssignments();
+    renderKeyAssignList();
+  });
+  if (keyAssignDialog) keyAssignDialog.style.display = 'none';
+  // Test/inspection hook, like window.parmLangSelect.
+  window.parmHardKeys = {
+    assignments: function () { return JSON.parse(JSON.stringify(hardKeyAssignments)); },
+    defaults: hardKeyDefaultAssignments
+  };
   document.addEventListener('keydown', function (ev) {
+    // Hard-key assignment capture (ToDo 651) takes the key first,
+    // whatever has focus: Escape cancels, Delete/Backspace clears
+    // the slot, any other key fills it (moving off other slots).
+    if (keyAssignCapture) {
+      ev.preventDefault();
+      if (ev.key === 'Escape') { keyAssignCapture = null; renderKeyAssignList(); return; }
+      if (ev.key === 'Delete' || ev.key === 'Backspace') {
+        hardKeyAssignments[keyAssignCapture.id][keyAssignCapture.slot] = null;
+        keyAssignCapture = null;
+        saveHardKeyAssignments();
+        renderKeyAssignList();
+        return;
+      }
+      var capKey = normalizeAssignKey(ev.key);
+      if (!capKey || ev.ctrlKey || ev.metaKey || ev.altKey) return; // keep waiting
+      HARDKEY_DEFS.forEach(function (d) {
+        [0, 1].forEach(function (i) {
+          if (hardKeyAssignments[d.id][i] === capKey)
+            hardKeyAssignments[d.id][i] = null;
+        });
+      });
+      hardKeyAssignments[keyAssignCapture.id][keyAssignCapture.slot] = capKey;
+      keyAssignCapture = null;
+      saveHardKeyAssignments();
+      renderKeyAssignList();
+      return;
+    }
     if (!palm) return;
     var t = ev.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+    // Assigned hard keys (ToDo 651) win over text input and the
+    // cursor-key mapping below. Modifier chords keep their old
+    // meanings (Ctrl+/ for CMD), and keys do not fire the hard
+    // keys behind the assignment dialog itself.
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.isComposing &&
+        !keyAssignDialogOpen()) {
+      var assignKey = normalizeAssignKey(ev.key);
+      var assignDef = assignKey && hardKeyDefForKey(assignKey);
+      if (assignDef) {
+        ev.preventDefault();
+        if (!ev.repeat) kbHardKeyDown(assignDef, assignKey);
+        return;
+      }
+    }
     if ((ev.ctrlKey || ev.metaKey) && ev.key === '/') {
       // Graffiti command-stroke substitute (§4-204): Ctrl+/ queues
       // vchrCommand, opening the Palm OS command bar.
@@ -3213,6 +3501,17 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
     else if (ev.key === 'ArrowRight') { sendKey(29); ev.preventDefault(); }
     else if (ev.key === 'ArrowUp') { sendKey(30); ev.preventDefault(); }
     else if (ev.key === 'ArrowDown') { sendKey(31); ev.preventDefault(); }
+  });
+
+
+  document.addEventListener('keyup', function (ev) {
+    // Release of an assigned hard key (ToDo 651). Checked before
+    // any focus guard so a key held while focus moved into an
+    // input still releases instead of wedging the hard key down.
+    var assignKey = normalizeAssignKey(ev.key);
+    if (!assignKey) return;
+    var assignDef = hardKeyDefForKey(assignKey);
+    if (assignDef && kbHardKeyUp(assignDef, assignKey)) ev.preventDefault();
   });
 
   // ---- phone IME bridge (ToDo 8 phase 3) ----
@@ -3414,14 +3713,38 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
   // The only way to open this picker is the ⋯ menu's install item
   // (mi-install below); the PRC panel intentionally has no picker UI.
   var prcFileInput = document.getElementById('prc-file');
-  prcFileInput.addEventListener('change', function (ev) {
-    var f = ev.target.files && ev.target.files[0];
-    ev.target.value = '';
-    if (!f) return;
+  // ToDo 663: several .prc/.pdb files can be picked at once (an app
+  // plus its data databases, e.g. GTA + its two .pdb files). They
+  // install strictly one after another in picker order, a failure
+  // on one file never stops the rest, and the final status lists
+  // every file's result. Launching waits until all installs are
+  // done -- launching the app first would start it before its data
+  // databases are in -- and happens only when every file
+  // succeeded, so an error summary is never hidden behind a
+  // launched app. A single-file pick keeps the old behaviour
+  // exactly (immediate launch / single status line).
+  var installBusy = false;
+  function readInstallFile(f) {
+    return new Promise(function (resolve, reject) {
+      function viaReader() {
+        var r = new FileReader();
+        r.onload = function () { resolve(r.result); };
+        r.onerror = function () { reject(r.error); };
+        r.readAsArrayBuffer(f);
+      }
+      if (f.arrayBuffer) f.arrayBuffer().then(resolve).catch(viaReader);
+      else viaReader();
+    });
+  }
+  // Installs one picked file; resolves (never rejects) with
+  // { ok, id, params, launchBytes } -- id/params name the status
+  // line for this file, launchBytes is set for an application the
+  // caller may launch once the whole batch is in.
+  function installOneFile(f) {
     setLiveMsg(appStatusEl, function () {
       return parmT('host.install.loading', { name: f.name, bytes: f.size });
     });
-    function onBytes(buf) {
+    return readInstallFile(f).then(function (buf) {
       var bytes = new Uint8Array(buf);
       // Only files that parse as a real Palm database (resource
       // .prc or record .pdb) may be installed (ToDo 76). Anything
@@ -3431,10 +3754,8 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
       // and every Launcher icon went generic. Reject it here, with
       // a status the user can see, and save nothing.
       try { parseDbImage(bytes); } catch (e) {
-        setLiveMsg(appStatusEl, function () {
-          return parmT('host.install.notPalmFile', { name: f.name });
-        });
-        return;
+        return { ok: false, id: 'host.install.notPalmFile',
+                 params: { name: f.name }, launchBytes: null };
       }
       var info = registerAppBytes(bytes);
       if (info) {
@@ -3468,10 +3789,8 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
       if (info && info.type === 'panl') {
         // A preference panel is entered from Preferences, not
         // launched on install (§4-203).
-        setLiveMsg(appStatusEl, function () {
-          return parmT('host.install.panelInstalled', { name: info.name });
-        });
-        return;
+        return { ok: true, id: 'host.install.panelInstalled',
+                 params: { name: info.name }, launchBytes: null };
       }
       if (info && info.type !== 'appl') {
         // A data database has nothing to launch; on a real device
@@ -3490,34 +3809,56 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
             saveDbs();
           } catch (e) { pdbInstalled = false; }
         }
+        return { ok: pdbInstalled,
+                 id: pdbInstalled ? 'host.install.dbInstalled'
+                                  : 'host.install.dbNoSpace',
+                 params: { name: info.name }, launchBytes: null };
+      }
+      return { ok: true, id: 'host.install.appInstalled',
+               params: { name: info ? info.name : f.name },
+               launchBytes: bytes };
+    }).catch(function (e) {
+      return { ok: false, id: 'host.install.fileReadError',
+               params: { detail: (e && e.message ? e.message : e) },
+               launchBytes: null };
+    });
+  }
+  prcFileInput.addEventListener('change', function (ev) {
+    var files = ev.target.files ? Array.prototype.slice.call(ev.target.files) : [];
+    ev.target.value = '';
+    if (!files.length || installBusy) return;
+    installBusy = true;
+    var results = [];
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return installOneFile(f).then(function (r) { results.push(r); });
+      });
+    });
+    chain.then(function () {
+      installBusy = false;
+      var okCount = results.filter(function (r) { return r.ok; }).length;
+      var launch = null;
+      for (var i = 0; i < results.length; i++)
+        if (results[i].launchBytes) { launch = results[i].launchBytes; break; }
+      if (files.length === 1) {
+        // Single pick: the old behaviour -- launch an application,
+        // otherwise show its one status line.
+        if (launch) { startApp(launch); return; }
+        var only = results[0];
         setLiveMsg(appStatusEl, function () {
-          return parmT(pdbInstalled ? 'host.install.dbInstalled'
-                                     : 'host.install.dbNoSpace',
-            { name: info.name });
+          return parmT(only.id, only.params);
         });
         return;
       }
-      startApp(bytes);
-    }
-    function onError(e) {
       setLiveMsg(appStatusEl, function () {
-        return parmT('host.install.fileReadError',
-          { detail: (e && e.message ? e.message : e) });
+        var lines = [parmT('host.install.multiSummary',
+          { ok: okCount, total: results.length })];
+        results.forEach(function (r) { lines.push(parmT(r.id, r.params)); });
+        return lines.join('\n');
       });
-    }
-    if (f.arrayBuffer) {
-      f.arrayBuffer().then(onBytes).catch(function () {
-        var r = new FileReader();
-        r.onload = function () { onBytes(r.result); };
-        r.onerror = function () { onError(r.error); };
-        r.readAsArrayBuffer(f);
-      });
-    } else {
-      var r2 = new FileReader();
-      r2.onload = function () { onBytes(r2.result); };
-      r2.onerror = function () { onError(r2.error); };
-      r2.readAsArrayBuffer(f);
-    }
+      if (launch && okCount === results.length) startApp(launch);
+    });
   });
 
   var PEN = 0xFF0000, BTN = 0xFF0006;
@@ -3658,7 +3999,7 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
 
   var btnHome = document.getElementById('btn-home');
   btnHome.addEventListener('pointerdown', function (ev) {
-    ev.preventDefault(); pageSwitchBytes = null;
+    ev.preventDefault();
     // §4-222 (ToDo 152): HOME while the Launcher itself is in
     // front is a no-op. The HOME register edge becomes
     // appStopEvent, and the Launcher exiting on it stranded the
@@ -3667,11 +4008,10 @@ var PARM_OS_INTERNAL = __PARM_INTERNAL__;
     // not relaunch it. On hardware the Applications button in
     // the Launcher never exits to nothing. The frame loop also
     // relaunches the Launcher if it stops some other way.
-    if (lastInfo && lastInfo.prc.creator === 'NLCH') return;
-    homeQueue.push(1);
+    pressHomeDown();
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
-    btnHome.addEventListener(t, function () { homeQueue.push(0); });
+    btnHome.addEventListener(t, function () { pressHomeUp(); });
   });
   document.getElementById('btn-menu').addEventListener('click', function () {
     if (palm) palm.pressMenuButton();

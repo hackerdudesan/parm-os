@@ -41,8 +41,8 @@ if (e) {
   const tables = translate.loadTables();
   const glossary = translate.loadGlossary();
   const stats = translate.languageStats(tables, 'es');
-  check('es catalog fully translated (336/336)',
-    stats.catalog.translated === 336 && stats.catalog.total === 336,
+  check('es catalog fully translated (350/350)',
+    stats.catalog.translated === 350 && stats.catalog.total === 350,
     stats.catalog.translated + '/' + stats.catalog.total);
   const stored = translate.validateStored(tables, glossary, 'es');
   const errs = stored.problems.filter(p => p.severity === 'error');
@@ -51,8 +51,8 @@ if (e) {
     JSON.stringify(errs.slice(0, 3)));
   const pack = translate.buildPack(tables, glossary,
     { locale: 'esES', packVersion: 1 });
-  check('es pack carries all 336 catalog strings',
-    Object.keys(pack.strings).length === 336,
+  check('es pack carries all 350 catalog strings',
+    Object.keys(pack.strings).length === 350,
     String(Object.keys(pack.strings).length));
   check('es pack localeRef',
     pack.localeRef.language === 4 &&

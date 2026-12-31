@@ -4,7 +4,7 @@
 /*
  * §4-96 (ToDo 23): the embedded System.prc contains only the
  * resources actually used; the ones not included are listed in
- * REMOVED_SYS_RES (testapp/real/NotIncludedResources.json), 186
+ * REMOVED_SYS_RES (testapp/real/NotIncludedResources.json), 183
  * entries. Since internal 333 the embedded copy is the user's
  * System.prc; internal 334 briefly had Parm supply
  * tSTR 10004 ("All", probed by DayNotez) and cnty 10000 (the
@@ -52,7 +52,7 @@ const removedSysRes = JSON.parse(fs.readFileSync(DIR + '../testapp/real/NotInclu
   check('embedded System.prc holds exactly the 10 copyright-clean resources',
     JSON.stringify(keys) === JSON.stringify(['MBAR 10000', 'MBAR 10300', 'Talt 10006', 'Talt 10013', 'Talt 10017', 'Talt 13251', 'Tbmp 10005', 'cnty 10000', 'tFRM 10950', 'tSTR 10004'].sort()),
     keys.join(', '));
-  check('removed list has 186 entries', Object.keys(removedSysRes).length === 186,
+  check('removed list has 183 entries', Object.keys(removedSysRes).length === 183,
     'n=' + Object.keys(removedSysRes).length);
   const t = prc.find('tSTR', 10004);
   check('tSTR 10004 in System.prc returns "All" and is not in the removed list',

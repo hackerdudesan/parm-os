@@ -2,9 +2,12 @@
 /*
  * ToDo 255 (§4-364): SysRandom generator quality.
  *
- * Documented prototype (SysUtils.h): `Int16 SysRandom(Int32
- * newSeed)`, sysRandomMax 0x7FFF; a non-zero seed reseeds and is
- * itself returned, 0 returns the next value in [0, 32767].
+ * Documented prototype (Palm OS SDK Reference, System Manager):
+ * `Int16 SysRandom(UInt32 newSeed)` -- "New seed value, or 0 to
+ * use existing seed. Returns a random number", sysRandomMax
+ * 0x7FFF. A non-zero seed reseeds AND generates (ToDo 639: the
+ * old seed-itself return froze Pearl's seed-chained gems to one
+ * color); 0 returns the next value in [0, 32767].
  *
  * The old generator was the ANSI-C LCG (seed*1103515245+12345,
  * bits 16-30). Consecutive outputs are lattice-correlated, so
@@ -41,19 +44,25 @@ function sysRandom(palm, seed) {
 // ---- documented semantics ----
 {
   const palm = new PalmOS(new CPU68K());
-  check('non-zero seed is returned as-is',
-    sysRandom(palm, 987654321) === 987654321);
+  const seeded = sysRandom(palm, 987654321);
+  check('non-zero seed reseeds and generates (not the seed itself)',
+    seeded !== 987654321 && seeded >= 0 && seeded <= 0x7FFF,
+    'ret=' + seeded);
+  // Pearl's chain: seed = SysRandom(seed) must keep moving.
+  let chain = 18149; const seen = new Set();
+  for (let i = 0; i < 32; i++) { chain = sysRandom(palm, chain); seen.add(chain); }
+  check('seed-chained calls keep generating new values', seen.size > 8,
+    'distinct=' + seen.size + '/32');
   let inRange = true;
   for (let i = 0; i < 10000; i++) {
     const v = sysRandom(palm, 0);
     if (v < 0 || v > 0x7FFF) { inRange = false; break; }
   }
   check('values stay in [0, sysRandomMax]', inRange);
-  // Reseeding with the same seed reproduces the sequence.
-  sysRandom(palm, 424242);
-  const a = [sysRandom(palm, 0), sysRandom(palm, 0), sysRandom(palm, 0)];
-  sysRandom(palm, 424242);
-  const b = [sysRandom(palm, 0), sysRandom(palm, 0), sysRandom(palm, 0)];
+  // Reseeding with the same seed reproduces the sequence
+  // (including the value the seeding call itself returns).
+  const a = [sysRandom(palm, 424242), sysRandom(palm, 0), sysRandom(palm, 0)];
+  const b = [sysRandom(palm, 424242), sysRandom(palm, 0), sysRandom(palm, 0)];
   check('same seed reproduces the sequence',
     JSON.stringify(a) === JSON.stringify(b), a.join(','));
   // A zero state (restored snapshot) must not stick at zero.
@@ -61,6 +70,14 @@ function sysRandom(palm, seed) {
   const z = [sysRandom(palm, 0), sysRandom(palm, 0), sysRandom(palm, 0)];
   check('zero state reseeds instead of sticking',
     z.some((v) => v !== 0), z.join(','));
+  // Hardware sequence (candidate 410, measured on the reference
+  // emulator with a probe app): seed 'hlp0', seeding call first.
+  const seq = [sysRandom(palm, 0x686C7030)];
+  for (let i = 0; i < 11; i++) seq.push(sysRandom(palm, 0));
+  check('hardware LCG sequence for seed hlp0',
+    JSON.stringify(seq) === JSON.stringify(
+      [18817, 22531, 15494, 27667, 19237, 30812, 26661, 26550, 18632, 18, 20251, 29748]),
+    seq.join(','));
 }
 
 // ---- FreeJongg board-generation pattern completes ----

@@ -20,7 +20,9 @@
  *  - The entry names the API whose allocation failed.
  * Chunk sizes stay under the hardware chunk cap
  * (memMaxChunkAllocSize 65505, ToDo 510): 60000-byte chunks
- * fill the heap; the 2 MB resize targets fail by that cap.
+ * fill the heap so failures here are genuine exhaustion.
+ * Over-cap refusals are normal error returns, not heapFull
+ * (ToDo 653, pinned by todo653-heapfull-classification-test).
  * The storage half of ToDo 79 is pinned by
  * storage-full-fatal-page-test.js (the database store only fails
  * at the host's localStorage persistence layer).
@@ -84,36 +86,39 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
     fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemHandleNew'),
     JSON.stringify(palm.errorLog));
 }
-// ---------- MemHandleResize failure ----------
+// ---------- MemHandleResize failure (genuine exhaustion) ----------
 {
   const { cpu, palm } = makeOs();
   const h = memHandleNew(palm, cpu, 60000);
   check('setup: a 60 KB handle allocates', h !== 0, 'h=' + h);
-  const err = call(palm, cpu, 0xA033, () => { cpu.w32(SP, h); cpu.w32(SP + 4, 2000000); });
-  check('MemHandleResize to 2 MB returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
+  while (palm.heap.alloc(60000)) { /* fill without logging */ }
+  const err = call(palm, cpu, 0xA033, () => { cpu.w32(SP, h); cpu.w32(SP + 4, 65505); });
+  check('MemHandleResize with a full heap returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
   check('one Fatal entry naming MemHandleResize',
     fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemHandleResize'),
     JSON.stringify(palm.errorLog));
 }
-// ---------- MemPtrResize failure ----------
+// ---------- MemPtrResize failure (genuine exhaustion) ----------
 {
   const { cpu, palm } = makeOs();
   const p = memPtrNew(palm, cpu, 60000);
   check('setup: a 60 KB chunk allocates', p !== 0, 'p=' + p);
-  const err = call(palm, cpu, 0xA01C, () => { cpu.w32(SP, p); cpu.w32(SP + 4, 2000000); });
-  check('MemPtrResize to 2 MB returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
+  while (palm.heap.alloc(60000)) { /* fill without logging */ }
+  const err = call(palm, cpu, 0xA01C, () => { cpu.w32(SP, p); cpu.w32(SP + 4, 65505); });
+  check('MemPtrResize with a full heap returns memErrNotEnoughSpace (0x0102)', err === 0x0102, 'err=0x' + err.toString(16));
   check('one Fatal entry naming MemPtrResize',
     fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('MemPtrResize'),
     JSON.stringify(palm.errorLog));
 }
-// ---------- DmNewHandle failure ----------
+// ---------- DmNewHandle failure (genuine exhaustion) ----------
 // DmNewHandle allocates in the storage heap (8 MiB arena since
-// ToDo 197), so the failing size must exceed that, not the
-// 1 MiB dynamic heap.
+// ToDo 197), so fill it with in-cap 60000-byte handles; the
+// failing allocation is then genuine exhaustion, not the cap.
 {
   const { cpu, palm } = makeOs();
-  const h = call(palm, cpu, 0xA059, () => { cpu.w32(SP, 0); cpu.w32(SP + 4, 16000000); });
-  check('DmNewHandle of 16 MB returns NULL', h === 0, 'h=' + h);
+  let h, n = 0;
+  while ((h = call(palm, cpu, 0xA059, () => { cpu.w32(SP, 0); cpu.w32(SP + 4, 60000); })) !== 0) n++;
+  check('DmNewHandle fills the storage heap then returns NULL', n >= 100 && h === 0, 'handles=' + n);
   check('one Fatal entry naming DmNewHandle',
     fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('DmNewHandle'),
     JSON.stringify(palm.errorLog));
@@ -134,9 +139,13 @@ const fatalEntries = (palm) => palm.errorLog.filter(e => e.kind === 'fatal');
   const db = palm.databases.find(d => d.name === name);
   const ref = call(palm, cpu, 0xA049, () => { cpu.w16(SP, 0); cpu.w32(SP + 2, db.localId); cpu.w16(SP + 6, 3); });
   check('setup: DmOpenDatabase returns a ref', ref !== 0, 'ref=' + ref);
-  cpu.w16(IP, 0xFFFF); // append
-  const h = call(palm, cpu, 0xA055, () => { cpu.w32(SP, ref); cpu.w32(SP + 4, IP); cpu.w32(SP + 8, 16000000); });
-  check('DmNewRecord of 16 MB returns NULL', h === 0, 'h=' + h);
+  let h, n = 0;
+  do {
+    cpu.w16(IP, 0xFFFF); // append
+    h = call(palm, cpu, 0xA055, () => { cpu.w32(SP, ref); cpu.w32(SP + 4, IP); cpu.w32(SP + 8, 60000); });
+    if (h) n++;
+  } while (h !== 0);
+  check('DmNewRecord fills the storage heap then returns NULL', n >= 100 && h === 0, 'records=' + n);
   check('one Fatal entry naming DmNewRecord',
     fatalEntries(palm).length === 1 && fatalEntries(palm)[0].detail.id === 'os.errorLog.heapFull' && fatalEntries(palm)[0].detail.params.detail.includes('DmNewRecord'),
     JSON.stringify(palm.errorLog));

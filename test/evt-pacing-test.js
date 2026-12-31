@@ -131,7 +131,11 @@ const WAIT = 15; // ms, palm.evtNoEventWaitMs
   while (cpu.suspended) { vnow += 1; poll(); }
   callEvt(5);
   check('(b) 5-tick call delivers nilEvent after its wait', !cpu.suspended && dstType() === 0);
-  check('(b) 5-tick wait credits exactly 5 ticks', cpu.cycles - cycBefore === 5 * 65536,
+  // (This harness calls the trap handler directly, bypassing
+  // _dispatchHle, so the ToDo 637 per-dispatch cycle charge does
+  // not apply here; the wait credit itself is exactly 5 ticks.)
+  check('(b) 5-tick wait credits exactly 5 ticks',
+    cpu.cycles - cycBefore === 5 * 65536,
     'cycles delta=' + (cpu.cycles - cycBefore));
 
   // (b) A long timeout waits its (capped) hour: 100 ticks = the

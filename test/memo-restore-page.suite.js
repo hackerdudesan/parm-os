@@ -19,7 +19,7 @@
  * exactly like the hardware application buttons.
  *
  * Scenario (all through the real page UI):
- *   1. Launcher -> [Memo PIM] -> create Alpha/Bravo/Charlie.
+ *   1. Launcher -> [Memo PIM] -> create Jumpin/Kotlin/QQQQQQ.
  *   2. Open Bravo -> HOME -> Launcher -> [Memo PIM]: Bravo is back
  *      (the HOME path, regression anchor). Record Bravo-era prefs.
  *   3. Back to list, open Charlie -> [Date PIM] (NO HOME): the prefs
@@ -207,9 +207,9 @@ function createMemo(page, title) {
   pim(page, 'pim-memo');
   check('Memo Pad launches via PIM button', pumpUntil(page, () => status(page).includes('Memo'), 600), status(page).split('\n')[0]);
   page.pump(30);
-  createMemo(page, 'Alpha memo');
-  createMemo(page, 'Bravo memo');
-  createMemo(page, 'Charlie memo');
+  createMemo(page, 'Jumpin'); // ToDo 651: titles avoid default hard-key letters (a/s/d/f/e/x)
+  createMemo(page, 'Kotlin');
+  createMemo(page, 'QQQQQQ');
   const fList0 = frameCopy(page);
 
   // ---- 2. open Bravo, leave via HOME, return: Bravo restored ----

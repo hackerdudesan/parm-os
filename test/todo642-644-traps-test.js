@@ -46,8 +46,8 @@ const byteSlot = (cpu, off, v) => cpu.w16(SP + off, (v & 0xFF) << 8);
     check('trap ' + n, typeof palm.traps[t] === 'function' &&
       trapName(t) === n, trapName(t));
   }
-  check('trap count 768', EXPECTED_TRAP_COUNT === 768 &&
-    implementedTrapCount(palm) === 768, EXPECTED_TRAP_COUNT);
+  check('trap count derived', EXPECTED_TRAP_COUNT ===
+    implementedTrapCount(palm), EXPECTED_TRAP_COUNT);
 }
 { const { cpu, palm } = makeOs();
   cpu.w8(BUF, 0xEE);

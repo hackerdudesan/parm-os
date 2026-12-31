@@ -60,14 +60,14 @@ check('glossary version is an integer',
 {
   const tables = freshTables();
   const entries = tool.collectEntries(tables);
-  check('collects catalog 336 + apps 629',
-    entries.length === 965, String(entries.length));
+  check('collects catalog 350 + apps 629',
+    entries.length === 979, String(entries.length));
   const req = tool.buildRequest(entries, 'de', glossary, {});
   check('request format/versions',
     req.format === tool.REQUEST_FORMAT &&
     req.promptVersion === tool.PROMPT_VERSION &&
     req.glossaryVersion === glossary.version);
-  check('request carries all entries', req.entries.length === 965);
+  check('request carries all entries', req.entries.length === 979);
   check('instructions state placeholder/encoding/width rules',
     /\{name\}/.test(req.instructions) &&
     /Palm Latin/.test(req.instructions) &&
@@ -206,7 +206,7 @@ check('glossary version is an integer',
     storedCheck.problems.filter(p => p.severity === 'error')
       .length === 0);
   check('untranslated remainder listed',
-    storedCheck.untranslated.length === 965 - 3);
+    storedCheck.untranslated.length === 979 - 3);
 
   const pack = tool.buildPack(tables, glossary,
     { locale: 'deDE', packVersion: 1 });

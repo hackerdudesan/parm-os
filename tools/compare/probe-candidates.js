@@ -405,10 +405,14 @@ if (require.main === module) {
     let rec;
     if (args.perAppTimeoutSec && !args.onlyPath) {
       const { spawnSync } = require('child_process');
-      const childOut = path.join(args.out, '.child');
+      // Per-shard/per-entry child dir: parallel shards sharing one
+      // .child/probe-results.json race and read each other's rec.
+      const childOut = path.join(args.out,
+        '.child' + suffix + '-' + k);
       fs.mkdirSync(childOut, { recursive: true });
       const r = spawnSync(process.execPath,
         [__filename, '--only-path', entry.path,
+         ...(args.ledger ? ['--ledger', args.ledger] : []),
          '--inputs', String(args.inputs), '--seed', String(args.seed),
          '--out', childOut],
         { timeout: args.perAppTimeoutSec * 1000, encoding: 'utf8',

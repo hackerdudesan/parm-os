@@ -261,10 +261,14 @@ function maxFreeBlock(p) {
     { systemBytes, installedApps: phoneInstallSet('Froggy.prc') });
   check('Froggy (phone-like) sees ~50 databases', p.databases.length >= 50,
     'dbs=' + p.databases.length);
-  const storageFree = 0x800000 - p._storageUsedBytes();
-  check('Froggy (phone-like) storage free is about 500 KB',
-    storageFree >= 400 * 1024 && storageFree <= 650 * 1024,
-    'free=' + storageFree);
+  // ToDo 641: this is the INTERNAL 8 MiB arena headroom, not the
+  // app-facing free figure (4 MiB LocalStorage capacity / residual
+  // model, ToDo 474). It only measures how full the allocation
+  // arena is with the phone-like install set.
+  const arenaHeadroom = 0x800000 - p._storageUsedBytes();
+  check('Froggy (phone-like) internal arena headroom is about 500 KB',
+    arenaHeadroom >= 400 * 1024 && arenaHeadroom <= 650 * 1024,
+    'headroom=' + arenaHeadroom);
   let n = 0;
   while (n < 6000000 && !c.halted && !p.appExited && !c.error && !p.lastAlert &&
          !(p.activeForm && p.activeForm.id === 1000 && (p.callCounts.get(0xA11D) || 0) >= 1)) { c.step(); n++; }

@@ -329,10 +329,11 @@ console.log('--- prefs section: version ---');
  * literals: the next version bump must keep this test green). The
  * storage rows are queried by the app itself at frmOpen
  * (MemHeapID / MemHeapSize / MemHeapFreeBytes on the storage heap):
- * the total is the heap's 8 MiB capacity in KB and the used figure
- * is (total - free) in KB, which must track the OS-side store
- * accounting (PalmOS._storageUsedBytes) exactly — including after
- * databases of known sizes are added to the store. The Licences
+ * the total is the 4 MiB LocalStorage capacity in KB (ToDo
+ * 474/641; the internal 8 MiB arena is never reported) and the
+ * used figure is (total - free) in KB from the host residual,
+ * NOT the OS-side store accounting (PalmOS._storageUsedBytes),
+ * which keeps tracking database sizes separately below. The Licences
  * panel's read-only field must carry the credit text (set by the
  * app via FldSetTextPtr at frmOpen) and scroll through its
  * scrollbar.

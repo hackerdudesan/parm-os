@@ -101,6 +101,13 @@ const appBytes = new Uint8Array(
   fs.readFileSync(path.join(BASE, 'testapp/ListPro.prc')));
 const PEN = 0xFF0000, BTN = 0xFF0006;
 
+// ToDo 650: step budgets trimmed (boot 20M->6M, tap 3.4M->0.6M,
+// idle 5M->1.5M, keys/HOME 1M->0.4M). The old budgets made this
+// the slowest degrade test (solo wasm 65-100s, JS 46s on the dev
+// VM) and it hit the 180s per-test timeout under 4-way parallel
+// degrade in both 404 (JS) and 405 (wasm default), while passing
+// solo. Checks are unchanged; trimmed budgets still pass with
+// margin (solo wasm 19s / JS 7s, 4-parallel wasm 62s).
 function boot() {
   const cpu = new CPU68K();
   const palm = new PalmOS(cpu);
@@ -108,7 +115,7 @@ function boot() {
   launchApp(cpu, palm, appBytes,
     { systemBytes, installedApps: [launcherBytes, appBytes] });
   const run = virtualRun(cpu, palm, { base: 0 });
-  run(20000000);
+  run(6000000);
   return { cpu, palm, run };
 }
 const fid = (c) => (c.palm.activeForm ? c.palm.activeForm.id : null);
@@ -118,9 +125,9 @@ const cbErrors = (c) =>
   c.palm.errorLog.filter(e => e.kind === 'callback').length;
 function tap(c, x, y) {
   c.cpu.mem[PEN] = 1; c.cpu.w16(PEN + 2, x); c.cpu.w16(PEN + 4, y);
-  c.run(400000);
+  c.run(200000);
   c.cpu.mem[PEN] = 0; c.cpu.w16(PEN + 2, x); c.cpu.w16(PEN + 4, y);
-  c.run(3000000);
+  c.run(400000);
 }
 function tapObj(c, oid) {
   const o = c.palm.activeForm &&
@@ -155,7 +162,7 @@ function cleanState(c, label) {
     genTrial + ' -> ' + c.palm.doDialog.gen);
   check('trial handler parked while Register is up', parked(c) === 1,
     'parked=' + parked(c));
-  c.run(5000000);
+  c.run(1500000);
   check('Register dialog still up after idle run',
     fid(c) === 9300 && !c.palm.appExited, 'form=' + fid(c));
 
@@ -199,8 +206,8 @@ function cleanState(c, label) {
   tapObj(c, 6406); // scroll up repeater
   check('scroll up does not close the licence dialog',
     fid(c) === 6400 && !c.palm.appExited, 'form=' + fid(c));
-  c.palm.queueKey(0x0C); c.run(1000000); // page down
-  c.palm.queueKey(0x0B); c.run(1000000); // page up
+  c.palm.queueKey(0x0C); c.run(400000); // page down
+  c.palm.queueKey(0x0B); c.run(400000); // page up
   check('page keys do not close the licence dialog',
     fid(c) === 6400 && !c.palm.appExited, 'form=' + fid(c));
 
@@ -230,8 +237,8 @@ function cleanState(c, label) {
     'form=' + fid(c));
   check('no parked handler on the main form', parked(c) === 0,
     'parked=' + parked(c));
-  c.cpu.mem[BTN] = 1; c.run(1000000);
-  c.cpu.mem[BTN] = 0; c.run(3000000);
+  c.cpu.mem[BTN] = 1; c.run(400000);
+  c.cpu.mem[BTN] = 0; c.run(400000);
   check('HOME exits with code 0',
     c.palm.appExited && c.palm.exitCode === 0,
     'exit=' + c.palm.exitCode);
@@ -244,12 +251,12 @@ function cleanState(c, label) {
 {
   const c = boot();
   const hardKey = (chr) => {
-    c.palm.setKeyState(chr, true); c.run(1000000);
-    c.palm.setKeyState(chr, false); c.run(1000000);
+    c.palm.setKeyState(chr, true); c.run(400000);
+    c.palm.setKeyState(chr, false); c.run(400000);
   };
   const home = () => {
-    c.cpu.mem[BTN] = 1; c.run(1000000);
-    c.cpu.mem[BTN] = 0; c.run(1000000);
+    c.cpu.mem[BTN] = 1; c.run(400000);
+    c.cpu.mem[BTN] = 0; c.run(400000);
   };
   hardKey(0x0204); home();
   check('hard key + HOME during trial dialog: still on 9100',

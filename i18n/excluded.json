@@ -315,6 +315,48 @@
    "text": "Prefs",
    "reason": "database-name",
    "note": "Prefs database/display name in the degraded English catalog (599-28); not translated (599-31)"
+  },
+  {
+   "file": "template.html",
+   "text": "Dead",
+   "reason": "code",
+   "note": "KeyboardEvent.key value for a dead key, rejected by hard-key assignment capture (ToDo 651); not display text"
+  },
+  {
+   "file": "template.html",
+   "text": "Shift",
+   "reason": "code",
+   "note": "KeyboardEvent.key value in hard-key assignment handling (ToDo 651); not display text"
+  },
+  {
+   "file": "template.html",
+   "text": "Control",
+   "reason": "code",
+   "note": "KeyboardEvent.key value in hard-key assignment handling (ToDo 651); not display text"
+  },
+  {
+   "file": "template.html",
+   "text": "Alt",
+   "reason": "code",
+   "note": "KeyboardEvent.key value in hard-key assignment handling (ToDo 651); not display text"
+  },
+  {
+   "file": "template.html",
+   "text": "Meta",
+   "reason": "code",
+   "note": "KeyboardEvent.key value in hard-key assignment handling (ToDo 651); not display text"
+  },
+  {
+   "file": "template.html",
+   "text": "Escape",
+   "reason": "code",
+   "note": "KeyboardEvent.key value in hard-key assignment handling (ToDo 651); not display text"
+  },
+  {
+   "file": "parmos.js",
+   "text": "Tbmp ",
+   "reason": "identifier",
+   "note": "removedSysRes key prefix (resource type + id), ToDo 624; not user-visible text"
   }
  ]
 }

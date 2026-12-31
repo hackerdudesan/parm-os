@@ -2,13 +2,13 @@
 /*
  * ToDo 599-12: German pack creation and screen check.
  *
- * 1. Coverage: every catalog (336) and app-string (629,
+ * 1. Coverage: every catalog (350) and app-string (629,
  *    incl. the 12 date-format pattern labels made translatable
  *    in 599-12) entry has a German translation, and stored
  *    validation reports no errors (warnings are the recorded
  *    identical-to-English / original-also-exceeds-width /
  *    proposed-glossary cases).
- * 2. The built deDE pack carries all 336 catalog strings, the
+ * 2. The built deDE pack carries all 350 catalog strings, the
  *    QWERTZ keyboard, the LLM translation notice and the
  *    provenance (model / prompt / glossary versions).
  * 3. Generated German PRCs: display names Adresse2 /
@@ -215,8 +215,8 @@ const { parmValidateLangPack } =
 const tables = translate.loadTables();
 const glossary = translate.loadGlossary();
 const stats = translate.languageStats(tables, 'de');
-check('catalog fully translated (336/336)',
-  stats.catalog.translated === 336 && stats.catalog.total === 336,
+check('catalog fully translated (350/350)',
+  stats.catalog.translated === 350 && stats.catalog.total === 350,
   JSON.stringify(stats.catalog));
 check('app strings fully translated (629/629)',
   stats.apps.translated === 629 && stats.apps.total === 629,
@@ -235,8 +235,8 @@ check('app strings fully translated (629/629)',
 }
 const pack = translate.buildPack(tables, glossary,
   { locale: 'deDE', packVersion: 1 });
-check('pack carries all 336 catalog strings',
-  Object.keys(pack.strings).length === 336,
+check('pack carries all 350 catalog strings',
+  Object.keys(pack.strings).length === 350,
   String(Object.keys(pack.strings).length));
 check('pack validates (599-5 format)',
   parmValidateLangPack(pack).ok,

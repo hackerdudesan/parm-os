@@ -357,7 +357,8 @@ const HEAP_BASE = 0x200000, HEAP_SIZE = 0x100000;
 // model (heap 1 = 8 MiB storage). 0x400000..0xC00000 is free in
 // the RAM map (dynamic heap ends 0x300000, framebuffer 0xF00000).
 const STORAGE_BASE = 0x400000, STORAGE_SIZE = 0x800000;
-const LS_CAPACITY_BYTES = 0x400000; // ToDo 474: reported storage capacity = LocalStorage budget 4 MiB (user decision 2026-12-20; internal arena stays 8 MiB)
+const LS_CAPACITY_BYTES = 0x400000; // ToDo 474/641: reported storage capacity = LocalStorage budget 4 MiB (user decision 2026-12-20; the internal 8 MiB arena above is allocation space only and is never reported -- see _storageFreeBytes)
+const TRAP_CYCLES = 512; // ToDo 637/638: cycles charged per HLE trap dispatch (see _dispatchHle)
 // Master-pointer cell arena (ToDo 239): 0x180000..0x200000 =
 // 131,072 cells. It used to be only the top 64 KiB (16,384
 // cells), which a database with more live+archived records
@@ -382,6 +383,10 @@ const CELL_BASE = 0x180000, CELL_SIZE = 0x80000;
 // database content bypasses the cap (allowLarge), since the
 // bytes already exist.
 const MEM_MAX_CHUNK_ALLOC = 65505;
+// ToDo 653: allocation-failure reason recorded in _allocFailKind.
+// A chunk-cap refusal is a normal documented error return, not
+// heap exhaustion, so _noteHeapFull must not log it as fatal.
+const ALLOC_FAIL_CHUNK_LIMIT = 'chunk size limit';
 // Code 1 lives at CODE1_BASE; segments 2+ live at
 // 0xC00000..0xF00000 (free RAM between the storage arena and the
 // framebuffer), 48 slots of 64 KiB. Segments used to be placed
@@ -490,9 +495,22 @@ const TXT_ERR_UNKNOWN_TRANSLIT_OP = 0x1801, TXT_ERR_TRANSLIT_OVERRUN = 0x1802,
 // Lst/Fnt have no error class of their own in SDK 3.5; the Data
 // Manager's invalid-param value is the least surprising generic).
 // DmOpenDatabase modes (DataMgr.h, ToDo 348)
+// Pen Input Manager states (PenInputMgr.h, ToDo 662): Parm's
+// 160x160 display has no Dynamic Input Area and no status-bar
+// trigger, so both queries report the None state.
+const PIN_INPUT_AREA_NONE = 2, PIN_INPUT_TRIGGER_NONE = 2;
 const DM_MODE_READ_ONLY = 0x0001, DM_MODE_WRITE = 0x0002,
       DM_MODE_READ_WRITE = 0x0003, DM_MODE_LEAVE_OPEN = 0x0004,
       DM_MODE_EXCLUSIVE = 0x0008, DM_MODE_SHOW_SECRET = 0x0010;
+// Record attribute bits (DataMgr.h dmRecAttr*). Busy is transient:
+// it only marks a record a running app has gotten for writing, so
+// it never survives an install from a database image (candidate
+// 410, GTA: its data .pdb files carry attr 0x60 = dirty|busy on
+// every record; keeping busy made the first DmGetRecord scan
+// return NULL for all of them, the app under-counted its vector
+// table by the one split record, and it died with "Too many
+// records for vector table!" where the reference shows the title).
+const DM_REC_ATTR_BUSY = 0x20;
 const ERR_NOT_ENOUGH = DM_ERR_MEM, ERR_INVALID = DM_ERR_INVALID_PARAM,
       ERR_INDEX_RANGE = DM_ERR_INDEX_RANGE;
 // Error-class name catalog IDs for SysErrString (ErrorBase.h
@@ -1817,7 +1835,7 @@ const SESSION_RESET_MANIFEST = {
     '_cbDepth', '_cbHit', '_codeOwnerDb',
     '_cpuErrReported', '_dmErr', '_sessionFaulted', '_drewInDispatch', '_extraObjs',
     '_fakeTaskSeq', '_guestDrawDepth',
-    '_heapFullLogged', '_helpIconSuppress', '_lastSubcallA5',
+    '_allocFailKind', '_heapFullLogged', '_helpIconSuppress', '_lastSubcallA5',
     '_parkedCbs', '_penPoints', '_penPollLast', '_pendingCtlSelect',
     '_pendingRedispatch', '_pendingTblSelect', '_popupFormIDs',
     '_popupReturn', '_repairedAddressRecords', '_repeater',
@@ -2534,6 +2552,16 @@ class PalmOS {
       return;
     }
     this.callCounts.set(word, (this.callCounts.get(word) || 0) + 1);
+    // ToDo 637/638: an HLE trap is not free on hardware -- the OS
+    // code behind a drawing/string/float trap runs hundreds to
+    // thousands of DragonBall cycles. Charging nothing made
+    // TimGetTicks stand still across trap-heavy work, so speed
+    // tests that divide by the elapsed tick count (QuickBits'
+    // Run Speed Tests, Speedy's benchmark callback) divided by
+    // zero. Charge a flat per-dispatch cost in the one dispatch
+    // path (JS and WASM cores share it, so their cycle counts
+    // stay identical); instruction cycles are unchanged.
+    this.cpu.cycles += TRAP_CYCLES;
     // Data Manager last-error maintenance (read back by DmGetLastErr;
     // ToDo 303): DmGetLastErr describes the last Data Manager call,
     // including LocalID/handle-returning calls that do not return an
@@ -2630,13 +2658,19 @@ class PalmOS {
   // noteStorageError — because the database store only fails at
   // the host's persistence layer (localStorage quota).
   _noteHeapFull(api, size) {
+    // ToDo 653: exceeding the 65,505-byte single-chunk cap is a
+    // normal error return (TAO's MemHandleResize(65600) with
+    // ~982 KB free), not dynamic-heap exhaustion. Keep the
+    // reason in _allocFailKind for diagnosis, but do not log a
+    // fatal heapFull and do not latch the exhaustion episode.
+    if (this._allocFailKind === ALLOC_FAIL_CHUNK_LIMIT) return;
     if (this._heapFullLogged) return;
     this._heapFullLogged = true;
     const kind = this._allocFailKind ? '; ' + this._allocFailKind : '';
     this.logError('fatal', { id: 'os.errorLog.heapFull',
       params: { detail: api + (size > 0 ? ' ' + size + ' bytes' : '') + kind } });
   }
-  _noteHeapOk() { this._heapFullLogged = false; }
+  _noteHeapOk() { this._heapFullLogged = false; this._allocFailKind = null; }
   // Audible output (ToDo 78): the Sound Manager traps and the alert
   // path hand every sound to the host through onSound -- {kind:'tone',
   // freq, durMs, amp} for sndCmdFreqDurationAmp / sndCmdFrqOn,
@@ -4512,9 +4546,25 @@ class PalmOS {
     c.w16(s + 4, o.bounds.x); c.w16(s + 6, o.bounds.y);
     c.w16(s + 8, o.bounds.w); c.w16(s + 10, o.bounds.h);
     c.w32(s + 12, o.gadgetData || 0);
-    const r = this.call68kArgs(o.gadgetHandler, [
-      { v: s, s: 4 }, { v: cmd, s: 2 }, { v: paramP || 0, s: 4 },
-    ]);
+    // ToDo 624: Parm hands the handler the gadget's ABSOLUTE
+    // bounds (o.bounds includes the form origin), so the handler
+    // must draw in screen coordinates. _drawFormInner leaves the
+    // form window current, and Win* traps add the form origin
+    // (_winOff) -- a handler drawing at its rect landed one form
+    // origin too low/right on non-fullscreen forms (Life
+    // Balance's alert icon drew twice: once by the app in form
+    // coordinates, once by its gadget handler double-offset).
+    // Switch to the screen window for the callback and restore.
+    const savedWin = this.drawWinPtr;
+    this._switchDrawWindow(this._screenWindow());
+    let r;
+    try {
+      r = this.call68kArgs(o.gadgetHandler, [
+        { v: s, s: 4 }, { v: cmd, s: 2 }, { v: paramP || 0, s: 4 },
+      ]);
+    } finally {
+      this._switchDrawWindow(savedWin);
+    }
     o.gadgetData = c.r32(s + 12);
     this._writeGadgetStruct(o);
     return r !== 0;
@@ -9834,18 +9884,27 @@ class PalmOS {
         else this._fillRect(r.x - 1, r.y, r.w + 2, r.h, true);
       }
       else if (o.style === 1) this._fillRect(r.x, r.y, r.w, r.h, false);
-      // Other graphical controls get NO interior fill. Hardware draws
-      // the (selected) bitmap straight over the form background with
-      // WinDrawBitmap semantics, so the bitmap's transparent pixels
-      // show whatever is underneath. Filling first -- black when
-      // selected, white otherwise -- showed through the transparent
-      // corners of full-bleed button artwork: AmidaDeGo Color's pill
-      // buttons (START / OK! / PLAY, selected bitmaps included) wore
-      // solid black corners for as long as they were pressed (user
-      // report 2026-11-25, §4-35). Push buttons (style 1) are the
-      // exception: their selected black block is measured hardware
-      // behaviour (above), and the unselected fill is the erase that
-      // clears that block when the selection moves off the button.
+      // ToDo 640: an unselected graphical BUTTON (style 0, and the
+      // repeater style 5) erases its interior to UIObjectFill
+      // before the bitmap, so the bitmap's transparent pixels show
+      // the button face, not whatever the form painted underneath
+      // (PalmSand's toolbar icons sit on a full-screen background
+      // bitmap; the reference shows white button faces, Parm
+      // showed the sand color through). The selected state keeps
+      // the §4-35 behaviour -- no fill, transparent corners show
+      // the background (AmidaDeGo's pressed pill buttons) -- and
+      // popup/selector triggers (styles 3/4) are untouched.
+      else if (!sel && (o.style === 0 || o.style === 5))
+        this._withObjColors(0, 1, () => this._fillRect(r.x, r.y, r.w, r.h, false));
+      // Selected graphical controls get NO interior fill: filling
+      // first -- black when selected -- showed through the
+      // transparent corners of full-bleed button artwork:
+      // AmidaDeGo Color's pill buttons (START / OK! / PLAY,
+      // selected bitmaps included) wore solid black corners for as
+      // long as they were pressed (user report 2026-11-25, §4-35).
+      // Unselected push buttons (style 1) fill as the erase that
+      // clears the selected block, and unselected buttons /
+      // repeaters erase to UIObjectFill (ToDo 640, above).
       if (bm) {
         const dy = r.y + Math.max(0, ((r.h - bm.h + 1) / 2) | 0);
         const dx = (o.style === 3 || o.style === 4)
@@ -9880,6 +9939,11 @@ class PalmOS {
             o._gfxInvRect = { x: dx, y: dy, w: bm.w, h: bm.h };
           }
         }
+      } else {
+        // ToDo 624: pruned system bitmap as a control graphic --
+        // same Parm-original substitute as bitmap objects.
+        this._drawRemovedBitmapPlaceholder(
+          useSelBmp ? o.selBitmapID : o.bitmapID, r.x, r.y);
       }
       // Frame last, as in the text-button branch: the fill/glyph
       // painting must not break the frame ring. GRAPHICAL push
@@ -10625,7 +10689,31 @@ class PalmOS {
   }
   _drawBitmapResource(id, x, y) {
     const bm = this._decodeBitmapResource(id);
-    if (bm) this._blitBitmapRows(bm, x, y);
+    if (bm) { this._blitBitmapRows(bm, x, y); return; }
+    this._drawRemovedBitmapPlaceholder(id, x, y);
+  }
+  // ToDo 624: a bitmap object naming a Tbmp that was pruned from
+  // System.prc (Life Balance's alert form references the system
+  // alert icon Tbmp 10007, 15x15) used to draw nothing, leaving a
+  // blank hole beside the alert text. The pruned-resource policy
+  // (restore resources an app is detected using) cannot restore
+  // the original artwork -- Parm ships no ROM bitmaps -- so draw
+  // a Parm-original substitute instead: the same information
+  // glyph the OS alert box uses (_drawAlertIcon), centered in
+  // the pruned bitmap's recorded size from the not-included list.
+  // Only listed pruned ids get a substitute; an unknown missing
+  // id stays blank (apps probe optional bitmaps), and the
+  // missing-resource error log entry from resBytes still fires,
+  // so detection/record-keeping is unchanged.
+  _drawRemovedBitmapPlaceholder(id, x, y) {
+    const info = this.removedSysRes && this.removedSysRes['Tbmp ' + id];
+    if (!info) return false;
+    const m = /^(\d+)x(\d+)$/.exec(info.name || '');
+    const w = m ? +m[1] : 15, h = m ? +m[2] : 15;
+    if (w < 11 || h < 11) return false;
+    this._withObjColors(2, 1, () =>
+      this._drawAlertIcon(x + ((w - 11) >> 1), y + ((h - 11) >> 1), 0));
+    return true;
   }
   // Bitmap-family selection for deep draw targets: prefer the member
   // whose depth equals the target depth, else the deepest member
@@ -12129,7 +12217,7 @@ class PalmOS {
     else if (action.kind === 'menu')
       this._queueEvent(EV.menu, { itemId: action.itemId & 0xFFFF });
     else if (action.kind === 'notify')
-      this.pendingNotifications.push({ type: action.type >>> 0, bytes: null });
+      this.pendingNotifications.push({ type: action.type >>> 0, bytes: null, source: 'cmdbar' }); // ToDo 654: session-scoped, see resetAppSession
   }
   _cmdBarClose(restore = true) {
     const bar = this.cmdBar;
@@ -13446,7 +13534,10 @@ class PalmOS {
       alarmDisplayQueue: displayQueue.map(exportAlarm).filter(Boolean),
       alarmNotificationsEnabled: this._alarmNotificationsEnabled !== false,
       alarmSeq: this._alarmSeq || 0,
-      pendingNotifications: (this.pendingNotifications || []).map(n => ({
+      // ToDo 654: command-bar notifications are session-scoped
+      // and never exported to the next app (recreate path).
+      pendingNotifications: (this.pendingNotifications || [])
+        .filter(n => n.source !== 'cmdbar').map(n => ({
         type: n.type >>> 0,
         bytes: n.bytes ? Array.from(n.bytes) : null,
       })),
@@ -13942,7 +14033,7 @@ class PalmOS {
         counts: {
           forms: sizeOf(this.forms), windows: sizeOf(this.windows),
           eventQueue: sizeOf(this.eventQueue),
-          pendingNotificationsKept: sizeOf(this.pendingNotifications),
+          pendingNotificationsKept: (this.pendingNotifications || []).filter(n => n.source !== 'cmdbar').length, // ToDo 654
           menuBars: sizeOf(this.menuBars),
           customFonts: sizeOf(this.customFonts),
           savedBits: sizeOf(this._savedBits),
@@ -15045,6 +15136,18 @@ class PalmOS {
     // fallback already discards it this way; notifications
     // queued before the switch stay resident as before.
     if (this.cmdBar) this.cmdBar.pendingAction = null;
+    // ToDo 654 (internal 410 monkey, Mankind 8 abnormal exits +
+    // HitoNuri ArithmeticException 39): the pendingAction may
+    // already have been dispatched into pendingNotifications
+    // before the switch -- the outgoing app's FrmCloseAllForms
+    // during the HOME/appStop handshake closes overlays, which
+    // executes the selected command-bar notify into the resident
+    // queue (ToDo 259 only discarded the still-pending action).
+    // Command-bar notifications are tagged at dispatch and are
+    // dropped here; guest SysNotifyBroadcastDeferred entries
+    // (untagged, bytes present) stay resident as before.
+    this.pendingNotifications = (this.pendingNotifications || [])
+      .filter(n => n.source !== 'cmdbar');
     // The outgoing app's own-code self-patch (restored on exit
     // in a real switch) is dropped instead of leaking resident,
     // whether it is still running or already exited on this
@@ -19239,7 +19342,11 @@ class PalmOS {
   // 'full' (move allocation failed); callers map those onto their
   // own documented results. Behaviour is unchanged.
   _resizeHandleCell(cell, newSize, allowLarge) {
-    if (!allowLarge && newSize > MEM_MAX_CHUNK_ALLOC) return 'full'; // ToDo 510 chunk cap
+    this._allocFailKind = null; // ToDo 653: reason is per-attempt
+    if (!allowLarge && newSize > MEM_MAX_CHUNK_ALLOC) {
+      this._allocFailKind = ALLOC_FAIL_CHUNK_LIMIT; // ToDo 653
+      return 'full'; // ToDo 510 chunk cap
+    }
     const heap = this.heap, cpu = this.cpu;
     const b = cell ? heap.blockForCell(cell) : null;
     if (!b) return 'invalid';
@@ -19250,7 +19357,10 @@ class PalmOS {
       return 'ok';
     }
     const na = heap.allocLike(b, newSize);
-    if (!na) return 'full';
+    if (!na) {
+      this._allocFailKind = b.storage ? 'storage heap' : 'dynamic heap'; // ToDo 653
+      return 'full';
+    }
     const n = Math.min(b.size, newSize);
     for (let i = 0; i < n; i++) cpu.w8(na + i, cpu.r8(b.addr + i));
     const oldCell = b.cell, wasStorage = b.storage, tags = heap.tagSnapshot(b);
@@ -19331,8 +19441,9 @@ class PalmOS {
   // dynamic heap (MemHandleNew and OS-internal handle blocks); the
   // block storage flag backs MemHandleDataStorage (§4-193).
   _newHandleBlock(size, storage, provenance, allowLarge) {
+    this._allocFailKind = null; // ToDo 653: reason is per-attempt
     if (!allowLarge && size > MEM_MAX_CHUNK_ALLOC) {
-      this._allocFailKind = 'chunk size limit'; return null; // ToDo 510
+      this._allocFailKind = ALLOC_FAIL_CHUNK_LIMIT; return null; // ToDo 510
     }
     // Storage chunks belong to the database store, not to the
     // running session, even when a session call creates them
@@ -19413,6 +19524,39 @@ class PalmOS {
         id >= 10021 && id <= 10033) return;
     this.logError('missing', info.name ? key + ' (' + info.name + ')' : key);
   }
+  // ToDo 656 (internal 410 monkey, BrainForest otherErrors 2):
+  // the pruned System menu bars MBAR 10100/10400 ("Edit") and
+  // MBAR 10200 ("Edit / Options") are restored as substitutes
+  // built from the included System bars: 10100/10400 are the
+  // Edit-only bar (same composition as MBAR 10000), and 10200
+  // is Edit + Options Font/Phone Lookup with item IDs
+  // 10200/10201, mirroring MBAR 10300's 10300/10301 pattern
+  // (BrainForest's note form 1500 references 10200 and handles
+  // those items via FontSelect/PhoneNumberLookup). The bytes
+  // are cloned from the copyright-clean included System.prc
+  // resources with only the Options item IDs renumbered, so
+  // every path (form menuID, MenuInit, DmGetResource) sees a
+  // well-formed bar. These three IDs leave the not-included
+  // list, so no missing-resource record fires for them.
+  _removedMbarBytes(id) {
+    const srcId = id === 10200 ? 10300
+      : (id === 10100 || id === 10400) ? 10000 : 0;
+    if (!srcId || !this.systemResources) return null;
+    const r = this.systemResources.find('MBAR', srcId);
+    if (!r) return null;
+    const data = Uint8Array.from(this.systemResources.data(r));
+    if (id === 10200) {
+      for (let o = 0; o + 4 <= data.length; o += 2) {
+        const v = (data[o] << 8) | data[o + 1];
+        if ((v === 10300 && data[o + 2] === 0x46) || // 'F' Font
+            (v === 10301 && data[o + 2] === 0x4C)) { // 'L' Phone Lookup
+          const nv = v - 100;
+          data[o] = (nv >> 8) & 0xFF; data[o + 1] = nv & 0xFF;
+        }
+      }
+    }
+    return data;
+  }
   resBytes(type, id) {
     // Resource loads (FrmInitForm's tFRM, menus, alerts, strings,
     // bitmaps) search the open resource databases the way
@@ -19445,6 +19589,7 @@ class PalmOS {
     }
     if (this.resources) { const r = this.resources.find(type, id); if (r) return this.resources.data(r); }
     if (this.systemResources) { const r = this.systemResources.find(type, id); if (r) return this.systemResources.data(r); }
+    if (type === 'MBAR') { const sub = this._removedMbarBytes(id); if (sub) return sub; } // ToDo 656
     this._noteRemovedRes(type, id);
     return null;
   }
@@ -19562,7 +19707,7 @@ class PalmOS {
         return false;
       }
       for (let j = 0; j < size; j++) this.cpu.w8(hb.addr + j, e.data[j]);
-      const rec = { cell: hb.cell, uniqueID: e.uniqueID || ++this._uidSeq, attr: e.attr };
+      const rec = { cell: hb.cell, uniqueID: e.uniqueID || ++this._uidSeq, attr: e.attr & ~DM_REC_ATTR_BUSY }; // busy never survives an image install (see DM_REC_ATTR_BUSY)
       if (e.attr & 0x80) rec.deleted = true; // keep the mirror in sync
       db.records.push(rec);
       if (e.uniqueID > this._uidSeq) this._uidSeq = e.uniqueID;
@@ -20327,14 +20472,20 @@ class PalmOS {
     for (const rec of db.records) { const b = this.heap.blockForCell(rec.cell); if (b) data += this.heap.logicalSize(b); } // record sizes are logical (§4-167), so DmDatabaseSize matches what MemHandleSize reports per record
     return { numRecords: db.records.length, dataBytes: data, totalBytes: data + db.records.length * 8 };
   }
-  // Bytes the database store occupies on the storage heap: the sum
-  // of every registered database's DmDatabaseSize total (PRC-backed
-  // databases at their container length, data databases at chunk
-  // bytes + the 8-byte-per-record list). MemHeapSize reports the
-  // storage heap's capacity as a nominal 8 MiB; MemHeapFreeBytes and
-  // MemCardInfo report free = capacity - this figure, so the numbers
-  // an app reads move with the real store contents (§4-146, ToDo 91:
-  // the Prefs System panel's Used line is total - free of these).
+  // Bytes the database store occupies in the internal arena: the
+  // sum of every registered database's DmDatabaseSize total
+  // (PRC-backed databases at their container length, data
+  // databases at chunk bytes + the 8-byte-per-record list).
+  // ToDo 641: this is NOT the app-facing used figure and must not
+  // be combined with a capacity to derive free space. The one
+  // reported model (user decision 2026-12-20, ToDo 474) is
+  // capacity = LS_CAPACITY_BYTES (4 MiB LocalStorage budget) and
+  // free = the LocalStorage residual (_storageFreeBytes);
+  // MemHeapSize, MemHeapFreeBytes, MemCardInfo and the Prefs
+  // System panel all report that pair, and Used there is
+  // capacity - free. The store sum can exceed 4 MiB (installed
+  // .prc files live in IndexedDB, outside the LocalStorage
+  // budget), which is exactly why it is not reported as used.
   _storageUsedBytes() {
     let used = 0;
     for (const db of this.databases) used += this._dbSize(db).totalBytes;
@@ -21243,7 +21394,103 @@ class PalmOS {
       return hb.cell;
     }
     this._noteRemovedRes(type, id); // §4-96: a not-included System resource was requested
+    // ToDo 624: a pruned system Tbmp requested through the full
+    // resource chain returns a Parm-original substitute bitmap
+    // (see _removedBitmapCell) instead of NULL, so an app that
+    // draws a system alert icon (Life Balance's gadget handler
+    // DmGetResource('Tbmp', 10007) + WinDrawBitmap) shows an icon
+    // rather than a blank hole. DmGet1Resource (onlyDb set, the
+    // app's own database only) never substitutes.
+    if (!onlyDb && typeStr === 'Tbmp') {
+      const cell = this._removedBitmapCell(id);
+      if (cell) return cell;
+    }
+    // ToDo 656: pruned System menu bars (10100/10200/10400)
+    // return the substitute bar bytes (see _removedMbarBytes),
+    // cached in the System database like real System resources.
+    if (!onlyDb && typeStr === 'MBAR') {
+      const bytes = this._removedMbarBytes(id);
+      if (bytes) {
+        const sysDb = this.databases &&
+          this.databases.find(d => d.name === 'System');
+        const key = 'MBAR/' + id;
+        if (sysDb && sysDb.resCache && sysDb.resCache.has(key))
+          return sysDb.resCache.get(key);
+        const hb = this._materializeChunk(bytes,
+          sysDb ? this._storageTags(sysDb, 'removed-mbar-substitute')
+                : { ownerKind: 'storage', ownerDb: null, provenance: 'removed-mbar-substitute' });
+        if (hb) {
+          if (sysDb) {
+            if (!sysDb.resCache) sysDb.resCache = new Map();
+            sysDb.resCache.set(key, hb.cell);
+            this._resCells.add(hb.cell);
+          }
+          return hb.cell;
+        }
+      }
+    }
     return 0;
+  }
+  // ToDo 624: synthesize the substitute for a pruned system Tbmp:
+  // a 1bpp + 8bpp bitmap family at the size recorded in the
+  // not-included list, carrying Parm's own information glyph
+  // (the _drawAlertIcon circle-and-i, scaled) in black on white.
+  // This is the pruned-resource restore policy applied to
+  // artwork: the resource is restored so the app works, but the
+  // pixels are Parm-original, never copied ROM art. The chunk is
+  // cached in the System database's resource cache (kept across
+  // sessions like real System resources) and the missing-resource
+  // log entry above still records the detection.
+  _removedBitmapCell(id) {
+    const info = this.removedSysRes && this.removedSysRes['Tbmp ' + id];
+    if (!info) return 0;
+    const m = /^(\d+)x(\d+)$/.exec(info.name || '');
+    if (!m) return 0;
+    const w = +m[1], h = +m[2];
+    if (w < 11 || h < 11 || w > 160 || h > 160) return 0;
+    const sysDb = this.databases && this.databases.find(d => d.name === 'System');
+    const key = 'Tbmp/' + id;
+    if (sysDb && sysDb.resCache && sysDb.resCache.has(key))
+      return sysDb.resCache.get(key);
+    const glyph = [
+      '...#####...', '..#.....#..', '.#.......#.', '#.........#',
+      '#....#....#', '#....#....#', '#....#....#', '#....#....#',
+      '.#.......#.', '..#.....#..', '...#####...',
+    ];
+    const ink = (x, y) =>
+      glyph[Math.min(10, (y * 11 / h) | 0)][Math.min(10, (x * 11 / w) | 0)] === '#';
+    const member = (depth, nextOff) => {
+      const rb = depth === 1
+        ? Math.max(2, ((Math.ceil(w / 8) + 1) & ~1))
+        : ((w + 1) & ~1);
+      const out = new Uint8Array(16 + rb * h);
+      const w16 = (o, v) => { out[o] = (v >> 8) & 0xFF; out[o + 1] = v & 0xFF; };
+      w16(0, w); w16(2, h); w16(4, rb); w16(6, 0);
+      out[8] = depth; out[9] = depth === 1 ? 1 : 2;
+      w16(10, nextOff);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!ink(x, y)) continue;
+        if (depth === 1) out[16 + y * rb + (x >> 3)] |= 0x80 >> (x & 7);
+        else out[16 + y * rb + x] = 255;
+      }
+      return out;
+    };
+    const mono = member(1, 0);
+    const color = member(8, 0);
+    const monoPadded = (mono.length + 3) & ~3;
+    mono[10] = (monoPadded / 4 >> 8) & 0xFF; mono[11] = (monoPadded / 4) & 0xFF;
+    const bytes = new Uint8Array(monoPadded + color.length);
+    bytes.set(mono, 0); bytes.set(color, monoPadded);
+    const hb = this._materializeChunk(bytes,
+      sysDb ? this._storageTags(sysDb, 'removed-bitmap-substitute')
+            : { ownerKind: 'storage', ownerDb: null, provenance: 'removed-bitmap-substitute' });
+    if (!hb) return 0;
+    if (sysDb) {
+      if (!sysDb.resCache) sysDb.resCache = new Map();
+      sysDb.resCache.set(key, hb.cell);
+      this._resCells.add(hb.cell);
+    }
+    return hb.cell;
   }
 
   // ---- SysAppStartup support (phase 2-6) ----
@@ -21920,6 +22167,15 @@ class PalmOS {
     T[0xA349] = (os) => { // OEMDispatch (§4-66): selector-based dispatch (selector in D2) into the device maker's OEM layer. This clean-room HLE has no OEM layer -- there is no vendor hardware service behind the dispatch -- so the call is accepted and returns errNone without side effects, the same observable result as an OEM layer that services no function for the selector. Lemmings issues these probes (selectors 0x0200-0x020F) during startup and discards the results; verified against the app itself in test/lemmings-test.js.
       os.retErr(ERR_NONE);
     };
+    T[0xA443] = (os) => { // OEMDispatch2 (ToDo 661): the second selector-based OEM dispatch trap (selector in D2, same _CALL_WITH_SELECTOR convention as OEMDispatch $A349; CoreTraps.h sysTrapOEMDispatch2). No public prototype -- OEM selectors are vendor-private. Parm has no OEM layer, so, exactly as OEMDispatch, every selector is accepted with errNone and no side effects: the observable result of an OEM layer that services no function for the selector. PocketJam (multiform) probes it at startup; on the OS 3.5 reference ROM the trap is unimplemented and fatal-alerts, so there is no reference behaviour to match beyond not crashing.
+      os.retErr(ERR_NONE);
+    };
+    T[0xA470] = (os) => { // PinsDispatch (ToDo 662): Pen Input Manager, selector in D2 (PINS_TRAP is _CALL_WITH_SELECTOR on sysTrapPinsDispatch, PenInputMgr.h). Documented prototypes: UInt16 PINGetInputAreaState(void) selector 0; Err PINSetInputAreaState(UInt16 state) selector 1; UInt16 PINGetInputTriggerState(void) selector 2; Err PINSetInputTriggerState(UInt16 state) selector 3; Err StatShow(void) / Err StatHide(void) selectors 4/5. Parm is a fixed 160x160 display with no Dynamic Input Area (the collapsible graffiti area of OS 5 HiRes+ units) and no status bar, so the area and trigger queries honestly report pinInputAreaNone / pinInputTriggerNone, and the setters and StatShow/StatHide are accepted with errNone and no side effects -- the display geometry never changes, so no winDisplayChanged notification is owed. Unknown selectors likewise return 0 rather than an invented error value. PocketJam (multiform) calls this at startup.
+      const sel = cpu.d[2] & 0xFFFF;
+      if (sel === 0) { os.ret32(PIN_INPUT_AREA_NONE); return; }
+      if (sel === 2) { os.ret32(PIN_INPUT_TRIGGER_NONE); return; }
+      os.retErr(ERR_NONE);
+    };
     T[0xA33D] = (os) => { // SysGetStackInfo(startPP, endPP) -> Boolean (ToDo 190)
       // Documented prototype (Palm OS SDK Reference, System
       // Manager): `Boolean SysGetStackInfo(MemPtr *startPP,
@@ -21945,29 +22201,32 @@ class PalmOS {
       os.retErr(ERR_NONE);
     };
     T[0xA0C2] = (os) => { // SysRandom(newSeed) -> Int16 in [0, 32767] (ToDo 255)
-      // Documented prototype (SysUtils.h): `Int16 SysRandom(Int32
-      // newSeed)`, sysRandomMax 0x7FFF. A non-zero seed reseeds the
-      // generator and is itself returned (documented Palm
-      // behavior); 0 returns the next value.
-      // Generator: xorshift32. The previous ANSI-C LCG
-      // (seed*1103515245+12345, bits 16-30) has lattice correlation
-      // between consecutive outputs: FreeJongg draws board cells as
-      // (SysRandom%29, SysRandom%15, SysRandom%5) triples and
-      // retries until it hits an empty cell, but 427 of the 2175
-      // coordinate triples were unreachable, so board generation
-      // spun forever with 10 cells left (the 81 pseudo-hangs in
-      // the internal-273 1M-input monkey run, §4-364). xorshift32
-      // reaches every triple; the sequence itself has no
-      // compatibility requirement. Seed state is resident
-      // (randSeed in ResidentState) as before; a zero state (only
-      // reachable via a restored snapshot) is reseeded, since
-      // xorshift is stuck at zero.
+      // Documented prototype (Palm OS SDK Reference, System
+      // Manager): `Int16 SysRandom(UInt32 newSeed)` -- "newSeed:
+      // New seed value, or 0 to use existing seed. Returns a
+      // random number" (sysRandomMax 0x7FFF). A non-zero seed
+      // reseeds AND generates: the return is the first random
+      // value from the new seed, not the seed itself (ToDo 639:
+      // Pearl chains seed = SysRandom(seed) per gem, so returning
+      // the seed froze every gem to one color).
+      // Generator: the hardware sequence itself -- LCG
+      // s = s*22695477 + 1 (mod 2^32), return bits 16-30 --
+      // measured black-box on the reference emulator (candidate
+      // 410: seed 'hlp0' yields 18817, 22531, 15494, 27667,
+      // 19237, ...). The sequence DOES have a compatibility
+      // requirement: PiFrac seeds SysRandom('hlp0') and XOR-
+      // checksums its tSTL string resources against a built-in
+      // table, exiting silently when the stream differs, which
+      // the previous xorshift32 (and the ANSI-C LCG before it,
+      // whose lattice correlation also starved FreeJongg's
+      // board generation, §4-364) both failed. This LCG reaches
+      // every FreeJongg (SysRandom%29, %15, %5) triple as well.
+      // Seed state is resident (randSeed in ResidentState).
       const seed = os.a32(0) | 0;
-      if (seed !== 0) { os.randSeed = seed; os.ret32(seed); return; }
+      if (seed !== 0) os.randSeed = seed;
       if (!os.randSeed) os.randSeed = 12345;
-      let s = os.randSeed | 0;
-      s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
-      os.randSeed = s | 0;
+      const s = (Math.imul(os.randSeed | 0, 22695477) + 1) | 0;
+      os.randSeed = s;
       os.ret32((s >>> 16) & 0x7FFF);
     };
     T[0xA011] = (os) => { // MemChunkNew(heapID, size, attributes) -> MemPtr (ToDo 216)
@@ -22000,10 +22259,14 @@ class PalmOS {
       const owner = attr & 0xFF;
       if (attr & 0x0200) { // NonMovable: plain chunk pointer
         if (!(attr & 0x1000) && size > MEM_MAX_CHUNK_ALLOC) {
+          os._allocFailKind = ALLOC_FAIL_CHUNK_LIMIT; // ToDo 653
           os._noteHeapFull('MemChunkNew', size); os.retPtr(0); return;
         }
         const addr = heapID === 1 ? heap.allocStorage(size) : heap.alloc(size);
-        if (!addr) { os._noteHeapFull('MemChunkNew', size); os.retPtr(0); return; }
+        if (!addr) {
+          os._allocFailKind = heapID === 1 ? 'storage heap' : 'dynamic heap'; // ToDo 653
+          os._noteHeapFull('MemChunkNew', size); os.retPtr(0); return;
+        }
         const b = heap._find(addr) || heap.external.get(addr);
         if (b) { b.owner = owner; b.systemOwned = owner === 0; }
         if (attr & 0x0100) os._lockChunk(addr, 'MemChunkNew'); // PreLock
@@ -22031,8 +22294,13 @@ class PalmOS {
       os.retErr(ok ? ERR_NONE : MEM_ERR_INVALID_PARAM);
     };
     T[0xA013] = (os) => { // MemPtrNew(size)
-      const a = os.a32(0) > MEM_MAX_CHUNK_ALLOC ? 0 : heap.alloc(os.a32(0)); // ToDo 510 chunk cap
-      if (a) os._noteHeapOk(); else os._noteHeapFull('MemPtrNew', os.a32(0)); // ToDo 79
+      const overCap = os.a32(0) > MEM_MAX_CHUNK_ALLOC; // ToDo 510 chunk cap
+      const a = overCap ? 0 : heap.alloc(os.a32(0));
+      if (a) os._noteHeapOk();
+      else {
+        os._allocFailKind = overCap ? ALLOC_FAIL_CHUNK_LIMIT : 'dynamic heap'; // ToDo 653
+        os._noteHeapFull('MemPtrNew', os.a32(0)); // ToDo 79
+      }
       os.retPtr(a);
     };
     T[0xA016] = (os) => os.ret32(heap.logicalSizeOf(os.a32(0))); // MemPtrSize(ptr): the requested (logical) chunk size, §4-167
@@ -22040,11 +22308,16 @@ class PalmOS {
       const b = heap._find(os.a32(0)) || heap.external.get(os.a32(0));
       if (!b) { os.retErr(MEM_ERR_INVALID_PARAM); return; }
       const oldSize = heap.logicalSize(b);
-      const r = os.a32(4) > MEM_MAX_CHUNK_ALLOC ? -1
-        : heap.resizeInPlace(b, os.a32(4)); // ToDo 510 chunk cap
+      const overCap = os.a32(4) > MEM_MAX_CHUNK_ALLOC; // ToDo 510 chunk cap
+      const r = overCap ? -1 : heap.resizeInPlace(b, os.a32(4));
       if (r >= 0 && os.a32(4) < oldSize)
         os._dropTrapPatchesInChunk(b.addr + os.a32(4), oldSize - os.a32(4));
-      if (r >= 0) os._noteHeapOk(); else os._noteHeapFull('MemPtrResize', os.a32(4)); // ToDo 79
+      if (r >= 0) os._noteHeapOk();
+      else {
+        os._allocFailKind = overCap ? ALLOC_FAIL_CHUNK_LIMIT
+          : (b.storage ? 'storage heap' : 'dynamic heap'); // ToDo 653
+        os._noteHeapFull('MemPtrResize', os.a32(4)); // ToDo 79
+      }
       os.retErr(r >= 0 ? ERR_NONE : MEM_ERR_NOT_ENOUGH);
     };
     T[0xA01E] = (os) => { // MemHandleNew(size)
@@ -23516,9 +23789,15 @@ class PalmOS {
         set(os, idx);
       }
     };
-    T[0xA3E8] = setColorRGB((os) => os.foreColor, (os, v) => { os.foreColor = v; }); // WinSetForeColorRGB
-    T[0xA3E9] = setColorRGB((os) => os.backColor, (os, v) => { os.backColor = v; }); // WinSetBackColorRGB
-    T[0xA3EA] = setColorRGB((os) => os.textColor, (os, v) => { os.textColor = v; }); // WinSetTextColorRGB
+    // ToDo 658: setting the foreground color also sets the text
+    // color (Benchmark 3.1 sets only the foreground via the
+    // legacy WinSetColors and its WinDrawChars percentages come
+    // out in that red on the reference; Parm kept the stale
+    // black text color). WinSetTextColor[RGB] afterwards still
+    // overrides the text color alone.
+    T[0xA3E8] = setColorRGB((os) => os.foreColor, (os, v) => { os.foreColor = v; os.textColor = v; if (os._appDrawColors) { os._appDrawColors.fore = v; os._appDrawColors.text = v; } }); // WinSetForeColorRGB (text follows fore, ToDo 658)
+    T[0xA3E9] = setColorRGB((os) => os.backColor, (os, v) => { os.backColor = v; if (os._appDrawColors) os._appDrawColors.back = v; }); // WinSetBackColorRGB
+    T[0xA3EA] = setColorRGB((os) => os.textColor, (os, v) => { os.textColor = v; if (os._appDrawColors) os._appDrawColors.text = v; }); // WinSetTextColorRGB
     T[0xA3A0] = (os) => os.retPtr(0xF00000); // WinScreenLock: the framebuffer is always directly accessible
     T[0xA3A1] = (os) => { }; // WinScreenUnlock
     T[0xA3B2] = (os) => { // ResLoadConstant(rscID) -> UInt32: the 4-byte
@@ -23734,6 +24013,13 @@ class PalmOS {
       os.ret32(db ? db.localId : 0);
     };
     T[0xA049] = (os) => { // DmOpenDatabase(cardNo, dbID, mode) -> DmOpenRef (DataMgr.h; mode ToDo 348)
+      const db = os.databases.find(d => d.localId === os.a32(2));
+      const ref = os._guestOpenDb(db, os.a16(6));
+      if (!ref && !os._dmErr) os._dmErr = db ? ERR_NOT_ENOUGH : DM_ERR_CANT_FIND;
+      os.retPtr(ref);
+    };
+    T[0xA3B0] = (os) => { // DmOpenDBNoOverlay(cardNo, dbID, mode) -> DmOpenRef (ToDo 660). Documented prototype (Palm OS SDK Reference, Data Manager; DataMgr.h): DmOpenRef DmOpenDBNoOverlay(UInt16 cardNo, LocalID dbID, UInt16 mode) -- identical to DmOpenDatabase except that no locale overlay database is merged over the opened database. Parm never merges overlay databases on open (its overlay is a persistence snapshot, not a locale overlay), so this is the same general open path, mode enforcement included; _dmErr is maintained here because $A3B0 sits outside the dispatcher's Dm trap range. CallRec Installer calls it at startup.
+      os._dmErr = ERR_NONE;
       const db = os.databases.find(d => d.localId === os.a32(2));
       const ref = os._guestOpenDb(db, os.a16(6));
       if (!ref && !os._dmErr) os._dmErr = db ? ERR_NOT_ENOUGH : DM_ERR_CANT_FIND;
@@ -24957,7 +25243,7 @@ class PalmOS {
         if (!hb) continue;
         for (let j = 0; j < e.size; j++) cpu.w8(hb.addr + j, rd8(e.offset + j));
         if (e.res) { os._runtimeResources(db).push({ type: e.type, id: e.id, cell: hb.cell }); os._resCells.add(hb.cell); }
-        else db.records.push({ cell: hb.cell, uniqueID: e.uniqueID || ++os._uidSeq, attr: e.attr });
+        else db.records.push({ cell: hb.cell, uniqueID: e.uniqueID || ++os._uidSeq, attr: e.attr & ~DM_REC_ATTR_BUSY }); // busy never survives an image install
       }
       os.noteDataChange();
       os.retErr(ERR_NONE);
@@ -25730,10 +26016,13 @@ class PalmOS {
     T[0xA396] = (os) => { const s = os.drawStateStack.pop(); if (s) { os.drawTarget = s.target; os.drawWinPtr = s.win; os.drawMode = s.mode; os.foreColor = s.fore; os.backColor = s.back; os.textColor = s.text; if (s.patternType !== undefined) { os.patternType = s.patternType; os.pattern.set(s.pattern); } } }; // WinPopDrawState
     T[0xA397] = (os) => { const old = os.drawMode; os.drawMode = hiByteArg(0); os.ret32(old); }; // WinSetDrawMode (WinDrawOperation: UInt8, high byte)
     T[0xA304] = (os) => { // WinSetColors(newForegroundP, oldForegroundP, newBackgroundP, oldBackgroundP)
-      // Four pointers only (OS 3.5 Window.h): text color is set
-      // separately (WinSetTextColor / WinSetTextColorRGB). Reading
-      // a fifth/sixth stack slot as text pointers corrupts apps
-      // that pass four args (measured on TapStepMusic, ToDo 199).
+      // Four pointers only (OS 3.5 Window.h): there is no text
+      // pointer argument, and reading a fifth/sixth stack slot
+      // as text pointers corrupts apps that pass four args
+      // (measured on TapStepMusic, ToDo 199). The text color
+      // follows the new foreground color instead (ToDo 658:
+      // Benchmark 3.1's percentages are red on the reference
+      // although the app never calls WinSetTextColor).
       // RGBColorType is {index, r, g, b}. The RGB state is tracked so
       // queries answer truthfully; on this 1bpp display the drawing
       // colors quantize by luminance (dark -> the black index in use,
@@ -25750,12 +26039,12 @@ class PalmOS {
       const toIndex = (rgb) => os.screenDepth === 1
         ? (dark(rgb) ? 0xFF : 0x00)
         : os._rgbToVal(rgb[0], rgb[1], rgb[2], os.screenDepth);
-      if (newForeP) { os.winRGB.fore = rdRGB(newForeP); os.foreColor = toIndex(os.winRGB.fore); }
-      if (newBackP) { os.winRGB.back = rdRGB(newBackP); os.backColor = toIndex(os.winRGB.back); }
+      if (newForeP) { os.winRGB.fore = rdRGB(newForeP); os.foreColor = toIndex(os.winRGB.fore); os.textColor = os.foreColor; if (os._appDrawColors) { os._appDrawColors.fore = os.foreColor; os._appDrawColors.text = os.textColor; } }
+      if (newBackP) { os.winRGB.back = rdRGB(newBackP); os.backColor = toIndex(os.winRGB.back); if (os._appDrawColors) os._appDrawColors.back = os.backColor; }
     };
-    T[0xA398] = (os) => { const old = os.foreColor; os.foreColor = hiByteArg(0); if (os._appDrawColors) os._appDrawColors.fore = os.foreColor; os.ret32(old); }; // WinSetForeColor (UInt8, high byte)
+    T[0xA398] = (os) => { const old = os.foreColor; os.foreColor = hiByteArg(0); os.textColor = os.foreColor; if (os._appDrawColors) { os._appDrawColors.fore = os.foreColor; os._appDrawColors.text = os.textColor; } os.ret32(old); }; // WinSetForeColor (UInt8, high byte; text follows fore, ToDo 658)
     T[0xA399] = (os) => { const old = os.backColor; os.backColor = hiByteArg(0); if (os._appDrawColors) os._appDrawColors.back = os.backColor; os.ret32(old); }; // WinSetBackColor
-    T[0xA39A] = (os) => { const old = os.textColor; os.textColor = hiByteArg(0); os.ret32(old); }; // WinSetTextColor
+    T[0xA39A] = (os) => { const old = os.textColor; os.textColor = hiByteArg(0); if (os._appDrawColors) os._appDrawColors.text = os.textColor; os.ret32(old); }; // WinSetTextColor
     T[0xA3A2] = (os) => { // WinGetBitmap(winP) -> BitmapPtr
       // Documented prototype (Window.h): BitmapPtr WinGetBitmap
       // (WinHandle winHandle). It returns the window's current
@@ -32032,7 +32321,7 @@ class PalmOS {
         const cell = putChunk(data);
         if (!cell) continue;
         if (e.res) { os._runtimeResources(db).push({ type: e.type, id: e.id, cell }); os._resCells.add(cell); }
-        else db.records.push({ cell, uniqueID: e.uniqueID || ++os._uidSeq, attr: e.attr });
+        else db.records.push({ cell, uniqueID: e.uniqueID || ++os._uidSeq, attr: e.attr & ~DM_REC_ATTR_BUSY }); // busy never survives an image install
         if (e.uniqueID > os._uidSeq) os._uidSeq = e.uniqueID;
       }
       if (dbIDP) cpu.w32(dbIDP, db.localId);

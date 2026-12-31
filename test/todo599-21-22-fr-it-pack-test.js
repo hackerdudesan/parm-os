@@ -49,8 +49,8 @@ for (const [lang, exp] of Object.entries(EXPECT)) {
   const tables = translate.loadTables();
   const glossary = translate.loadGlossary();
   const stats = translate.languageStats(tables, lang);
-  check(lang + ' catalog fully translated (336/336)',
-    stats.catalog.translated === 336 && stats.catalog.total === 336,
+  check(lang + ' catalog fully translated (350/350)',
+    stats.catalog.translated === 350 && stats.catalog.total === 350,
     stats.catalog.translated + '/' + stats.catalog.total);
   const stored = translate.validateStored(tables, glossary, lang);
   const errs = stored.problems.filter(p => p.severity === 'error');
@@ -58,8 +58,8 @@ for (const [lang, exp] of Object.entries(EXPECT)) {
     errs.filter(p => !p.id.startsWith('app.')).length === 0,
     JSON.stringify(errs.slice(0, 3)));
   const pack = translate.buildPack(tables, glossary, { locale: exp.locale, packVersion: 1 });
-  check(lang + ' pack carries all 336 catalog strings',
-    Object.keys(pack.strings).length === 336,
+  check(lang + ' pack carries all 350 catalog strings',
+    Object.keys(pack.strings).length === 350,
     String(Object.keys(pack.strings).length));
   check(lang + ' pack localeRef',
     pack.localeRef.language === exp.language &&

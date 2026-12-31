@@ -224,7 +224,10 @@ check('private-record preferences persist in the sysPrefs image',
 check('database protection count carries by DB identity',
   db2.protectCount === 2, 'count=' + db2.protectCount);
 check('small system globals carry',
-  palm2.randSeed === 987654321 && palm2.graffitiEnabled === false &&
+  // ToDo 639: SysRandom(seed) reseeds and generates, so the
+  // carried state is the advanced generator state, not the seed.
+  palm2.randSeed === palm1.randSeed && palm2.randSeed !== 987654321 &&
+  palm2.graffitiEnabled === false &&
   palm2.nullEventTick === 424242);
 
 // Physically held hard key: state seeded, no duplicate keyDown.

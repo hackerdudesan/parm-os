@@ -1442,12 +1442,15 @@ return await (async () => {
   check('Memo Pad launches again', pumpUntil(page2, () => status(page2).startsWith('アプリ: Memo'), 300), status(page2).split('\n')[0]);
   tapAt(page2, 14, 153); // "New"
   page2.pump(20);
-  typeText(page2, 'FreshMemo');
+  // ToDo 651: e/s are hard-key assignments by default, so the
+  // typed title avoids assigned letters (the stub fires keys at
+  // BODY; a real editing field focuses the IME input instead).
+  typeText(page2, 'Jumpin');
   tapAt(page2, 16, 153); // "Done"
   page2.pump(20);
   goHomeAndFlush(page2);
   const memoDb2 = dbByName(storage, 'MemoDB');
-  check('the fresh MemoDB holds the new memo', !!memoDb2 && memoDb2.records.length === 1 && recText(memoDb2).includes('FreshMemo'),
+  check('the fresh MemoDB holds the new memo', !!memoDb2 && memoDb2.records.length === 1 && recText(memoDb2).includes('Jumpin'),
     memoDb2 ? 'records=' + memoDb2.records.length + ' text=' + recText(memoDb2).replace(/\0/g, '|') : 'no DB in snapshot');
   check('the other app database survived the whole flow', !!dbByName(storage, 'GameDB'));
 
@@ -1457,7 +1460,7 @@ return await (async () => {
   pim(page3, 'pim-memo');
   check('page 3: Memo Pad launches', pumpUntil(page3, () => status(page3).startsWith('アプリ: Memo'), 300), status(page3).split('\n')[0]);
   goHomeAndFlush(page3);
-  check('the memo survived the reload', recText(dbByName(storage, 'MemoDB')).includes('FreshMemo'));
+  check('the memo survived the reload', recText(dbByName(storage, 'MemoDB')).includes('Jumpin'));
 
   console.log(failures === 0 ? 'ALL PASS' : failures + ' FAILURES');
   return failures;

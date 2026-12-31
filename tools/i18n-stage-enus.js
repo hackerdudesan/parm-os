@@ -52,7 +52,7 @@ const pack = {
   format: 'parmos-i18n-pack/1',
   locale: 'enUS',
   lang: 'en',
-  packVersion: 3, // 599-32: Spanish locale strings added
+  packVersion: 4, // ToDo 651/652: hard-key assignment strings added
   parmOs: { minInternal: null, maxInternal: null },
   localeRef: { language: 0, country: 23, encoding: 3 },
   keyboard: null,
